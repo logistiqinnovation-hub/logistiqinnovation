@@ -1,0 +1,47 @@
+# Learn more https://docs.github.com/en/get-started/getting-started-with-git/ignoring-files
+
+# dependencies
+node_modules/
+
+# Expo
+.expo/
+dist/
+web-build/
+expo-env.d.ts
+
+# Native
+.kotlin/
+*.orig.*
+*.jks
+*.p8
+*.p12
+*.key
+*.mobileprovision
+
+# Metro
+.metro-health-check*
+
+# debug
+npm-debug.*
+yarn-debug.*
+yarn-error.*
+
+# macOS
+.DS_Store
+*.pem
+
+# local env files
+# Note: .env is needed for EAS builds, so we keep it but don't commit sensitive data
+.env*.local
+.env.development
+.env.staging
+.env.production
+
+# typescript
+*.tsbuildinfo
+
+# Native folders (managed workflow)
+/android
+/ios
+
+.vercel
