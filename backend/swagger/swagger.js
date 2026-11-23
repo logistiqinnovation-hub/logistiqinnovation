@@ -5,12 +5,12 @@ const options = {
   definition: {
     openapi: '3.0.0',
     info: {
-      title: 'BlackRiver Fleet Management API',
+      title: 'Logistiq Fleet Management API',
       version: '1.0.0',
       description: 'Comprehensive API for Fleet Management System including Vehicle Services, Employee Management, and more',
       contact: {
-        name: 'BlackRiver Support',
-        email: 'support@blackriver.com'
+        name: 'Logistiq Support',
+        email: 'support@logistiqinnovations.ca'
       },
       license: {
         name: 'MIT',
@@ -613,7 +613,7 @@ const options = {
             email: {
               type: 'string',
               format: 'email',
-              example: 'admin@blackriver.com'
+              example: 'admin@logistiqinnovations.ca'
             },
             password: {
               type: 'string',
@@ -650,7 +650,7 @@ const options = {
                 },
                 email: {
                   type: 'string',
-                  example: 'admin@blackriver.com'
+                  example: 'admin@logistiqinnovations.ca'
                 },
                 role: {
                   type: 'string',

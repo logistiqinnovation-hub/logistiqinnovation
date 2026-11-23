@@ -19,7 +19,7 @@
  *           schema:
  *             $ref: '#/components/schemas/LoginRequest'
  *           example:
- *             email: "admin@blackriver.com"
+ *             email: "admin@logistiqinnovations.ca"
  *             password: "password123"
  *     responses:
  *       200:
@@ -35,7 +35,7 @@
  *               data:
  *                 _id: "64f1a2b3c4d5e6f7g8h9i0j1"
  *                 name: "Admin User"
- *                 email: "admin@blackriver.com"
+ *                 email: "admin@logistiqinnovations.ca"
  *                 role: "admin"
  *       401:
  *         description: Invalid credentials

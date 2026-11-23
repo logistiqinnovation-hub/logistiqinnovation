@@ -63,7 +63,7 @@ export const getCoordinatesFromAddressOSM = async (address) => {
     
     const response = await axios.get(url, {
       headers: {
-        'User-Agent': 'BlackRiver Logistics App' // Required by Nominatim
+        'User-Agent': 'Logistiq Innovations App' // Required by Nominatim
       },
       timeout: 10000 // 10 second timeout
     });

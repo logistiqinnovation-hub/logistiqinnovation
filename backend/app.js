@@ -132,7 +132,7 @@ app.get("/api/v1/health", (req, res) => {
     status: "ok",
     message: "health is fine!",
     timestamp: new Date().toISOString(),
-    server: "BlackRiver Backend"
+    server: "Logistiq Backend"
   });
 });
 
@@ -445,7 +445,7 @@ app.post("/api/v1/auth/accept-invite/:token", async (req, res) => {
 app.use('/api/v1/api-docs', swaggerUi.serve, swaggerUi.setup(specs, {
   explorer: true,
   customCss: '.swagger-ui .topbar { display: none }',
-  customSiteTitle: "BlackRiver Fleet Management API"
+  customSiteTitle: "Logistiq Fleet Management API"
 }));
 
 // ✅ Routes

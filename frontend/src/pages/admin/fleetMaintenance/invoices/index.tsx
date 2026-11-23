@@ -2209,7 +2209,7 @@ const FleetInvoicesPage = () => {
                         value={customerEmail}
                         onChange={(e) => setCustomerEmail(e.target.value)}
                         className="w-full px-3 py-2.5 border border-theme rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-                        placeholder="e.g. Accounting@blackriverlogistics.com"
+                        placeholder="e.g. accounts@yourcompany.com"
                       />
                     </div>
                   </div>

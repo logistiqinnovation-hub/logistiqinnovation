@@ -1655,7 +1655,7 @@ export const initSocket = (server) => {
                   senderId: {
                     _id: 'system',
                     name: 'System',
-                    email: 'system@blackriver.com'
+                    email: 'system@logistiqinnovations.ca'
                   },
                   senderType: 'system',
                   senderName: 'System',

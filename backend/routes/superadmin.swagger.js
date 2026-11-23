@@ -31,7 +31,7 @@
  *               email:
  *                 type: string
  *                 format: email
- *                 example: "superadmin@blackriver.com"
+ *                 example: "superadmin@logistiqinnovations.ca"
  *                 description: Email address (must be unique)
  *               password:
  *                 type: string
@@ -120,7 +120,7 @@
  *               email:
  *                 type: string
  *                 format: email
- *                 example: "superadmin@blackriver.com"
+ *                 example: "superadmin@logistiqinnovations.ca"
  *               password:
  *                 type: string
  *                 example: "SuperAdmin@123"
@@ -149,7 +149,7 @@
  *                       example: "Super Admin"
  *                     email:
  *                       type: string
- *                       example: "superadmin@blackriver.com"
+ *                       example: "superadmin@logistiqinnovations.ca"
  *                     role:
  *                       type: string
  *                       example: "superadmin"
@@ -622,10 +622,10 @@
  *                         example: "64f1a2b3c4d5e6f7g8h9i0j1"
  *                       companyName:
  *                         type: string
- *                         example: "BlackRiver Transport"
+ *                         example: "Logistiq Transport"
  *                       email:
  *                         type: string
- *                         example: "info@blackriver.com"
+ *                         example: "info@logistiqinnovations.ca"
  *                       phone:
  *                         type: string
  *                         example: "+1234567890"
@@ -1063,7 +1063,7 @@
  *                   properties:
  *                     systemName:
  *                       type: string
- *                       example: "BlackRiver Fleet Management"
+ *                       example: "Logistiq Fleet Management"
  *                     version:
  *                       type: string
  *                       example: "1.0.0"
@@ -1102,7 +1102,7 @@
  *                           example: 587
  *                         fromEmail:
  *                           type: string
- *                           example: "noreply@blackriver.com"
+ *                           example: "noreply@logistiqinnovations.ca"
  *       401:
  *         description: Unauthorized
  *         content:
@@ -1171,7 +1171,7 @@
  *                     example: 587
  *                   fromEmail:
  *                     type: string
- *                     example: "noreply@blackriver.com"
+ *                     example: "noreply@logistiqinnovations.ca"
  *     responses:
  *       200:
  *         description: System settings updated successfully

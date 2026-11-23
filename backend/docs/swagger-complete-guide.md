@@ -2,7 +2,7 @@
 
 ## 📋 Overview
 
-This guide provides comprehensive documentation for all APIs in the BlackRiver Fleet Management System. The Swagger documentation is now complete and covers all endpoints across different user roles and functionalities.
+This guide provides comprehensive documentation for all APIs in the Logistiq Fleet Management System. The Swagger documentation is now complete and covers all endpoints across different user roles and functionalities.
 
 ## 🎯 What's Included
 
@@ -104,7 +104,7 @@ POST /api/v1/login
 Content-Type: application/json
 
 {
-  "email": "admin@blackriver.com",
+  "email": "admin@logistiqinnovations.ca",
   "password": "password123"
 }
 ```
@@ -298,7 +298,7 @@ const options = {
   definition: {
     openapi: '3.0.0',
     info: {
-      title: 'BlackRiver Fleet Management API',
+      title: 'Logistiq Fleet Management API',
       version: '1.0.0',
       description: 'Comprehensive API for Fleet Management System'
     },
@@ -351,4 +351,4 @@ For any questions or issues with the API documentation:
 
 ---
 
-**🎯 The Swagger documentation is now complete and ready for use!** All APIs are documented with examples, authentication, and comprehensive coverage of the entire BlackRiver Fleet Management System.
+**🎯 The Swagger documentation is now complete and ready for use!** All APIs are documented with examples, authentication, and comprehensive coverage of the entire Logistiq Fleet Management System.

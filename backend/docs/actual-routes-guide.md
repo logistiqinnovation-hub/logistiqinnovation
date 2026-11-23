@@ -2,7 +2,7 @@
 
 ## 📋 Overview
 
-This guide shows the **actual routes** that exist in your BlackRiver backend, based on the route files analysis.
+This guide shows the **actual routes** that exist in your Logistiq backend, based on the route files analysis.
 
 ## ✅ **Working Admin Routes**
 

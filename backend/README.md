@@ -1,1 +1,1 @@
-# blackRiverBackend
+# Logistiq Backend (formerly blackRiverBackend)

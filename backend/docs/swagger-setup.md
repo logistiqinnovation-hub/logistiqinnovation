@@ -1,7 +1,7 @@
 # Swagger/OpenAPI Documentation Setup Guide
 
 ## Overview
-Complete Swagger/OpenAPI documentation for the BlackRiver Fleet Management System. This provides interactive API documentation, testing interface, and comprehensive schema definitions.
+Complete Swagger/OpenAPI documentation for the Logistiq Fleet Management System. This provides interactive API documentation, testing interface, and comprehensive schema definitions.
 
 ## 🚀 Quick Setup
 
@@ -52,7 +52,7 @@ http://localhost:3000/api-docs
    ```json
    POST /api/v1/login
    {
-     "email": "admin@blackriver.com",
+     "email": "admin@logistiqinnovations.ca",
      "password": "your-password"
    }
    ```
@@ -141,7 +141,7 @@ Edit the Swagger UI setup in `app.js`:
 app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(specs, {
   explorer: true,
   customCss: '.swagger-ui .topbar { display: none }',
-  customSiteTitle: "BlackRiver Fleet Management API"
+  customSiteTitle: "Logistiq Fleet Management API"
 }));
 ```
 

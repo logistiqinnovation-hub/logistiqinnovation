@@ -67,7 +67,7 @@ const geocodeAddress = async (address, city, stateProvince, country, zipPostalCo
       try {
         const response = await fetch(url, {
           headers: {
-            'User-Agent': 'BlackRiver-Logistics-App/1.0 (Contact: support@blackriver.com)',
+            'User-Agent': 'Logistiq-Innovations-App/1.0 (Contact: support@logistiqinnovations.ca)',
             'Accept': 'application/json'
           }
         });
