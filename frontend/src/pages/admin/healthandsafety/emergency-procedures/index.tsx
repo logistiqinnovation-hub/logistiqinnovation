@@ -47,6 +47,7 @@ import {
   updateFirstAidLog,
   deleteFirstAidLog,
 } from '../../../../axios/api/healthSafety';
+import { formatDate } from "../../../../utils/displayFormat";
 
 interface EmergencyContact {
   _id: string;
@@ -616,7 +617,7 @@ const EmergencyProcedures: React.FC = () => {
                   <div className="text-left">
                     <h3 className="font-bold text-primary text-lg">{proc.title}</h3>
                     <p className="text-xs text-secondary">
-                      Last Updated: {new Date(proc.lastUpdated).toLocaleDateString()}
+                      Last Updated: {formatDate(proc.lastUpdated)}
                     </p>
                   </div>
                 </div>
@@ -931,7 +932,7 @@ const EmergencyProcedures: React.FC = () => {
                   className="hover:bg-[rgba(255,255,255,0.03)] transition cursor-pointer"
                 >
                   <td className="px-6 py-4 text-sm">
-                    <div className="font-medium text-primary">{new Date(log.date).toLocaleDateString()}</div>
+                    <div className="font-medium text-primary">{formatDate(log.date)}</div>
                     <div className="text-secondary text-xs">{log.time}</div>
                   </td>
                   <td className="px-6 py-4 text-sm text-primary">
@@ -1318,7 +1319,7 @@ const EmergencyProcedures: React.FC = () => {
                 Are you sure you want to delete <span className="font-semibold text-primary">
                   "{deleteItemType === 'contact' ? itemToDelete.name :
                     deleteItemType === 'procedure' ? itemToDelete.title :
-                      `Log from ${new Date(itemToDelete.date).toLocaleDateString()}`}"
+                      `Log from ${formatDate(itemToDelete.date)}`}"
                 </span>?
                 This action cannot be undone.
               </p>
@@ -1359,7 +1360,7 @@ const EmergencyProcedures: React.FC = () => {
                 <div>
                   <label className="text-xs font-semibold text-secondary uppercase tracking-wider">Date</label>
                   <div className="mt-1 text-base text-primary font-medium">
-                    {new Date(selectedFirstAidLog.date).toLocaleDateString()}
+                    {formatDate(selectedFirstAidLog.date)}
                   </div>
                 </div>
                 <div>

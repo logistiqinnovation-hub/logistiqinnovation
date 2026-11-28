@@ -1,5 +1,7 @@
 import { useState, useEffect, useRef } from "react";
-import { Eye, X, CheckCircle, Clock, Truck, Package, MapPin, Search, Filter } from "lucide-react";
+import { Eye, X, CheckCircle, Clock, Truck, Package, MapPin, Search, Filter, Download, Loader2 } from "lucide-react";
+import { toTitleCase, formatDate, formatMoney, formatStatus } from "../../../../utils/displayFormat";
+import { downloadInvoice, invoiceNumber } from "../../../../utils/invoicePdf";
 import { listInvoices, getInvoiceById } from "../../../../axios/api/invoice";
 import { message } from "antd";
 
@@ -39,6 +41,19 @@ const InvoiceList = () => {
   const [showSidebar, setShowSidebar] = useState(false);
   const [selectedInvoice, setSelectedInvoice] = useState<Invoice | null>(null);
   const [viewLoading, setViewLoading] = useState(false);
+  const [downloadingId, setDownloadingId] = useState<string | null>(null);
+
+  const handleDownload = async (inv: Invoice) => {
+    setDownloadingId(inv._id);
+    try {
+      await downloadInvoice(inv);
+    } catch (err) {
+      console.error("Invoice download failed:", err);
+      message.error("Could not download invoice");
+    } finally {
+      setDownloadingId(null);
+    }
+  };
   const topScrollRef = useRef<HTMLDivElement>(null);
   const bottomScrollRef = useRef<HTMLDivElement>(null);
 
@@ -229,7 +244,7 @@ const InvoiceList = () => {
               focus:ring-1 focus:ring-[rgba(26,109,184,0.4)] focus:border-[#1a6db8]
               outline-none transition-all appearance-none cursor-pointer"
           >
-            <option value="all">All Status</option>
+            <option value="all">Status: All</option>
             <option value="paid">Paid</option>
             <option value="pending">Pending</option>
           </select>
@@ -285,21 +300,22 @@ const InvoiceList = () => {
           <table className="w-full text-sm">
             <thead className="bg-[rgba(0,209,255,0.08)] border-b border-[rgba(0,209,255,0.15)]">
               <tr>
-                <th className="p-4 text-left font-semibold text-[var(--accent-navyblue)]">Client</th>
-                <th className="p-4 text-left font-semibold text-[var(--accent-navyblue)]">Company</th>
-                <th className="p-4 text-left font-semibold text-[var(--accent-navyblue)]">Email</th>
-                <th className="p-4 text-left font-semibold text-[var(--accent-navyblue)]">Amount</th>
-                <th className="p-4 text-left font-semibold text-[var(--accent-navyblue)]">Status</th>
-                <th className="p-4 text-left font-semibold text-[var(--accent-navyblue)]">Invoice Date</th>
-                <th className="p-4 text-left font-semibold text-[var(--accent-navyblue)]">Due Date</th>
-                <th className="p-4 text-left font-semibold text-[var(--accent-navyblue)]">Payment Date</th>
-                <th className="p-4 text-center font-semibold text-[var(--accent-navyblue)]">Actions</th>
+                <th className="p-4 text-left font-semibold whitespace-nowrap text-[var(--accent-navyblue)] whitespace-nowrap">Invoice #</th>
+                <th className="p-4 text-left font-semibold whitespace-nowrap text-[var(--accent-navyblue)]">Client</th>
+                <th className="p-4 text-left font-semibold whitespace-nowrap text-[var(--accent-navyblue)]">Company</th>
+                <th className="p-4 text-left font-semibold whitespace-nowrap text-[var(--accent-navyblue)]">Email</th>
+                <th className="p-4 text-right font-semibold whitespace-nowrap text-[var(--accent-navyblue)]">Amount</th>
+                <th className="p-4 text-left font-semibold whitespace-nowrap text-[var(--accent-navyblue)]">Status</th>
+                <th className="p-4 text-left font-semibold whitespace-nowrap text-[var(--accent-navyblue)]">Invoice Date</th>
+                <th className="p-4 text-left font-semibold whitespace-nowrap text-[var(--accent-navyblue)]">Due Date</th>
+                <th className="p-4 text-left font-semibold whitespace-nowrap text-[var(--accent-navyblue)]">Payment Date</th>
+                <th className="p-4 text-center font-semibold whitespace-nowrap text-[var(--accent-navyblue)]">Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[rgba(255,255,255,0.06)]">
               {loading ? (
                 <tr>
-                  <td className="p-8 text-center text-secondary" colSpan={9}>
+                  <td className="p-8 text-center text-secondary" colSpan={10}>
                     <div className="flex items-center justify-center">
                       <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-[#00D1FF]"></div>
                       <span className="ml-3">Loading invoices...</span>
@@ -312,19 +328,24 @@ const InvoiceList = () => {
                     key={inv._id}
                     className="hover:bg-[rgba(255,255,255,0.03)] transition-colors"
                   >
-                    <td className="p-4 font-medium text-primary">
-                      {inv.clientName}
+                    <td className="p-4 font-mono text-xs text-secondary whitespace-nowrap">
+                      {invoiceNumber(inv)}
                     </td>
-                    <td className="p-4 text-primary">
-                      {inv.clientCompany?.companyName || inv.company?.companyName || "—"}
+                    <td className="p-4 font-medium text-primary min-w-[160px] max-w-[220px]">
+                      <span className="block truncate" title={inv.clientName}>{toTitleCase(inv.clientName)}</span>
                     </td>
-                    <td className="p-4 text-secondary">{inv.clientEmail || "—"}</td>
-                    <td className="p-4 font-semibold text-primary">
-                      {inv.currency} {inv.amount}
+                    <td className="p-4 text-primary whitespace-nowrap">
+                      {toTitleCase(inv.clientCompany?.companyName || inv.company?.companyName) || "—"}
+                    </td>
+                    <td className="p-4 text-secondary max-w-[240px]">
+                      <span className="block truncate" title={inv.clientEmail}>{inv.clientEmail || "—"}</span>
+                    </td>
+                    <td className="p-4 font-semibold text-primary text-right whitespace-nowrap tabular-nums">
+                      {formatMoney(inv.amount, inv.currency || "CAD")}
                     </td>
                     <td className="p-4">
                       <span
-                        className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold border ${inv.status === "paid"
+                        className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold border whitespace-nowrap ${inv.status === "paid"
                           ? "bg-[rgba(0,255,163,0.1)] text-[#00FFA3] border-[rgba(0,255,163,0.25)]"
                           : "bg-[rgba(245,158,11,0.1)] text-[#FCD34D] border-[rgba(245,158,11,0.25)]"
                           }`}
@@ -342,35 +363,41 @@ const InvoiceList = () => {
                         )}
                       </span>
                     </td>
-                    <td className="p-4 text-secondary">
-                      {inv.invoiceDate
-                        ? new Date(inv.invoiceDate).toLocaleDateString()
-                        : "—"}
+                    <td className="p-4 text-secondary whitespace-nowrap">
+                      {formatDate(inv.invoiceDate)}
                     </td>
-                    <td className="p-4 text-secondary">
-                      {inv.dueDate
-                        ? new Date(inv.dueDate).toLocaleDateString()
-                        : "—"}
+                    <td className="p-4 text-secondary whitespace-nowrap">
+                      {formatDate(inv.dueDate)}
                     </td>
-                    <td className="p-4 text-secondary">
-                      {inv.paymentDate
-                        ? new Date(inv.paymentDate).toLocaleDateString()
-                        : "—"}
+                    <td className="p-4 text-secondary whitespace-nowrap">
+                      {formatDate(inv.paymentDate)}
                     </td>
-                    <td className="p-4 text-center">
-                      <button
-                        onClick={() => handleViewInvoice(inv._id)}
-                        className="inline-flex items-center justify-center p-2 rounded-lg transition-all hover:scale-110 bg-[rgba(0,209,255,0.08)] text-[#00D1FF] hover:bg-[rgba(0,209,255,0.15)] border border-[rgba(0,209,255,0.15)]"
-                        title="View Invoice"
-                      >
-                        <Eye size={18} />
-                      </button>
+                    <td className="p-4 text-center whitespace-nowrap">
+                      <div className="inline-flex items-center gap-2">
+                        <button
+                          onClick={() => handleViewInvoice(inv._id)}
+                          className="inline-flex items-center justify-center p-2 rounded-lg transition-all bg-[rgba(0,209,255,0.08)] text-[#00D1FF] hover:bg-[rgba(0,209,255,0.15)] border border-[rgba(0,209,255,0.15)]"
+                          title="View invoice"
+                          aria-label="View invoice"
+                        >
+                          <Eye size={18} />
+                        </button>
+                        <button
+                          onClick={() => handleDownload(inv)}
+                          disabled={downloadingId === inv._id}
+                          className="inline-flex items-center justify-center p-2 rounded-lg transition-all bg-[rgba(0,255,163,0.08)] text-[#00FFA3] hover:bg-[rgba(0,255,163,0.15)] border border-[rgba(0,255,163,0.2)] disabled:opacity-60"
+                          title="Download PDF"
+                          aria-label="Download invoice PDF"
+                        >
+                          {downloadingId === inv._id ? <Loader2 size={18} className="animate-spin" /> : <Download size={18} />}
+                        </button>
+                      </div>
                     </td>
                   </tr>
                 ))
               ) : (
                 <tr>
-                  <td className="p-8 text-center text-secondary" colSpan={9}>
+                  <td className="p-8 text-center text-secondary" colSpan={10}>
                     No invoices found
                   </td>
                 </tr>
@@ -418,7 +445,7 @@ const InvoiceList = () => {
                     <div className="flex justify-between items-start flex-wrap gap-4">
                       <div>
                         <h3 className="text-xl font-bold text-primary mb-2">
-                          Invoice #{selectedInvoice._id.slice(-8).toUpperCase()}
+                          Invoice {invoiceNumber(selectedInvoice)}
                         </h3>
                         {selectedInvoice.tripId?.tripNumber && (
                           <p className="text-secondary text-sm flex items-center gap-2">
@@ -454,7 +481,7 @@ const InvoiceList = () => {
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                       <div>
                         <p className="text-sm text-secondary mb-1">Client Name</p>
-                        <p className="font-medium text-primary">{selectedInvoice.clientName}</p>
+                        <p className="font-medium text-primary">{toTitleCase(selectedInvoice.clientName)}</p>
                       </div>
                       {selectedInvoice.clientEmail && (
                         <div>
@@ -490,13 +517,13 @@ const InvoiceList = () => {
                       <div>
                         <p className="text-sm text-secondary mb-1">Invoice Number</p>
                         <p className="font-medium text-primary">
-                          #{selectedInvoice._id.slice(-8).toUpperCase()}
+                          {invoiceNumber(selectedInvoice)}
                         </p>
                       </div>
                       <div>
                         <p className="text-sm text-secondary mb-1">Amount</p>
                         <p className="font-bold text-2xl text-[var(--accent-navyblue)]">
-                          {selectedInvoice.currency} {selectedInvoice.amount}
+                          {formatMoney(selectedInvoice.amount, selectedInvoice.currency || "CAD")}
                         </p>
                       </div>
                       <div>
@@ -552,7 +579,7 @@ const InvoiceList = () => {
                         </div>
                         <div>
                           <p className="text-sm text-secondary mb-1">Status</p>
-                          <p className="font-medium text-primary capitalize">{selectedInvoice.tripId.status}</p>
+                          <p className="font-medium text-primary capitalize">{formatStatus(selectedInvoice.tripId.status)}</p>
                         </div>
                         {selectedInvoice.tripId.truck && (
                           <>
@@ -620,8 +647,16 @@ const InvoiceList = () => {
                     </div>
                   )}
 
-                  {/* Close Button */}
-                  <div className="flex justify-end pt-4 border-t border-[rgba(255,255,255,0.08)]">
+                  {/* Actions */}
+                  <div className="flex justify-end gap-3 pt-4 border-t border-[rgba(255,255,255,0.08)]">
+                    <button
+                      onClick={() => handleDownload(selectedInvoice)}
+                      disabled={downloadingId === selectedInvoice._id}
+                      className="inline-flex items-center gap-2 px-6 py-2.5 bg-[rgba(0,255,163,0.1)] text-[#00FFA3] border border-[rgba(0,255,163,0.25)] font-medium rounded-lg hover:bg-[rgba(0,255,163,0.18)] transition-all disabled:opacity-60"
+                    >
+                      {downloadingId === selectedInvoice._id ? <Loader2 size={16} className="animate-spin" /> : <Download size={16} />}
+                      Download PDF
+                    </button>
                     <button
                       onClick={handleCloseSidebar}
                       className="px-6 py-2.5 bg-[rgba(0,209,255,0.1)] text-[#00D1FF] border border-[rgba(0,209,255,0.25)] font-medium rounded-lg hover:bg-[rgba(0,209,255,0.18)] transition-all"

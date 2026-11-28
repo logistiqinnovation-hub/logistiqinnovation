@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Plus, Edit, Trash2, Search, Truck, AlertTriangle, CheckCircle, FileDown } from 'lucide-react';
 import ExcelJS from 'exceljs';
 import { FaExclamationCircle, FaTimes } from 'react-icons/fa';
+import { formatStatus } from "../../../../utils/displayFormat";
 
 type TrailerType = 'Reefer Trailer' | 'Tri-Axle Trailer' | 'Dry Van' | 'Flatbed' | 'Step Deck' | 'Lowboy' | 'Tank Trailer' | 'Dump Trailer';
 
@@ -544,7 +545,7 @@ const Trailers: React.FC = () => {
                               trailer.status === 'maintenance' ? 'bg-red-100 text-red-800' :
                                 'bg-card text-primary'
                             }`}>
-                            {trailer.status}
+                            {formatStatus(trailer.status)}
                           </span>
                         </td>
                         <td className="px-6 py-4">

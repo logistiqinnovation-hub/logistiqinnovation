@@ -8,6 +8,7 @@ import {
 import { message, Modal, Input, Select, Button, Switch, Tag, Tooltip, Dropdown } from 'antd';
 import { getAllPlans, createPlan, updatePlan, deletePlan } from '../../../axios/api/superadmin';
 import { validateTiers } from '../../../utils/planPricing';
+import { formatDate, formatStatus } from "../../../utils/displayFormat";
 
 interface TruckTier {
   minTrucks: number;
@@ -1020,7 +1021,7 @@ const Billing = () => {
                             </span>
                           )}
                           <span className={`text-xs font-bold px-2.5 py-1 rounded-full capitalize border ${plan.status === 'active' ? 'bg-card/20 border-white/30 text-white' : 'bg-black/20 border-black/30 text-white/80'}`}>
-                            {plan.status}
+                            {formatStatus(plan.status)}
                           </span>
                         </div>
                         {plan.description && (
@@ -1285,7 +1286,7 @@ const Billing = () => {
                             backgroundColor: plan.status === 'active' ? 'rgba(0,255,163,0.08)' : 'rgba(255,255,255,0.06)',
                             color: plan.status === 'active' ? '#00FFA3' : 'var(--text-secondary)',
                           }}>
-                          {plan.status}
+                          {formatStatus(plan.status)}
                         </span>
                       </div>
                       {plan.description && (
@@ -1469,7 +1470,7 @@ const Billing = () => {
                     backgroundColor: selectedPlan.status === 'active' ? 'rgba(0,255,163,0.1)' : 'rgba(244,63,94,0.1)',
                     color: selectedPlan.status === 'active' ? '#00FFA3' : 'var(--accent-red)',
                   }}>
-                  {selectedPlan.status}
+                  {formatStatus(selectedPlan.status)}
                 </span>
               </div>
               <p className="text-xs text-secondary mt-0.5">{selectedPlan.description || 'No description'}</p>
@@ -1498,7 +1499,7 @@ const Billing = () => {
                   <div>
                     <p className="text-sm text-secondary mb-1">Created</p>
                     <p className="text-sm font-medium text-primary">
-                      {new Date(selectedPlan.createdAt).toLocaleDateString()}
+                      {formatDate(selectedPlan.createdAt)}
                     </p>
                   </div>
                 )}
@@ -1718,7 +1719,7 @@ const Billing = () => {
                       return plan ? (
                         <td key={planId} className="text-center p-3">
                           <Tag color={plan.status === 'active' ? 'success' : 'default'}>
-                            {plan.status}
+                            {formatStatus(plan.status)}
                           </Tag>
                         </td>
                       ) : null;

@@ -19,6 +19,7 @@ import AutoSaveIndicator from '../../../../components/common/AutoSaveIndicator';
 
 import DateField from "../../../../components/common/DateField"
 import DateOfBirthField from "../../../../components/common/DateOfBirthField"
+import { formatDate, formatStatus } from "../../../../utils/displayFormat";
 
 // US States
 const US_STATES = [
@@ -4131,7 +4132,7 @@ const DriverManagement = () => {
                     </td>
                     <td className="px-4 py-3 text-sm text-secondary">{driver.notes || '-'}</td>
 
-                    <td className="px-4 py-3 text-sm text-primary">{driver.status}</td>
+                    <td className="px-4 py-3 text-sm text-primary">{formatStatus(driver.status)}</td>
                     <td className="px-4 py-3">
                       <button
                         className={`px-3 py-1 rounded text-xs !text-white font-medium ${getComplianceButtonClass(driver.compliance)}`}
@@ -5234,7 +5235,7 @@ const DriverManagement = () => {
 
                         {validationErrors.status && (
                           <p className="text-xs text-[var(--accent-red)] mt-0.5">
-                            {validationErrors.status}
+                            {formatStatus(validationErrors.status)}
                           </p>
                         )}
                       </div>
@@ -7102,7 +7103,7 @@ const DriverManagement = () => {
                                       ticket.status === 'Contested' ? 'bg-[var(--accent-navyblue)]/15 text-[var(--accent-navyblue)]' :
                                         'bg-card text-primary'
                                     }`}>
-                                    {ticket.status}
+                                    {formatStatus(ticket.status)}
                                   </span>
                                 </td>
                                 <td className="px-4 py-3 text-sm text-primary">
@@ -7257,7 +7258,7 @@ const DriverManagement = () => {
                             <div>
                               <label className="block text-sm font-medium text-primary mb-1">Status</label>
                               <div className="px-3 py-2 bg-card border border-theme rounded-lg text-primary">
-                                {selectedTicket.status}
+                                {formatStatus(selectedTicket.status)}
                               </div>
                             </div>
                             <div className="pt-4 border-t border-theme">
@@ -7612,7 +7613,7 @@ const DriverManagement = () => {
                                       violation.status === 'Under Review' ? 'bg-[var(--accent-navyblue)]/15 text-[var(--accent-navyblue)]' :
                                         'bg-[var(--accent-orange)]/15 text-[var(--accent-orange)]'
                                       }`}>
-                                      {violation.status}
+                                      {formatStatus(violation.status)}
                                     </span>
                                   ) : '-'}
                                 </td>
@@ -8290,7 +8291,7 @@ const DriverManagement = () => {
                                     )}
                                     {test.hrApprovedAt && (
                                       <span className="text-xs text-secondary">
-                                        {new Date(test.hrApprovedAt).toLocaleDateString()}
+                                        {formatDate(test.hrApprovedAt)}
                                       </span>
                                     )}
                                   </div>
@@ -8317,7 +8318,7 @@ const DriverManagement = () => {
 
                       {approvedByHR && approvedAt && (
                         <div className="mt-3 text-xs text-secondary">
-                          <span className="font-medium">Approved by HR:</span> {new Date(approvedAt).toLocaleDateString()}
+                          <span className="font-medium">Approved by HR:</span> {formatDate(approvedAt)}
                         </div>
                       )}
                     </div>
@@ -8606,7 +8607,7 @@ const DriverManagement = () => {
                                           <div className="text-secondary">By: {test.hrApprovedBy}</div>
                                         )}
                                         {test.hrApprovedAt && (
-                                          <div className="text-secondary">{new Date(test.hrApprovedAt).toLocaleDateString()}</div>
+                                          <div className="text-secondary">{formatDate(test.hrApprovedAt)}</div>
                                         )}
                                       </div>
                                     )}
@@ -8620,7 +8621,7 @@ const DriverManagement = () => {
                                           <div className="text-secondary mt-1">By: {test.hrApprovedBy}</div>
                                         )}
                                         {test.hrApprovedAt && (
-                                          <div className="text-secondary">{new Date(test.hrApprovedAt).toLocaleDateString()}</div>
+                                          <div className="text-secondary">{formatDate(test.hrApprovedAt)}</div>
                                         )}
                                       </div>
                                     )}

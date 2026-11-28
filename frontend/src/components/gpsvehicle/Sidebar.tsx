@@ -8,12 +8,16 @@ import FullLogo from "../../assets/FleetGo.png";
 import { getUserRole, getDashboardRoute } from "../../utils/auth";
 import { useSelector, shallowEqual } from "react-redux";
 import type { RootState } from "../../redux/store";
+import { PanelLeftClose, PanelLeftOpen } from "lucide-react";
+import { useSidebarFlyout, SidebarFlyout } from "../common/SidebarFlyout";
 
 interface SidebarProps {
+  onToggle?: () => void;
   isCollapsed?: boolean;
 }
 
-const Sidebar: React.FC<SidebarProps> = ({ isCollapsed = false }) => {
+const Sidebar: React.FC<SidebarProps> = ({ isCollapsed = false, onToggle }) => {
+  const flyout = useSidebarFlyout(isCollapsed);
   const [openMenus, setOpenMenus] = useState<string[]>([]);
   const navigate = useNavigate();
   const { userInfo } = useSelector((state: RootState) => state.userAuth, shallowEqual);
@@ -84,14 +88,24 @@ const Sidebar: React.FC<SidebarProps> = ({ isCollapsed = false }) => {
       <aside className={`h-screen flex flex-col bg-[var(--bg-card)] text-[var(--text-primary)] relative z-10 shadow-sm transition-all duration-300 ${isCollapsed ? 'w-20' : 'w-56'}`}>
 
         {/* Logo */}
-        <div className="flex-shrink-0 flex justify-center items-center py-4 border-b border-theme">
+        <div className={`flex-shrink-0 flex items-center border-b border-theme py-4 ${isCollapsed ? 'flex-col gap-3 px-2' : 'justify-between pl-4 pr-2 gap-2'}`}>
           <div className="cursor-pointer flex items-center justify-center" onClick={() => navigate(getDashboardRoute())}>
             {isCollapsed ? (
               <img src={Logo} alt="Logo" className="w-6 h-auto transition-all duration-300" />
             ) : (
-              <img src={FullLogo} alt="Logo" className="max-h-10 h-auto transition-all duration-300" />
+              <img src={FullLogo} alt="Logo" className="max-h-10 max-w-[140px] h-auto transition-all duration-300" />
             )}
           </div>
+          {onToggle && (
+            <button
+              onClick={onToggle}
+              className="header-btn flex-shrink-0"
+              title={isCollapsed ? "Expand sidebar" : "Collapse sidebar"}
+              aria-label={isCollapsed ? "Expand sidebar" : "Collapse sidebar"}
+            >
+              {isCollapsed ? <PanelLeftOpen size={18} /> : <PanelLeftClose size={18} />}
+            </button>
+          )}
         </div>
 
         {/* Menu with scroll */}
@@ -107,7 +121,7 @@ const Sidebar: React.FC<SidebarProps> = ({ isCollapsed = false }) => {
                     <>
                       {/* Parent Item */}
                       <button
-                        onClick={() => toggleMenu(link.key)}
+                        {...flyout.parentProps(link.key, () => toggleMenu(link.key))}
                         className={`w-full transition-all duration-200 group rounded-lg sidebar-item-hover ${
                           isCollapsed
                             ? 'flex flex-col items-center justify-center px-2 py-2'
@@ -232,6 +246,7 @@ const Sidebar: React.FC<SidebarProps> = ({ isCollapsed = false }) => {
           )}
         </div>
       </aside>
+      <SidebarFlyout state={flyout} links={sidebarLinks} />
     </>
   );
 };

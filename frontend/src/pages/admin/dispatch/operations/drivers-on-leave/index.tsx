@@ -3,6 +3,7 @@ import { User, Calendar, Phone, Mail, Search,  Clock, Loader2, FileText } from "
 
 // import { getUserRole } from "../../../../../utils/auth";
 import { getDriversOnLeave } from "../../../../../axios/api/distapcher";
+import { formatStatus } from "../../../../../utils/displayFormat";
 
 interface DriverOnLeave {
   id: string;
@@ -207,7 +208,7 @@ const DriversOnLeavePage = () => {
                         </td>
                         <td className="px-6 py-4 whitespace-nowrap">
                           <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-indigo-100 text-[var(--accent-navyblue)]">
-                            {driver.status}
+                            {formatStatus(driver.status)}
                           </span>
                         </td>
                       </tr>

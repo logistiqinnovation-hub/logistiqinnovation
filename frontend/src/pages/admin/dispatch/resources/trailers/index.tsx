@@ -10,6 +10,7 @@ import {
   updateTrailer,
 } from '../../../../../axios/api/distapcher';
 import { FaCheckCircle, FaExclamationCircle, FaTimes } from 'react-icons/fa';
+import { formatStatus } from "../../../../../utils/displayFormat";
 
 interface Trailer {
   _id: string;
@@ -500,7 +501,7 @@ const TrailersTable = () => {
                           </td>
                           <td className="px-6 py-4 whitespace-nowrap">
                             <span className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${getStatusColor(trailer.status)}`}>
-                              {trailer.status}
+                              {formatStatus(trailer.status)}
                             </span>
                           </td>
                           <td className="px-6 py-4 whitespace-nowrap">

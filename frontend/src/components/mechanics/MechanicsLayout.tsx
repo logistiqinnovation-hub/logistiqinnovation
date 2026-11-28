@@ -8,7 +8,7 @@ interface MechanicsLayoutProps {
 }
 
 function MechanicsLayout({ basePath = "/admin/mechanics" }: MechanicsLayoutProps) {
-  const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
+  const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(() => typeof window !== 'undefined' && window.innerWidth < 640); // start collapsed on phones
 
   const toggleSidebar = () => {
     setIsSidebarCollapsed(!isSidebarCollapsed);
@@ -17,7 +17,7 @@ function MechanicsLayout({ basePath = "/admin/mechanics" }: MechanicsLayoutProps
   return (
     <div className="flex h-screen bg-[#eeeeee]">
       <div className="flex-shrink-0 h-screen overflow-hidden">
-        <MechanicsSidebar isCollapsed={isSidebarCollapsed} basePath={basePath} />
+        <MechanicsSidebar isCollapsed={isSidebarCollapsed} basePath={basePath} onToggle={() => setIsSidebarCollapsed((c) => !c)} />
       </div>
 
       <div className="flex flex-col flex-1 h-full overflow-hidden">

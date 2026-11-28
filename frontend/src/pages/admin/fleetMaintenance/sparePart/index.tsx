@@ -36,6 +36,7 @@ import { FLEET_COLORS } from '../colorUtils';
 import AddressSearch from '../../../../components/common/AddressSearch';
 import { MONEY_FMT } from '../../../../utils/excelExport';
 import { getUserRole } from '../../../../utils/auth';
+import { formatDate as fmtDisplayDate, formatStatus } from "../../../../utils/displayFormat";
 
 const ACCENT_PRIMARY = FLEET_COLORS.primary;
 const ACCENT_GRADIENT = FLEET_COLORS.gradient;
@@ -1120,7 +1121,7 @@ const SparePartsInventory = () => {
                                                 <div className="flex items-center gap-2">
                                                     <div className="text-xs font-medium text-secondary">{part.stockQty || 0}</div>
                                                     <span className={`px-2 py-1 text-xs font-semibold rounded-full ${stockStatus.color}`}>
-                                                        {stockStatus.status}
+                                                        {formatStatus(stockStatus.status)}
                                                     </span>
                                                     {part.stockQty <= part.minStockLevel && (
                                                         <FaExclamationTriangle className="text-red-500" size={12} />
@@ -1168,7 +1169,7 @@ const SparePartsInventory = () => {
                                                 </div>
                                                 {part.warrantyExpiry && (
                                                     <div className="text-xs text-secondary">
-                                                        Exp: {formatDate(part.warrantyExpiry)}
+                                                        Exp: {fmtDisplayDate(part.warrantyExpiry)}
                                                     </div>
                                                 )}
                                             </td>
@@ -2289,11 +2290,11 @@ const SparePartsInventory = () => {
                                 <div className="grid grid-cols-2 gap-4 text-sm">
                                     <div>
                                         <span className="text-secondary font-medium">Created:</span>
-                                        <span className="ml-2 text-headings">{formatDate(selectedPart.createdAt)}</span>
+                                        <span className="ml-2 text-headings">{fmtDisplayDate(selectedPart.createdAt)}</span>
                                     </div>
                                     <div>
                                         <span className="text-secondary font-medium">Last Updated:</span>
-                                        <span className="ml-2 text-headings">{formatDate(selectedPart.updatedAt)}</span>
+                                        <span className="ml-2 text-headings">{fmtDisplayDate(selectedPart.updatedAt)}</span>
                                     </div>
                                 </div>
                             </div>
@@ -2395,7 +2396,7 @@ const SparePartsInventory = () => {
                                         }`}>
                                         {selectedInvoice.status.charAt(0).toUpperCase() + selectedInvoice.status.slice(1)}
                                     </div>
-                                    <div className="text-sm text-secondary">Due: {new Date(selectedInvoice.dueDate).toLocaleDateString()}</div>
+                                    <div className="text-sm text-secondary">Due: {fmtDisplayDate(selectedInvoice.dueDate)}</div>
                                 </div>
                             </div>
 
@@ -2455,11 +2456,11 @@ const SparePartsInventory = () => {
                             <div className="grid grid-cols-2 gap-4 text-sm">
                                 <div>
                                     <span className="text-secondary font-medium">Created:</span>
-                                    <span className="ml-2 text-headings">{new Date(selectedInvoice.createdAt).toLocaleDateString()}</span>
+                                    <span className="ml-2 text-headings">{fmtDisplayDate(selectedInvoice.createdAt)}</span>
                                 </div>
                                 <div>
                                     <span className="text-secondary font-medium">Due Date:</span>
-                                    <span className="ml-2 text-headings">{new Date(selectedInvoice.dueDate).toLocaleDateString()}</span>
+                                    <span className="ml-2 text-headings">{fmtDisplayDate(selectedInvoice.dueDate)}</span>
                                 </div>
                             </div>
 

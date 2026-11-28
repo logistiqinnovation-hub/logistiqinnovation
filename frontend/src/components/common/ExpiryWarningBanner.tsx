@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { FaExclamationTriangle, FaTimes } from 'react-icons/fa';
+import { formatDate } from "../../utils/displayFormat";
 
 interface ExpiringDoc {
   name: string;
@@ -65,7 +66,7 @@ const ExpiryWarningBanner: React.FC<Props> = ({ documents, entityLabel }) => {
                 ? <span className="text-red-400 ml-2">EXPIRED {Math.abs(d.daysLeft)} days ago</span>
                 : d.daysLeft === 0
                 ? <span className="text-red-400 ml-2">Expires TODAY</span>
-                : <span className="text-amber-300 ml-2">Expires in {d.daysLeft} day{d.daysLeft !== 1 ? 's' : ''} ({new Date(d.expiryDate).toLocaleDateString()})</span>
+                : <span className="text-amber-300 ml-2">Expires in {d.daysLeft} day{d.daysLeft !== 1 ? 's' : ''} ({formatDate(d.expiryDate)})</span>
               }
             </li>
           ))}

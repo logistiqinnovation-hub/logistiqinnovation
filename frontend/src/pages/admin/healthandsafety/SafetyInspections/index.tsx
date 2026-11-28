@@ -17,6 +17,7 @@ import {
   uploadInspectionDocuments,
   deleteInspectionDocument
 } from '../../../../axios/api/healthSafety';
+import { formatDate } from "../../../../utils/displayFormat";
 
 
 
@@ -1003,7 +1004,7 @@ const SafetyInspections: React.FC = () => {
                           <h4 className="font-semibold text-primary">{action.description}</h4>
                           <div className="flex items-center gap-4 mt-2 text-sm text-secondary">
                             <span>👤 Assigned: {action.assignedTo}</span>
-                            <span>📅 Due: {new Date(action.dueDate).toLocaleDateString()}</span>
+                            <span>📅 Due: {formatDate(action.dueDate)}</span>
                           </div>
                         </div>
                         <span className={`px-3 py-1 rounded-full text-xs font-semibold ${action.status === 'completed' ? 'bg-green-100 text-green-800' :
@@ -1068,7 +1069,7 @@ const SafetyInspections: React.FC = () => {
                           {photo.fileName}
                         </a>
                         <p className="text-xs text-secondary">
-                          {photo.uploadedBy}{photo.uploadedAt ? ` · ${new Date(photo.uploadedAt).toLocaleDateString()}` : ''}
+                          {photo.uploadedBy}{photo.uploadedAt ? ` · ${formatDate(photo.uploadedAt)}` : ''}
                         </p>
                       </div>
                       <button onClick={() => handleDeleteDocument(selectedInspection, photo._id)} className="text-red-500 hover:text-red-700" title="Remove file">

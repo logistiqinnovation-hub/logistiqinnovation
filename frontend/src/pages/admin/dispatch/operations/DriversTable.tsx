@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { listDriver } from "../../../../axios/api/distapcher";
+import { formatStatus } from "../../../../utils/displayFormat";
 
 interface Driver {
   _id: string;
@@ -104,7 +105,7 @@ const DriversTable: React.FC = () => {
                         : "bg-red-100 text-red-700"
                       }`}
                   >
-                    {driver.status}
+                    {formatStatus(driver.status)}
                   </span>
                 </td>
               </tr>

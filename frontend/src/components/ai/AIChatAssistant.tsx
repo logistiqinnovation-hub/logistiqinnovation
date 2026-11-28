@@ -142,13 +142,14 @@ const AIChatAssistant: React.FC<AIChatAssistantProps> = ({ className = '' }) => 
           className={`flex flex-col transition-all duration-300 animate-chat-popup ${
             isMinimized
               ? 'w-[calc(100vw-2rem)] sm:w-80 h-14'
-              : 'w-[calc(100vw-2rem)] sm:w-96 h-[75vh] sm:h-[600px] max-h-[600px]'
+              : 'w-[calc(100vw-2rem)] sm:w-96 h-[75vh] sm:h-[600px] max-h-[min(600px,calc(100vh-3rem))]'
           }`}
           style={{
             marginBottom: '0',
             marginRight: '0',
             background: 'var(--bg-card)',
-            borderRadius: '14px 14px 0 0',
+            borderRadius: '14px',
+            overflow: 'hidden',
             border: '1px solid rgba(59, 130, 246, 0.35)',
             boxShadow: '0 0 32px rgba(59, 130, 246, 0.2), 0 20px 60px rgba(0, 0, 0, 0.6)',
           }}
@@ -158,7 +159,8 @@ const AIChatAssistant: React.FC<AIChatAssistantProps> = ({ className = '' }) => 
             className="flex-shrink-0 p-4 flex items-center justify-between"
             style={{
               background: 'linear-gradient(135deg, #1e3a8a 0%, #1D4ED8 60%, #2563EB 100%)',
-              borderRadius: '14px 14px 0 0',
+              borderRadius: '14px',
+            overflow: 'hidden',
               boxShadow: '0 4px 20px rgba(29, 78, 216, 0.4)',
             }}
           >
@@ -333,7 +335,7 @@ const AIChatAssistant: React.FC<AIChatAssistantProps> = ({ className = '' }) => 
                     onChange={(e) => setInputMessage(e.target.value)}
                     onKeyDown={handleKeyDown}
                     placeholder="Ask a question..."
-                    className="flex-1 px-4 py-2.5 rounded-xl resize-none text-sm transition-all duration-200"
+                    className="flex-1 min-h-[42px] px-4 py-2.5 rounded-xl resize-none text-sm leading-5 transition-all duration-200"
                     style={{
                       background: 'var(--bg-main)',
                       border: '1px solid rgba(59, 130, 246, 0.25)',
@@ -355,7 +357,7 @@ const AIChatAssistant: React.FC<AIChatAssistantProps> = ({ className = '' }) => 
                   <button
                     onClick={handleSendMessage}
                     disabled={!inputMessage.trim() || isLoading}
-                    className="p-2.5 rounded-xl transition-all duration-200 flex-shrink-0 disabled:opacity-40 disabled:cursor-not-allowed"
+                    className="h-[42px] w-[42px] flex items-center justify-center rounded-xl transition-all duration-200 flex-shrink-0 disabled:opacity-40 disabled:cursor-not-allowed"
                     style={{
                       background: 'linear-gradient(135deg, #3B82F6 0%, #1D4ED8 100%)',
                       color: '#ffffff',
@@ -383,10 +385,10 @@ const AIChatAssistant: React.FC<AIChatAssistantProps> = ({ className = '' }) => 
                     )}
                   </button>
                 </div>
-                <p className="hidden sm:block text-xs mt-2 text-center" style={{ color: 'var(--text-secondary)' }}>
+                <p className="hidden sm:block text-xs mt-3 mb-0 text-center leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
                   Press{' '}
                   <kbd
-                    className="px-1 py-0.5 rounded text-xs"
+                    className="px-1.5 py-0.5 rounded text-[11px] font-mono"
                     style={{
                       background: 'rgba(59, 130, 246, 0.12)',
                       border: '1px solid rgba(59, 130, 246, 0.3)',
@@ -397,7 +399,7 @@ const AIChatAssistant: React.FC<AIChatAssistantProps> = ({ className = '' }) => 
                   </kbd>{' '}
                   to send ·{' '}
                   <kbd
-                    className="px-1 py-0.5 rounded text-xs"
+                    className="px-1.5 py-0.5 rounded text-[11px] font-mono"
                     style={{
                       background: 'rgba(59, 130, 246, 0.12)',
                       border: '1px solid rgba(59, 130, 246, 0.3)',

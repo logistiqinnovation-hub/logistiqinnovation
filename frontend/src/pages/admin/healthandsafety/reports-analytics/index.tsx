@@ -22,6 +22,7 @@ import {
   generateReport,
   deleteReport
 } from '../../../../axios/api/healthSafety';
+import { formatDate } from "../../../../utils/displayFormat";
 
 interface ToastNotification {
   id: number;
@@ -233,7 +234,7 @@ const ReportsAnalytics = () => {
     try {
       setGenerateLoading(true);
       const response = await generateReport({
-        title: generateFormData.title || `${generateFormData.type} - ${new Date().toLocaleDateString()}`,
+        title: generateFormData.title || `${generateFormData.type} - ${formatDate()}`,
         type: generateFormData.type,
         periodType: generateFormData.periodType,
         fileType: generateFormData.fileType
@@ -576,7 +577,7 @@ const ReportsAnalytics = () => {
                       <td className="px-6 py-4">
                         <div className="flex items-center gap-2">
                           <FaCalendarAlt className="text-secondary" />
-                          {new Date(report.generatedDate).toLocaleDateString()}
+                          {formatDate(report.generatedDate)}
                         </div>
                       </td>
                       <td className="px-6 py-4">

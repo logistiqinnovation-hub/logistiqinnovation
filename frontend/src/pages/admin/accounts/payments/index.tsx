@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Search, Plus, Filter, Download, DollarSign, CreditCard, Calendar, CheckCircle, Clock, AlertCircle, MoreHorizontal } from 'lucide-react';
+import { formatStatus } from "../../../../utils/displayFormat";
 
 export default function PaymentsPage() {
   const [activeTab, setActiveTab] = useState('all');
@@ -195,7 +196,7 @@ export default function PaymentsPage() {
                         {payment.status === 'Completed' ? <CheckCircle className="w-3 h-3" /> :
                           payment.status === 'Processing' ? <Clock className="w-3 h-3" /> :
                             <AlertCircle className="w-3 h-3" />}
-                        {payment.status}
+                        {formatStatus(payment.status)}
                       </span>
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap text-sm text-secondary">{payment.reference}</td>

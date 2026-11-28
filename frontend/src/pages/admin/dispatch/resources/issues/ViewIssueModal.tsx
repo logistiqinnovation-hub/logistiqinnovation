@@ -1,5 +1,6 @@
 import React from 'react';
 import { MdClose, MdWarning, MdError, MdInfo, MdLocationOn } from 'react-icons/md';
+import { formatDate } from "../../../../../utils/displayFormat";
 
 interface Issue {
   _id: string;
@@ -77,7 +78,7 @@ const ViewIssueModal: React.FC<ViewIssueModalProps> = ({ issue, onClose }) => {
                   Issue Details
                 </h2>
                 <p className="text-sm text-secondary">
-                  Created: {new Date(issue.createdAt).toLocaleDateString()}
+                  Created: {formatDate(issue.createdAt)}
                 </p>
               </div>
             </div>

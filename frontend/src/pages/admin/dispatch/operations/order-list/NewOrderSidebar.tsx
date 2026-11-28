@@ -14,6 +14,7 @@ import { useAutoSaveDraft } from "../../../../../customHooks/useAutoSaveDraft";
 import { toDraftSafe } from "../../../../../utils/draftSnapshot";
 import DraftRestoreBanner from "../../../../../components/common/DraftRestoreBanner";
 import AutoSaveIndicator from "../../../../../components/common/AutoSaveIndicator";
+import { formatDate, formatStatus } from "../../../../../utils/displayFormat";
 
 // Color constants
 const PRIMARY_GRADIENT = 'linear-gradient(90deg, var(--accent-blue) 0%, var(--accent-blue) 40%, rgba(0,209,255,0.15) 100%)';
@@ -6163,7 +6164,7 @@ const NewOrderSidebar = ({ order, onClose, onSave }: NewOrderSidebarProps) => {
                                                                                 <div className="flex">
                                                                                     <span className="font-medium w-24 flex-shrink-0">Status:</span>
                                                                                     <span className={`font-medium ${selectedDriver.status === 'ACTIVE' ? 'text-green-600' : 'text-secondary'
-                                                                                        }`}>{selectedDriver.status}</span>
+                                                                                        }`}>{formatStatus(selectedDriver.status)}</span>
                                                                                 </div>
                                                                             )}
                                                                             <div className="flex">
@@ -6400,7 +6401,7 @@ const NewOrderSidebar = ({ order, onClose, onSave }: NewOrderSidebarProps) => {
                                                                                 <div className="flex">
                                                                                     <span className="font-medium w-24 flex-shrink-0">Status:</span>
                                                                                     <span className={`font-medium ${selectedCoDriver.status === 'ACTIVE' ? 'text-green-600' : 'text-secondary'
-                                                                                        }`}>{selectedCoDriver.status}</span>
+                                                                                        }`}>{formatStatus(selectedCoDriver.status)}</span>
                                                                                 </div>
                                                                             )}
                                                                             <div className="flex">
@@ -7593,7 +7594,7 @@ const ValidationDisplay = ({ validationResults }: { validationResults: any }) =>
                                 </ul>
                             )}
                             {doc.expirationDate && (
-                                <p className="text-sm text-secondary mt-1">Expires: {new Date(doc.expirationDate).toLocaleDateString()}</p>
+                                <p className="text-sm text-secondary mt-1">Expires: {formatDate(doc.expirationDate)}</p>
                             )}
                         </div>
                     ))}

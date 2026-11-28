@@ -14,6 +14,7 @@ import {
   FaDownload,
   FaTag,
 } from 'react-icons/fa';
+import { formatDate } from "../../../../utils/displayFormat";
 
 interface SafetyBulletin {
   _id: string;
@@ -381,13 +382,13 @@ const SafetyBulletins: React.FC = () => {
                       {bulletin.publishedDate && (
                         <span className="flex items-center gap-1">
                           <FaCalendarAlt className="text-secondary" size={12} />
-                          Published: {new Date(bulletin.publishedDate).toLocaleDateString()}
+                          Published: {formatDate(bulletin.publishedDate)}
                         </span>
                       )}
                       {bulletin.expiryDate && (
                         <span className="flex items-center gap-1">
                           <FaClock className="text-secondary" size={12} />
-                          Expires: {new Date(bulletin.expiryDate).toLocaleDateString()}
+                          Expires: {formatDate(bulletin.expiryDate)}
                         </span>
                       )}
                     </div>

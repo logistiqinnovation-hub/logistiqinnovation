@@ -29,6 +29,7 @@ import type { Driver } from '../../../../axios/api/driver';
 import { getAllEmployees } from '../../../../axios/api/employee';
 import { getUserInfo } from '../../../../utils/auth';
 import AddressSearch from '../../../../components/common/AddressSearch';
+import { formatDate } from "../../../../utils/displayFormat";
 
 interface Hazard {
     _id: string;
@@ -781,7 +782,7 @@ const HazardControl = () => {
                                                 <div className="text-[10px]">
                                                     <div className="font-medium text-primary truncate max-w-[150px]" title={hazard.correctiveAction.description}>{hazard.correctiveAction.description}</div>
                                                     <div className="text-secondary mt-0.5">
-                                                        Due: {new Date(hazard.correctiveAction.dueDate).toLocaleDateString()}
+                                                        Due: {formatDate(hazard.correctiveAction.dueDate)}
                                                     </div>
                                                 </div>
                                             ) : (
@@ -887,7 +888,7 @@ const HazardControl = () => {
                                     <tr key={observation._id} onClick={() => setSelectedHazard(observation as any)} className="hover:bg-[var(--accent-navyblue)]/20/30 transition-colors group cursor-pointer">
                                         <td className="px-4 py-3 whitespace-nowrap">
                                             <div className="text-xs font-bold text-primary group-hover:text-[#00D1FF] transition-colors">{observation.observationId}</div>
-                                            <div className="text-[10px] text-secondary">{new Date(observation.date).toLocaleDateString()}</div>
+                                            <div className="text-[10px] text-secondary">{formatDate(observation.date)}</div>
                                         </td>
                                         <td className="px-4 py-3 whitespace-nowrap text-xs text-primary">{observation.driver}</td>
                                         <td className="px-4 py-3 whitespace-nowrap text-xs text-primary">{observation.observer}</td>
@@ -989,7 +990,7 @@ const HazardControl = () => {
                                     <tr key={hazard._id} onClick={() => setSelectedHazard(hazard as any)} className="hover:bg-[var(--accent-navyblue)]/20/30 transition-colors group cursor-pointer">
                                         <td className="px-4 py-3 whitespace-nowrap">
                                             <div className="text-xs font-bold text-primary group-hover:text-[#00D1FF] transition-colors">{hazard.hazardId}</div>
-                                            <div className="text-[10px] text-secondary">{new Date(hazard.dateReported).toLocaleDateString()}</div>
+                                            <div className="text-[10px] text-secondary">{formatDate(hazard.dateReported)}</div>
                                         </td>
                                         <td className="px-4 py-3 whitespace-nowrap text-xs font-semibold text-primary">{hazard.truckingType}</td>
                                         <td className="px-4 py-3 text-xs text-primary truncate max-w-[200px]" title={hazard.description}>{hazard.description}</td>
@@ -1840,9 +1841,9 @@ const HazardControl = () => {
                                 <p className="text-sm text-blue-800">{selectedHazard.correctiveAction.description}</p>
                                 <div className="mt-2 text-sm text-blue-700">
                                     <p><strong>Assigned To:</strong> {selectedHazard.correctiveAction.assignedTo}</p>
-                                    <p><strong>Due Date:</strong> {new Date(selectedHazard.correctiveAction.dueDate).toLocaleDateString()}</p>
+                                    <p><strong>Due Date:</strong> {formatDate(selectedHazard.correctiveAction.dueDate)}</p>
                                     {selectedHazard.correctiveAction.completionDate && (
-                                        <p className="text-green-700"><strong>Completed:</strong> {new Date(selectedHazard.correctiveAction.completionDate).toLocaleDateString()}</p>
+                                        <p className="text-green-700"><strong>Completed:</strong> {formatDate(selectedHazard.correctiveAction.completionDate)}</p>
                                     )}
                                 </div>
                             </div>

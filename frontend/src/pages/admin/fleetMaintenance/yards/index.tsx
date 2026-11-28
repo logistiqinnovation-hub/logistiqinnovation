@@ -19,6 +19,7 @@ import {
 } from '../../../../axios/api/fleet.yards';
 import AddressSearch from '../../../../components/common/AddressSearch';
 import ConfirmationModal from '../../../../components/common/ConfirmationModal';
+import { formatStatus } from "../../../../utils/displayFormat";
 
 type NotificationType = 'success' | 'error' | 'info';
 
@@ -332,7 +333,7 @@ const YardManagement = () => {
                             : 'bg-red-100 text-red-800'
                             }`}
                         >
-                          {yard.status}
+                          {formatStatus(yard.status)}
                         </span>
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap text-sm text-secondary">

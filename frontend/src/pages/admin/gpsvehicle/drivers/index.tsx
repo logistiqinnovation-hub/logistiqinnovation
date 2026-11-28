@@ -22,6 +22,7 @@ import {
 import { listDriver } from '../../../../axios/api/distapcher';
 
 import type { ReactNode } from "react";
+import { formatDate, formatStatus } from "../../../../utils/displayFormat";
 
 interface SortHeaderProps {
     field: string;
@@ -781,7 +782,7 @@ const DriverList = () => {
                                             <td className="px-4 py-3 whitespace-nowrap">
                                                 <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold ${getStatusColor(driver.status)}`}>
                                                     {getStatusIcon(driver.status)}
-                                                    <span className="capitalize">{driver.status}</span>
+                                                    <span className="capitalize">{formatStatus(driver.status)}</span>
                                                 </span>
                                             </td>
 
@@ -789,7 +790,7 @@ const DriverList = () => {
                                             <td className="px-4 py-3 whitespace-nowrap">
                                                 <div className="flex items-center gap-1.5 text-xs text-primary">
                                                     <Calendar className="w-3 h-3 text-secondary" />
-                                                    {new Date(driver.joinDate).toLocaleDateString()}
+                                                    {formatDate(driver.joinDate)}
                                                 </div>
                                             </td>
 
@@ -944,7 +945,7 @@ const DriverList = () => {
                                                 </div>
                                                 <div>
                                                     <label className="text-sm font-medium text-secondary">Join Date</label>
-                                                    <p className="text-sm text-primary font-medium">{new Date(selectedDriver.joinDate).toLocaleDateString()}</p>
+                                                    <p className="text-sm text-primary font-medium">{formatDate(selectedDriver.joinDate)}</p>
                                                 </div>
                                             </div>
                                         </div>
@@ -958,7 +959,7 @@ const DriverList = () => {
                                             <div>
                                                 <span className={`inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border ${getStatusColor(selectedDriver.status)}`}>
                                                     {getStatusIcon(selectedDriver.status)}
-                                                    <span className="capitalize">{selectedDriver.status}</span>
+                                                    <span className="capitalize">{formatStatus(selectedDriver.status)}</span>
                                                 </span>
                                             </div>
                                         </div>

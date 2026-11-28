@@ -26,6 +26,7 @@ import apiClient from '../../../../axios/apiClient';
 import { listOrder } from '../../../../axios/api/distapcher';
 
 import type { ReactNode } from "react";
+import { formatStatus } from "../../../../utils/displayFormat";
 
 interface SortHeaderProps {
     field: string;
@@ -935,7 +936,7 @@ const VehicleList = () => {
                                                 <td className="px-6 py-4 whitespace-nowrap">
                                                     <span className={`inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border ${getStatusColor(vehicle.status)}`}>
                                                         {getStatusIcon(vehicle.status)}
-                                                        <span className="capitalize">{vehicle.status}</span>
+                                                        <span className="capitalize">{formatStatus(vehicle.status)}</span>
                                                     </span>
                                                 </td>
 
@@ -1128,7 +1129,7 @@ const VehicleList = () => {
                                                         <div className="mt-1">
                                                             <span className={`inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border ${getStatusColor(selectedVehicle.status)}`}>
                                                                 {getStatusIcon(selectedVehicle.status)}
-                                                                <span className="capitalize">{selectedVehicle.status}</span>
+                                                                <span className="capitalize">{formatStatus(selectedVehicle.status)}</span>
                                                             </span>
                                                         </div>
                                                     </div>
@@ -1235,7 +1236,7 @@ const VehicleList = () => {
                                                         </div>
                                                         <div>
                                                             <label className="text-sm font-medium text-secondary">Status</label>
-                                                            <p className="text-sm text-primary font-medium capitalize">{selectedVehicle.trailerDetails.status}</p>
+                                                            <p className="text-sm text-primary font-medium capitalize">{formatStatus(selectedVehicle.trailerDetails.status)}</p>
                                                         </div>
                                                     </div>
                                                 </div>
@@ -1465,7 +1466,7 @@ const VehicleList = () => {
                                                     ) : (
                                                         <>
                                                             <Circle size={16} />
-                                                            {selectedVehicle.status}
+                                                            {formatStatus(selectedVehicle.status)}
                                                         </>
                                                     )}
                                                 </span>

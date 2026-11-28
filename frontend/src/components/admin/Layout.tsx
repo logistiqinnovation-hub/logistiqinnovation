@@ -15,7 +15,7 @@ const OutletWrapper = memo(() => {
 });
 
 const Layout = () => {
-    const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
+    const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(() => typeof window !== 'undefined' && window.innerWidth < 640); // start collapsed on phones
     const [documentNotification, setDocumentNotification] = useState<any>(null);
     const [showDocumentNotification, setShowDocumentNotification] = useState(false);
 
@@ -111,6 +111,7 @@ const Layout = () => {
                     <div className="flex-shrink-0 h-screen overflow-hidden">
                         <Sidebar
                             isCollapsed={isSidebarCollapsed}
+                            onToggle={toggleSidebar}
                         />
                     </div>
                 </ErrorBoundary>
@@ -129,7 +130,7 @@ const Layout = () => {
                     </ErrorBoundary>
 
                     {/* Content */}
-                    <main className="flex-1 overflow-y-auto bg-main">
+                    <main className="flex-1 overflow-y-auto bg-main pb-24">{/* room for the floating AI button */}
 
                         <ErrorBoundary
                             fallback={

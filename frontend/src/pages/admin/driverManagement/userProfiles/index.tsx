@@ -5,6 +5,7 @@ import { FaCheckCircle, FaTimes } from 'react-icons/fa';
 import ExcelJS from 'exceljs';
 import { fetchUserProfiles, type UserProfileDto, type UserProfilesTimeRange } from '../../../../axios/api/hr.userProfiles';
 import { FLEET_COLORS } from '../../fleetMaintenance/colorUtils';
+import { formatDate } from "../../../../utils/displayFormat";
 
 type TimePeriod = UserProfilesTimeRange;
 type UserRole =
@@ -890,7 +891,7 @@ focus:ring-[var(--accent-blue)]/30 focus:border-transparent"
                                             <Calendar className="w-5 h-5 text-secondary" />
                                             <div>
                                                 <p className="text-sm text-secondary">Join Date</p>
-                                                <p className="text-primary font-medium">{new Date(selectedProfile.joinDate).toLocaleDateString()}</p>
+                                                <p className="text-primary font-medium">{formatDate(selectedProfile.joinDate)}</p>
                                             </div>
                                         </div>
                                     )}
@@ -899,7 +900,7 @@ focus:ring-[var(--accent-blue)]/30 focus:border-transparent"
                                             <Calendar className="w-5 h-5 text-secondary" />
                                             <div>
                                                 <p className="text-sm text-secondary">Date of Birth</p>
-                                                <p className="text-primary font-medium">{new Date(selectedProfile.dateOfBirth).toLocaleDateString()}</p>
+                                                <p className="text-primary font-medium">{formatDate(selectedProfile.dateOfBirth)}</p>
                                             </div>
                                         </div>
                                     )}

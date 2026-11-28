@@ -26,6 +26,7 @@ import {
     Pie,
     Cell
 } from 'recharts';
+import { formatStatus } from "../../../../utils/displayFormat";
 
 // --- Mock Data ---
 
@@ -230,7 +231,7 @@ const VehicleEldMonitor = () => {
                              ${v.status === 'active' || v.status === 'moving' ? 'bg-green-100 text-green-700' :
                                                         v.status === 'idle' ? 'bg-amber-100 text-amber-700' : 'bg-card text-secondary'}`}>
                                                     {v.status === 'moving' && <Activity size={12} className="animate-pulse" />}
-                                                    {v.status}
+                                                    {formatStatus(v.status)}
                                                 </span>
                                             </td>
                                             <td className="px-6 py-4 text-secondary">{v.lastPing}</td>
@@ -286,7 +287,7 @@ const VehicleEldMonitor = () => {
                                         <div className="absolute bottom-10 left-1/2 transform -translate-x-1/2 bg-card px-3 py-2 rounded-lg shadow-xl border border-theme w-48 opacity-0 group-hover:opacity-100 transition-opacity z-30 pointer-events-none">
                                             <h4 className="font-bold text-primary text-xs flex justify-between">
                                                 {v.id}
-                                                <span className="text-green-500">{v.status}</span>
+                                                <span className="text-green-500">{formatStatus(v.status)}</span>
                                             </h4>
                                             <p className="text-xs text-secondary mt-1">{v.driver}</p>
                                             <p className="text-xs text-secondary mt-0.5">{v.location}</p>

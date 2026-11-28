@@ -18,6 +18,7 @@ import {
   MdClose
 } from 'react-icons/md';
 import { FaFilter } from 'react-icons/fa';
+import { formatDate } from "../../../../../utils/displayFormat";
 
 interface Issue {
   _id: string;
@@ -439,7 +440,7 @@ const Issues: React.FC = () => {
                                 {issue.issueReport}
                               </div>
                               <div className="text-xs text-secondary">
-                                {new Date(issue.createdAt).toLocaleDateString()}
+                                {formatDate(issue.createdAt)}
                               </div>
                             </div>
                           </div>

@@ -143,7 +143,8 @@ function Header({ onToggleSidebar }: { onToggleSidebar: () => void }) {
         <div className="flex items-center gap-4">
           <button
             onClick={onToggleSidebar}
-            className="p-2 rounded-lg hover:bg-card/20 transition-colors !text-white"
+            className="p-2 rounded-lg hover:bg-card/20 transition-colors !text-white sm:hidden"
+            aria-label="Toggle Sidebar"
           >
             <FaBars size={20} />
           </button>

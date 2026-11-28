@@ -13,6 +13,7 @@ import {
     type EmployeeDocument,
     type DocumentStats
 } from '../../../../axios/api/employeeDocument';
+import { formatDate, formatStatus } from "../../../../utils/displayFormat";
 
 type NotificationType = 'success' | 'error' | 'info';
 
@@ -478,12 +479,12 @@ const EmployeeDocumentsPage = () => {
                                                     <td className="px-6 py-4">
                                                         <span className={`inline-flex items-center space-x-1 px-2.5 py-1 rounded-full text-xs font-medium ${getStatusColor(doc.status)}`}>
                                                             {getStatusIcon(doc.status)}
-                                                            <span className="capitalize">{doc.status}</span>
+                                                            <span className="capitalize">{formatStatus(doc.status)}</span>
                                                         </span>
                                                     </td>
                                                     <td className="px-6 py-4">
                                                         <span className="text-sm text-secondary">
-                                                            {new Date(doc.createdAt).toLocaleDateString()}
+                                                            {formatDate(doc.createdAt)}
                                                         </span>
                                                     </td>
                                                     <td className="px-6 py-4">

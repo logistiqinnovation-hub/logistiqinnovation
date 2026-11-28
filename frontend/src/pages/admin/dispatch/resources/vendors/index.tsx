@@ -15,6 +15,7 @@ import {
   updateStatusVendor,
   deleteVendor,
 } from "../../../../../axios/api/distapcher";
+import { formatDate, formatStatus } from "../../../../../utils/displayFormat";
 
 interface Vendor {
   _id: string;
@@ -337,11 +338,11 @@ const Index = () => {
                                 vendor.status
                               )}`}
                             >
-                              {vendor.status}
+                              {formatStatus(vendor.status)}
                             </button>
                           </td>
                           <td className="px-6 py-4 text-sm text-secondary">
-                            {new Date(vendor.createdAt).toLocaleDateString()}
+                            {formatDate(vendor.createdAt)}
                           </td>
                           <td className="px-6 py-4 text-sm text-secondary">
                             <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-2">

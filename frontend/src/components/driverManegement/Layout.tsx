@@ -7,7 +7,7 @@ import { useExpiringDocuments } from "../../hooks/useExpiringDocuments";
 import AIChatAssistant from "../ai/AIChatAssistant";
 
 function Layout() {
-    const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
+    const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(() => typeof window !== 'undefined' && window.innerWidth < 640); // start collapsed on phones
     const {
         showExpiringToast,
         expiringDocuments,
@@ -26,6 +26,7 @@ function Layout() {
             <div className="flex-shrink-0 h-screen overflow-hidden">
                 <Sidebar
                     isCollapsed={isSidebarCollapsed}
+                    onToggle={toggleSidebar}
                 />
             </div>
 
@@ -36,7 +37,7 @@ function Layout() {
                     <Header onToggleSidebar={toggleSidebar} />
                 </div>
 
-                <main className="flex-1 overflow-y-auto bg-main">
+                <main className="flex-1 overflow-y-auto bg-main pb-24">
                     <Outlet />
                 </main>
             </div>

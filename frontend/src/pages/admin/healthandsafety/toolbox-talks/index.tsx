@@ -15,6 +15,7 @@ import {
   FaClock,
   FaBookOpen,
 } from 'react-icons/fa';
+import { formatDate } from "../../../../utils/displayFormat";
 
 interface ToolboxTalk {
   _id: string;
@@ -326,7 +327,7 @@ const ToolboxTalks: React.FC = () => {
                     <td className="px-6 py-4 text-sm">
                       <div className="flex items-center gap-2 text-primary">
                         <FaCalendarAlt className="text-secondary" />
-                        {new Date(talk.date).toLocaleDateString()}
+                        {formatDate(talk.date)}
                       </div>
                       <div className="text-secondary mt-1">{talk.location}</div>
                       <div className="text-xs text-secondary mt-1">

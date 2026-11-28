@@ -14,6 +14,7 @@ import {
 import { FLEET_COLORS } from "../../fleetMaintenance/colorUtils";
 import { getTruckProfile } from "../../../../axios/api/admin";
 import { listFleetUnits } from "../../../../axios/api/fleet.units";
+import { formatStatus } from "../../../../utils/displayFormat";
 
 
 
@@ -362,7 +363,7 @@ const TruckProfile = () => {
                 color: '#00FFA3',
                 borderColor: 'rgba(0,255,163,0.3)'
               }}>
-                {truckProfile.status}
+                {formatStatus(truckProfile.status)}
               </span>
               <span className="rounded-full font-semibold border" style={{
                 fontSize: 'calc(0.75rem * 0.99)',
@@ -492,7 +493,7 @@ const TruckProfile = () => {
                     ? { backgroundColor: 'rgba(0,255,163,0.1)', color: '#00FFA3', borderColor: 'rgba(0,255,163,0.3)' }
                     : { backgroundColor: 'rgba(0,209,255,0.1)', color: '#00D1FF', borderColor: 'rgba(0,209,255,0.3)' })
                 }}>
-                  {truckProfile.currentAssignment.status}
+                  {formatStatus(truckProfile.currentAssignment.status)}
                 </span>
               </div>
               {truckProfile.currentAssignment.assignedAt && (
@@ -591,7 +592,7 @@ const TruckProfile = () => {
                               ? { backgroundColor: 'rgba(0,209,255,0.1)', color: '#00D1FF', borderColor: 'rgba(0,209,255,0.3)' }
                               : { backgroundColor: 'rgba(255,255,255,0.06)', color: '#8B9BB4', borderColor: 'rgba(255,255,255,0.1)' })
                         }}>
-                          {assignment.status}
+                          {formatStatus(assignment.status)}
                         </span>
                       </td>
                     </tr>
@@ -690,7 +691,7 @@ const TruckProfile = () => {
                         ticket.status === 'Contested' ? '#00D1FF' :
                           '#F87171'
                     }}>
-                      {ticket.status}
+                      {formatStatus(ticket.status)}
                     </span>
                   </div>
                   <div className="flex justify-between" style={{ color: '#8B9BB4', marginTop: 'calc(0.25rem * 0.99)' }}>

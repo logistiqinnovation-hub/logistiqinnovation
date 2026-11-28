@@ -5,7 +5,7 @@ import HealthSafetyHeader from "./Header";
 import AIChatAssistant from "../ai/AIChatAssistant";
 
 const Layout = () => {
-    const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
+    const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(() => typeof window !== 'undefined' && window.innerWidth < 640); // start collapsed on phones
 
     const toggleSidebar = () => {
         setIsSidebarCollapsed(!isSidebarCollapsed);
@@ -17,6 +17,7 @@ const Layout = () => {
             <div className="flex-shrink-0 h-screen overflow-hidden">
                 <HealthSafetySidebar
                     isCollapsed={isSidebarCollapsed}
+                    onToggle={toggleSidebar}
                 />
             </div>
 
@@ -28,7 +29,7 @@ const Layout = () => {
                 </div>
 
                 {/* Main content with scroll */}
-                <main className="flex-1 overflow-y-auto">
+                <main className="flex-1 overflow-y-auto pb-24">
                     <Outlet />
                 </main>
             </div>

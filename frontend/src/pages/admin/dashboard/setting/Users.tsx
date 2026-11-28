@@ -48,6 +48,7 @@ import {
   type EmployeeDocument
 } from '../../../../axios/api/employeeDocument';
 import { FLEET_COLORS } from '../../fleetMaintenance/colorUtils';
+import { formatDate, formatStatus } from "../../../../utils/displayFormat";
 
 const ACCENT_PRIMARY = FLEET_COLORS.primary;
 const ACCENT_DARK = FLEET_COLORS.dark;
@@ -2247,7 +2248,7 @@ const EmployeesPage = () => {
                       ? 'bg-green-100 text-green-800'
                       : 'bg-red-100 text-red-800'
                       }`}>
-                      {selectedEmployeeDetails.status}
+                      {formatStatus(selectedEmployeeDetails.status)}
                     </span>
                   </div>
                   <div>
@@ -2273,7 +2274,7 @@ const EmployeesPage = () => {
                   <div>
                     <p className="text-sm text-secondary mb-1">Join Date</p>
                     <p className="text-sm font-medium text-primary">
-                      {new Date(selectedEmployeeDetails.joinDate).toLocaleDateString()}
+                      {formatDate(selectedEmployeeDetails.joinDate)}
                     </p>
                   </div>
                   {selectedEmployeeDetails.location?.address && (
@@ -2322,7 +2323,7 @@ const EmployeesPage = () => {
                             <td className="px-4 py-2.5">
                               <span className={`inline-flex items-center space-x-1 px-2.5 py-1 rounded-full text-xs font-medium ${getStatusColor(doc.status)}`}>
                                 {getStatusIcon(doc.status)}
-                                <span className="capitalize">{doc.status}</span>
+                                <span className="capitalize">{formatStatus(doc.status)}</span>
                               </span>
                             </td>
                             <td className="px-4 py-2.5">

@@ -17,6 +17,7 @@ import {
 } from '../../../../axios/api/compliance.hosEld';
 import { getAllDrivers } from '../../../../axios/api/driver';
 import { downloadExcel } from '../../../../utils/excelExport';
+import { formatDate, formatStatus } from "../../../../utils/displayFormat";
 
 
 interface Driver {
@@ -842,7 +843,7 @@ const VehicleEldMonitor = () => {
                                                 <span className={`inline-block px-3 py-1 rounded-full text-xs font-bold uppercase ${selectedHosLog.status === 'compliant' ? 'bg-green-100 text-green-700' :
                                                     selectedHosLog.status === 'violation' ? 'bg-red-100 text-red-700' : 'bg-amber-100 text-amber-700'
                                                     }`}>
-                                                    {selectedHosLog.status}
+                                                    {formatStatus(selectedHosLog.status)}
                                                 </span>
                                             </div>
                                             <div>
@@ -1572,7 +1573,7 @@ const VehicleEldMonitor = () => {
                                                 <div className="grid grid-cols-1 gap-3">
                                                     <div className="flex flex-col gap-1">
                                                         <span className="text-xs font-medium text-secondary">Audit Date</span>
-                                                        <p className="text-primary">{new Date(selectedAuditDetail.auditDate).toLocaleDateString()}</p>
+                                                        <p className="text-primary">{formatDate(selectedAuditDetail.auditDate)}</p>
                                                     </div>
                                                     <div className="flex flex-col gap-1">
                                                         <span className="text-xs font-medium text-secondary">Incident Date</span>
@@ -2074,7 +2075,7 @@ const VehicleEldMonitor = () => {
                                                         {(log.fileSize / 1024 / 1024).toFixed(2)} MB
                                                     </td>
                                                     <td className="px-6 py-4 text-secondary">
-                                                        {new Date(log.uploadedAt).toLocaleDateString()}
+                                                        {formatDate(log.uploadedAt)}
                                                     </td>
                                                     <td className="px-6 py-4">
                                                         <div className="flex items-center gap-2">

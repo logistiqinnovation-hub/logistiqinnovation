@@ -37,6 +37,7 @@ import {
   deleteDocument,
   getDocumentSignedUrl,
 } from '../../../../axios/api/healthSafety';
+import { formatDate } from "../../../../utils/displayFormat";
 
 interface Document {
   _id: string;
@@ -401,7 +402,7 @@ const DocumentLibrary: React.FC = () => {
                         </span>
                       </td>
                       <td className="px-6 py-4 text-sm text-secondary">
-                        <div>{new Date(doc.uploadedDate).toLocaleDateString()}</div>
+                        <div>{formatDate(doc.uploadedDate)}</div>
                         <div className="text-xs text-secondary">by {doc.uploadedBy}</div>
                       </td>
                       <td className="px-6 py-4 text-sm">
@@ -409,7 +410,7 @@ const DocumentLibrary: React.FC = () => {
                           <FaCalendarAlt className="text-secondary" size={12} />
                           <div>
                             <div className="text-primary">
-                              {new Date(doc.retentionEndDate).toLocaleDateString()}
+                              {formatDate(doc.retentionEndDate)}
                             </div>
                             <div className="text-xs text-secondary">
                               {doc.retentionPeriod} months
@@ -836,7 +837,7 @@ const DocumentLibrary: React.FC = () => {
                 </div>
                 <div>
                   <h4 className="font-semibold text-primary mb-1">Uploaded</h4>
-                  <p className="text-secondary">{new Date(selectedDocument.uploadedDate).toLocaleDateString()}</p>
+                  <p className="text-secondary">{formatDate(selectedDocument.uploadedDate)}</p>
                   <p className="text-xs text-secondary">by {selectedDocument.uploadedBy}</p>
                 </div>
                 <div>
@@ -852,7 +853,7 @@ const DocumentLibrary: React.FC = () => {
                     <span className="text-secondary">Period:</span> <span className="text-primary">{selectedDocument.retentionPeriod} months</span>
                   </div>
                   <div>
-                    <span className="text-secondary">End Date:</span> <span className="text-primary">{new Date(selectedDocument.retentionEndDate).toLocaleDateString()}</span>
+                    <span className="text-secondary">End Date:</span> <span className="text-primary">{formatDate(selectedDocument.retentionEndDate)}</span>
                   </div>
                   <div>
                     <span className="text-secondary">Status:</span>

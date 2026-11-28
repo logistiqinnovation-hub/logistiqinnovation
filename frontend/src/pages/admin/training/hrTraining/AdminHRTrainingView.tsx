@@ -88,11 +88,20 @@ const AdminHRTrainingView: React.FC = () => {
     fetchAllData();
   }, []);
 
-  const fetchAllData = async () => {
-    setLoading(true);
+  // `silent` refreshes after create/delete without blanking the whole page
+  const fetchAllData = async (silent = false) => {
+    if (!silent) setLoading(true);
     try {
-      // Fetch training content for HR role only
-      const contentResponse = await getTrainingContent({ role: HR_ROLE });
+      // The four requests are independent — fire them together instead of one after another
+      // (previously sequential, which made this page take ~4-5s to appear).
+      const [contentResponse, qaResponse, resultsResponse, testTypesResponse] = await Promise.all([
+        getTrainingContent({ role: HR_ROLE }).catch((e) => { console.error('Training content failed:', e); return null; }),
+        getQuestionBanks({ role: HR_ROLE }).catch((e) => { console.error('Question banks failed:', e); return null; }),
+        getTestResults().catch((e) => { console.error('Test results failed:', e); return null; }),
+        getTestTypes().catch((e) => { console.error('Test types failed:', e); return null; }),
+      ]);
+
+      // Training content for HR role only
       if (contentResponse?.success && Array.isArray(contentResponse.data)) {
         const hrContent = contentResponse.data.filter((item: TrainingContent) =>
           !item.assignedRoles || item.assignedRoles.length === 0 || item.assignedRoles.includes(HR_ROLE)
@@ -100,8 +109,7 @@ const AdminHRTrainingView: React.FC = () => {
         setTrainingContent(hrContent);
       }
 
-      // Fetch question banks for HR role only
-      const qaResponse = await getQuestionBanks({ role: HR_ROLE });
+      // Question banks for HR role only
       let hrQA: QAItem[] = [];
       let hrQuestionBankIds: string[] = [];
       if (qaResponse?.success && Array.isArray(qaResponse.data)) {
@@ -112,9 +120,7 @@ const AdminHRTrainingView: React.FC = () => {
         setQAContent(hrQA);
       }
 
-      // Fetch test results first - we'll extract HR users from results
-      const resultsResponse = await getTestResults();
-      console.log('Test results response:', resultsResponse);
+      // Extract HR users from test results
 
       let hrUsersList: HRUser[] = [];
       let hrResults: TestResult[] = [];
@@ -135,9 +141,6 @@ const AdminHRTrainingView: React.FC = () => {
           return isHRQuestionBank;
         });
 
-        console.log('HR Question Bank IDs:', hrQuestionBankIds);
-        console.log('All Test Results:', resultsResponse.data.length);
-        console.log('HR Test Results (filtered by question bank):', hrResultsFiltered.length);
 
         // Extract unique user IDs from HR test results
         const uniqueUserIds = new Set<string>();
@@ -153,7 +156,6 @@ const AdminHRTrainingView: React.FC = () => {
           }
         });
 
-        console.log('Unique User IDs from test results:', Array.from(uniqueUserIds));
 
         // Build HR users list from test results (with populated user data if available)
         const hrUsersMap = new Map<string, HRUser>();
@@ -183,8 +185,6 @@ const AdminHRTrainingView: React.FC = () => {
         hrUsersList = Array.from(hrUsersMap.values());
         hrResults = hrResultsFiltered;
 
-        console.log('HR Users extracted from test results:', hrUsersList.length);
-        console.log('HR Test Results:', hrResults.length);
 
         setHrUsers(hrUsersList);
         setTestResults(hrResults);
@@ -194,8 +194,7 @@ const AdminHRTrainingView: React.FC = () => {
         setTestResults([]);
       }
 
-      // Fetch test types
-      const testTypesResponse = await getTestTypes();
+      // Test types
       if (testTypesResponse?.success && Array.isArray(testTypesResponse.data)) {
         setTestTypes(testTypesResponse.data);
       }
@@ -317,7 +316,7 @@ const AdminHRTrainingView: React.FC = () => {
 
       const response = await createTrainingContent(formData);
       if (response?.success) {
-        await fetchAllData();
+        await fetchAllData(true);
         setUploadTitle('');
         setUploadDescription('');
         setUploadFile(null);
@@ -372,7 +371,7 @@ const AdminHRTrainingView: React.FC = () => {
       });
 
       if (response?.success) {
-        await fetchAllData();
+        await fetchAllData(true);
         setNewTestTypeName('');
         setNewTestTypeDisplayName('');
         setShowAddTestTypeModal(false);
@@ -415,7 +414,7 @@ const AdminHRTrainingView: React.FC = () => {
         testType: payload.testType as 'TDG' | 'VEHICLE' | 'HOS' | 'WINTER'
       });
       if (response?.success) {
-        await fetchAllData();
+        await fetchAllData(true);
         setQATitle('');
         setQADescription('');
         setQAQuestions([]);
@@ -441,7 +440,7 @@ const AdminHRTrainingView: React.FC = () => {
     try {
       const response = await deleteTrainingContent(id);
       if (response?.success) {
-        await fetchAllData();
+        await fetchAllData(true);
         alert('Content deleted successfully');
       } else {
         alert(response?.message || 'Failed to delete content');
@@ -458,7 +457,7 @@ const AdminHRTrainingView: React.FC = () => {
     try {
       const response = await deleteQuestionBank(id);
       if (response?.success) {
-        await fetchAllData();
+        await fetchAllData(true);
         alert('Q&A deleted successfully');
       } else {
         alert(response?.message || 'Failed to delete Q&A');
@@ -525,7 +524,7 @@ const AdminHRTrainingView: React.FC = () => {
     return (
       <div className="p-6 bg-main min-h-screen flex items-center justify-center">
         <div className="text-center">
-          <Loader2 className="w-8 h-8 animate-spin text-[rgba(0,209,255,0.15)] mx-auto mb-4" />
+          <Loader2 className="w-8 h-8 animate-spin text-[var(--accent-blue)] mx-auto mb-4" />
           <p className="text-secondary">Loading training content...</p>
         </div>
       </div>

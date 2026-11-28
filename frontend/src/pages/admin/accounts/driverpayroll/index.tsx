@@ -7,6 +7,7 @@ import { type PayLine, newPayLine, sumPayLines, toApiPayLines, payLinesError } f
 import { outputPayStatement, paystubToStatement } from '../../../../utils/payStatementPdf';
 import { getDeductionAdditions } from '../../../../axios/api/account.settlement';
 import * as driverApi from '../../../../axios/api/driver';
+import { formatDate } from "../../../../utils/displayFormat";
 
 // Type definitions
 interface Driver {
@@ -2093,7 +2094,7 @@ const DriverPayrollManagement = () => {
                           ${payroll.totalSalary.toLocaleString()}
                         </td>
                         <td className="px-6 py-4 whitespace-nowrap text-sm text-secondary">
-                          {new Date(payroll.payDate).toLocaleDateString()}
+                          {formatDate(payroll.payDate)}
                         </td>
                         <td className="px-6 py-4 whitespace-nowrap text-sm" onClick={(e) => e.stopPropagation()}>
                           <button
@@ -2382,10 +2383,10 @@ const DriverPayrollManagement = () => {
                                             <p className="text-xs text-secondary mt-1">
                                               {addition.recurrence} • Base: ${addition.amount?.toFixed(2) || '0.00'}
                                               {addition.startDate && (
-                                                <span> • From {new Date(addition.startDate).toLocaleDateString()}</span>
+                                                <span> • From {formatDate(addition.startDate)}</span>
                                               )}
                                               {addition.endDate && (
-                                                <span> • Until {new Date(addition.endDate).toLocaleDateString()}</span>
+                                                <span> • Until {formatDate(addition.endDate)}</span>
                                               )}
                                             </p>
                                           </div>
@@ -2458,10 +2459,10 @@ const DriverPayrollManagement = () => {
                                             <p className="text-xs text-secondary mt-1">
                                               {deduction.recurrence} • Base: ${deduction.amount?.toFixed(2) || '0.00'}
                                               {deduction.startDate && (
-                                                <span> • From {new Date(deduction.startDate).toLocaleDateString()}</span>
+                                                <span> • From {formatDate(deduction.startDate)}</span>
                                               )}
                                               {deduction.endDate && (
-                                                <span> • Until {new Date(deduction.endDate).toLocaleDateString()}</span>
+                                                <span> • Until {formatDate(deduction.endDate)}</span>
                                               )}
                                             </p>
                                           </div>
@@ -3424,7 +3425,7 @@ const DriverPayrollManagement = () => {
                       <div>
                         <label className="text-sm text-white/70">Pay Period</label>
                         <div className="text-sm font-medium mt-1">
-                          {new Date(selectedPayroll.startDate).toLocaleDateString()} - {new Date(selectedPayroll.endDate).toLocaleDateString()}
+                          {formatDate(selectedPayroll.startDate)} - {formatDate(selectedPayroll.endDate)}
                         </div>
                       </div>
                     </div>
@@ -3699,13 +3700,13 @@ const DriverPayrollManagement = () => {
                       <div>
                         <label className="text-sm font-semibold text-secondary">Payment Date</label>
                         <div className="mt-1 px-4 py-3 bg-card rounded-lg text-primary font-medium">
-                          {new Date(selectedPayroll.payDate).toLocaleDateString()}
+                          {formatDate(selectedPayroll.payDate)}
                         </div>
                       </div>
                       <div>
                         <label className="text-sm font-semibold text-secondary">Pay Period</label>
                         <div className="mt-1 px-4 py-3 bg-card rounded-lg text-primary font-medium">
-                          {new Date(selectedPayroll.startDate).toLocaleDateString()} - {new Date(selectedPayroll.endDate).toLocaleDateString()}
+                          {formatDate(selectedPayroll.startDate)} - {formatDate(selectedPayroll.endDate)}
                         </div>
                       </div>
                     </div>
@@ -4606,10 +4607,10 @@ const DriverPayrollManagement = () => {
                                           <p className="text-xs text-secondary mt-1">
                                             {addition.recurrence} • Base: ${addition.amount?.toFixed(2) || '0.00'}
                                             {addition.startDate && (
-                                              <span> • From {new Date(addition.startDate).toLocaleDateString()}</span>
+                                              <span> • From {formatDate(addition.startDate)}</span>
                                             )}
                                             {addition.endDate && (
-                                              <span> • Until {new Date(addition.endDate).toLocaleDateString()}</span>
+                                              <span> • Until {formatDate(addition.endDate)}</span>
                                             )}
                                           </p>
                                         </div>
@@ -4646,10 +4647,10 @@ const DriverPayrollManagement = () => {
                                           <p className="text-xs text-secondary mt-1">
                                             {deduction.recurrence} • Base: ${deduction.amount?.toFixed(2) || '0.00'}
                                             {deduction.startDate && (
-                                              <span> • From {new Date(deduction.startDate).toLocaleDateString()}</span>
+                                              <span> • From {formatDate(deduction.startDate)}</span>
                                             )}
                                             {deduction.endDate && (
-                                              <span> • Until {new Date(deduction.endDate).toLocaleDateString()}</span>
+                                              <span> • Until {formatDate(deduction.endDate)}</span>
                                             )}
                                           </p>
                                         </div>

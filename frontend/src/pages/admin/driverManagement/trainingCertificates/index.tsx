@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { FileText, Search, Eye, Trash2, Plus, Edit, Clock } from 'lucide-react';
 import { FaCheckCircle, FaExclamationCircle, FaTimes } from 'react-icons/fa';
 import { getAllDrivers, getTrainingCertificates, createTrainingCertificate, updateTrainingCertificate, deleteTrainingCertificate, getTrainingCertificateSignedUrl, type TrainingCertificate } from '../../../../axios/api/driver';
+import { formatDate } from "../../../../utils/displayFormat";
 
 type NotificationType = 'success' | 'error' | 'info';
 
@@ -555,7 +556,7 @@ const TrainingCertificates = ({ hideHeader = false }: { hideHeader?: boolean }) 
                                         </td>
                                         <td className="px-6 py-4 whitespace-nowrap">
                                             <div className="text-sm text-primary">
-                                                {new Date(cert.issuedDate).toLocaleDateString()}
+                                                {formatDate(cert.issuedDate)}
                                             </div>
                                         </td>
                                         <td className="px-6 py-4 whitespace-nowrap">

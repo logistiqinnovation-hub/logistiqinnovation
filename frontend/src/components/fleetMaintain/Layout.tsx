@@ -9,7 +9,7 @@ import { useExpiringVehicleDocumentsFleetMaintenance } from "../../hooks/useExpi
 import AIChatAssistant from "../ai/AIChatAssistant";
 
 function Layout() {
-    const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
+    const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(() => typeof window !== 'undefined' && window.innerWidth < 640); // start collapsed on phones
     const { showExpiringToast, handleCloseToast, handleViewDocuments } = useExpiringDocuments();
     const {
         showExpiringToast: showVehicleExpiringToast,
@@ -28,6 +28,7 @@ function Layout() {
             <div className="flex-shrink-0 h-screen overflow-hidden">
                 <Sidebar
                     isCollapsed={isSidebarCollapsed}
+                    onToggle={toggleSidebar}
                 />
             </div>
 
@@ -39,7 +40,7 @@ function Layout() {
                 </div>
 
                 {/* Main content with scroll */}
-                <main className="flex-1 overflow-y-auto">
+                <main className="flex-1 overflow-y-auto pb-24">
                     <Outlet />
                 </main>
             </div>
