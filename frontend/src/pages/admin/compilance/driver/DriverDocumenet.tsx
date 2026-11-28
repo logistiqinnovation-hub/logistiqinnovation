@@ -7,6 +7,7 @@ import {
   deleteDriverDocument
 } from "../../../../axios/api/compilance.driverdoc";
 import { useDrivers } from "../../../../customHooks/useDrivers";
+import { formatStatus } from "../../../../utils/displayFormat";
 
 // Types
 interface Driver {
@@ -508,7 +509,7 @@ function DriverDocument() {
                         ? 'bg-green-100 text-green-700 border border-green-200'
                         : 'bg-red-100 text-red-700 border border-red-200'
                         }`}>
-                        {driver.status}
+                        {formatStatus(driver.status)}
                       </span>
                     </div>
                   </div>
@@ -542,7 +543,7 @@ function DriverDocument() {
                   <p className="text-sm opacity-90">{selectedDriver.phone}</p>
                 </div>
                 <span className="px-4 py-1.5 bg-card text-black bg-opacity-20 rounded-full text-sm font-semibold capitalize backdrop-blur-sm">
-                  {selectedDriver.status}
+                  {formatStatus(selectedDriver.status)}
                 </span>
               </div>
             </div>
@@ -605,7 +606,7 @@ function DriverDocument() {
                           <td className="p-4">
                             {doc.status && (
                               <span className={`px-3 py-1 rounded-full text-xs font-semibold ${getStatusBadgeColor(doc.status)}`}>
-                                {doc.status}
+                                {formatStatus(doc.status)}
                               </span>
                             )}
                           </td>

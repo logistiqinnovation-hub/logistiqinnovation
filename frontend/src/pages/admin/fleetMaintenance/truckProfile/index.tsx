@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { toTitleCase, formatPhone, formatDate, formatStatus } from "../../../../utils/displayFormat";
 import {
   FaTruck,
   FaRoute,
@@ -459,7 +460,7 @@ const TruckProfile = () => {
               )}
               <div className="mt-4 flex flex-wrap gap-2">
                 <span className={`rounded-lg px-3 py-1 text-xs font-bold border ${selectedVehicle.status === 'Active' ? 'bg-[rgba(0,255,163,0.1)] text-[#00FFA3] border-[rgba(0,255,163,0.3)]' : 'bg-[rgba(255,255,255,0.05)] text-secondary border-[rgba(255,255,255,0.1)]'}`}>
-                  {selectedVehicle.status}
+                  {formatStatus(selectedVehicle.status)}
                 </span>
                 <span className="rounded-lg px-3 py-1 text-xs font-bold bg-[rgba(0,209,255,0.1)] text-[var(--accent-navyblue)] border border-[rgba(0,209,255,0.3)]">
                   {selectedVehicle.operationStatus}
@@ -578,7 +579,7 @@ const TruckProfile = () => {
                         <div className="flex justify-between items-start mb-1">
                           <span className="font-bold text-headings">{ticket.category}</span>
                           <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded border ${ticket.status === "Paid" ? "bg-[rgba(0,255,163,0.1)] text-[#00FFA3] border-[rgba(0,255,163,0.3)]" : "bg-[rgba(252,211,77,0.1)] text-[#FCD34D] border-[rgba(252,211,77,0.3)]"
-                            }`}>{ticket.status}</span>
+                            }`}>{formatStatus(ticket.status)}</span>
                         </div>
                         <div className="flex justify-between text-secondary mt-1">
                           <span>{ticket.issued}</span>
@@ -706,31 +707,29 @@ const TruckProfile = () => {
               <div className="space-y-3">
                 {filteredData.assignmentHistory.map((assignment) => (
                   <div key={assignment.id} className="flex flex-col sm:flex-row sm:items-center justify-between p-4 border border-theme rounded-xl hover:bg-[rgba(255,255,255,0.03)] transition-colors">
-                    <div className="flex items-start gap-4">
-                      <div className={`p-2 rounded-full ${assignment.type === 'order' ? 'bg-[rgba(168,85,247,0.1)] text-[#A78BFA]' : 'bg-[rgba(129,140,248,0.1)] text-[#818CF8]'}`}>
+                    <div className="flex items-center gap-4 min-w-0">
+                      <div className={`p-2 rounded-full flex-shrink-0 ${assignment.type === 'order' ? 'bg-[rgba(168,85,247,0.1)] text-[#A78BFA]' : 'bg-[rgba(129,140,248,0.1)] text-[#818CF8]'}`}>
                         {(assignment.type === 'order') ? <FaTruck className="w-4 h-4 text-[var(--accent-navyblue)]" /> : <FaRoute className="w-4 h-4" />}
                       </div>
-                      <div>
+                      <div className="min-w-0">
                         <p className="text-sm font-bold text-headings">
                           {assignment.orderNumber || assignment.tripNumber}
                         </p>
-                        <p className="text-xs text-secondary mt-1">
-                          <span className="font-semibold">{assignment.driver.name}</span> • {assignment.driver.phone}
+                        <p className="text-xs text-secondary mt-1 truncate">
+                          <span className="font-semibold">{toTitleCase(assignment.driver.name)}</span>
+                          {assignment.driver.phone && <> • {formatPhone(assignment.driver.phone)}</>}
                         </p>
                       </div>
                     </div>
 
-                    <div className="mt-3 sm:mt-0 flex items-center gap-4">
-                      {assignment.completedAt && (
-                        <div className="text-right">
-                          <p className="text-[10px] text-secondary bg-[rgba(255,255,255,0.06)] px-2 py-1 rounded inline-block border border-theme">
-                            Completed: {new Date(assignment.completedAt).toLocaleDateString()}
-                          </p>
-                        </div>
-                      )}
-                      <span className={`px-3 py-1 text-xs font-bold rounded-lg border ${assignment.status === "Completed" ? "bg-[rgba(0,255,163,0.1)] text-[#00FFA3] border-[rgba(0,255,163,0.3)]" : "bg-[rgba(0,209,255,0.1)] text-[#00D1FF] border-[rgba(0,209,255,0.3)]"
+                    {/* Fixed-width columns so date + status line up on every card */}
+                    <div className="mt-3 sm:mt-0 flex items-center gap-3 sm:justify-end flex-shrink-0">
+                      <span className="sm:w-44 sm:text-right text-xs text-secondary whitespace-nowrap">
+                        {assignment.completedAt ? <>Completed: <span className="text-primary">{formatDate(assignment.completedAt)}</span></> : null}
+                      </span>
+                      <span className={`inline-flex items-center justify-center min-w-[96px] h-7 px-3 text-xs font-semibold rounded-full border whitespace-nowrap ${assignment.status?.toLowerCase() === "completed" || assignment.status?.toLowerCase() === "delivered" ? "bg-[rgba(0,255,163,0.1)] text-[#00FFA3] border-[rgba(0,255,163,0.3)]" : "bg-[rgba(0,209,255,0.1)] text-[#00D1FF] border-[rgba(0,209,255,0.3)]"
                         }`}>
-                        {assignment.status}
+                        {formatStatus(assignment.status)}
                       </span>
                     </div>
                   </div>

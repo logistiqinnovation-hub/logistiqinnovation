@@ -26,6 +26,7 @@ import jsPDF from 'jspdf';
 import DocLogo from '../../../../assets/doclogo.png';
 import { FileDown } from 'lucide-react';
 import { downloadExcel, summarySheet, titleCase } from '../../../../utils/excelExport';
+import { formatDate } from "../../../../utils/displayFormat";
 
 // Types
 interface MonthlyStats {
@@ -1157,7 +1158,7 @@ const MonthlyReport: React.FC = () => {
         ['Pass rate', pct(s2.totalPass, s2.totalInspections)],
         ['Out-of-service rate', pct(s2.totalOutOfService, s2.totalInspections)],
         ['Safety rating (latest upload)', lastImport?.safetyRating || '—'],
-        ['Latest carrier profile upload', lastImport ? `${lastImport.fileName || 'Carrier profile'} (${new Date(lastImport.uploadedAt).toLocaleDateString()})` : '—'],
+        ['Latest carrier profile upload', lastImport ? `${lastImport.fileName || 'Carrier profile'} (${formatDate(lastImport.uploadedAt)})` : '—'],
       ]);
       table(
         ['Year', 'Inspections', 'Pass', 'Fail', 'Warning', 'OOS', 'Pass rate'],
@@ -2598,7 +2599,7 @@ const MonthlyReport: React.FC = () => {
                         <strong>Oldest Record:</strong> {new Date(oldData.inspections.oldestDate).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}
                       </p>
                       <p className="text-xs text-secondary mt-1">
-                        <strong>Date Range:</strong> {new Date(oldData.inspections.oldestDate).toLocaleDateString()} - {new Date(oldData.cutoffDate).toLocaleDateString()}
+                        <strong>Date Range:</strong> {formatDate(oldData.inspections.oldestDate)} - {formatDate(oldData.cutoffDate)}
                       </p>
                     </div>
                   )}
@@ -2660,7 +2661,7 @@ const MonthlyReport: React.FC = () => {
                         <strong>Oldest Record:</strong> {new Date(oldData.tickets.oldestDate).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}
                       </p>
                       <p className="text-xs text-secondary mt-1">
-                        <strong>Date Range:</strong> {new Date(oldData.tickets.oldestDate).toLocaleDateString()} - {new Date(oldData.cutoffDate).toLocaleDateString()}
+                        <strong>Date Range:</strong> {formatDate(oldData.tickets.oldestDate)} - {formatDate(oldData.cutoffDate)}
                       </p>
                     </div>
                   )}
@@ -2691,7 +2692,7 @@ const MonthlyReport: React.FC = () => {
                           {oldData.inspections.preview.map((inspection) => (
                             <tr key={inspection._id} className="hover:bg-[rgba(255,255,255,0.03)]">
                               <td className="px-4 py-2 text-primary">{inspection.inspectionId}</td>
-                              <td className="px-4 py-2 text-secondary">{new Date(inspection.date).toLocaleDateString()}</td>
+                              <td className="px-4 py-2 text-secondary">{formatDate(inspection.date)}</td>
                               <td className="px-4 py-2">
                                 <span className={`px-2 py-1 rounded text-xs font-semibold ${inspection.status === 'pass' ? 'bg-green-100 text-green-800' :
                                   inspection.status === 'fail' ? 'bg-red-100 text-red-800' :
@@ -2738,7 +2739,7 @@ const MonthlyReport: React.FC = () => {
                           {oldData.tickets.preview.map((ticket) => (
                             <tr key={ticket._id} className="hover:bg-[rgba(255,255,255,0.03)]">
                               <td className="px-4 py-2 text-primary">{ticket.ticketNumber}</td>
-                              <td className="px-4 py-2 text-secondary">{new Date(ticket.dateIssued).toLocaleDateString()}</td>
+                              <td className="px-4 py-2 text-secondary">{formatDate(ticket.dateIssued)}</td>
                               <td className="px-4 py-2 text-secondary">{ticket.violationType}</td>
                               <td className="px-4 py-2 text-secondary">${ticket.amount.toFixed(2)}</td>
                               <td className="px-4 py-2">
@@ -2773,8 +2774,8 @@ const MonthlyReport: React.FC = () => {
                           This action will permanently delete <strong>{oldData.inspections.total + oldData.tickets.total} records</strong> from the database:
                         </p>
                         <ul className="text-sm text-primary list-disc list-inside space-y-1 mb-2">
-                          <li><strong>{oldData.inspections.total} CVSA Inspection records</strong> older than {new Date(oldData.cutoffDate).toLocaleDateString()}</li>
-                          <li><strong>{oldData.tickets.total} Traffic Ticket records</strong> older than {new Date(oldData.cutoffDate).toLocaleDateString()}</li>
+                          <li><strong>{oldData.inspections.total} CVSA Inspection records</strong> older than {formatDate(oldData.cutoffDate)}</li>
+                          <li><strong>{oldData.tickets.total} Traffic Ticket records</strong> older than {formatDate(oldData.cutoffDate)}</li>
                         </ul>
                         <p className="text-sm text-red-700 font-semibold">
                           ⚠️ This action cannot be undone. Please ensure you have backed up any necessary data before proceeding.

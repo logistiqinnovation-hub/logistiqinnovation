@@ -30,6 +30,7 @@ import {
   deleteCAPA
 } from '../../../../axios/api/healthSafety';
 import { getEmployees } from '../../../../axios/api/account.payroll';
+import { formatDate } from "../../../../utils/displayFormat";
 
 const CUSTOM_COLORS = {
   background: '#EDF8FF',
@@ -662,7 +663,7 @@ const EnhancedCommitteeCAPA = () => {
                 <p><strong className="text-headings">Dept:</strong> {member.department}</p>
                 <p><strong className="text-headings">Email:</strong> {member.email}</p>
                 <p><strong className="text-headings">Phone:</strong> {member.phone}</p>
-                <p><strong className="text-headings">Term:</strong> {new Date(member.termStartDate).toLocaleDateString()} - {new Date(member.termEndDate).toLocaleDateString()}</p>
+                <p><strong className="text-headings">Term:</strong> {formatDate(member.termStartDate)} - {formatDate(member.termEndDate)}</p>
               </div>
 
               <div className="mb-4">
@@ -874,7 +875,7 @@ const EnhancedCommitteeCAPA = () => {
                       <p className="font-bold text-red-800">OVERDUE - Action Required!</p>
                       <p className="text-sm text-red-700">
                         {capa.escalationRules.escalationTriggered && (
-                          <>Escalated to {capa.escalationRules.escalateTo} on {new Date(capa.escalationRules.escalationDate!).toLocaleDateString()}</>
+                          <>Escalated to {capa.escalationRules.escalateTo} on {formatDate(capa.escalationRules.escalationDate!)}</>
                         )}
                       </p>
                     </div>
@@ -945,11 +946,11 @@ const EnhancedCommitteeCAPA = () => {
                         </div>
                         <div>
                           <p className="text-xs text-secondary">Issue Date:</p>
-                          <p className="font-semibold text-primary">{new Date(capa.issueDate).toLocaleDateString()}</p>
+                          <p className="font-semibold text-primary">{formatDate(capa.issueDate)}</p>
                         </div>
                         <div>
                           <p className="text-xs text-secondary">Due Date:</p>
-                          <p className="font-semibold text-primary">{new Date(capa.dueDate).toLocaleDateString()}</p>
+                          <p className="font-semibold text-primary">{formatDate(capa.dueDate)}</p>
                         </div>
                         <div>
                           <p className="text-xs text-secondary">Est. Cost:</p>
@@ -998,7 +999,7 @@ const EnhancedCommitteeCAPA = () => {
                                 </p>
                                 {check.verified && check.verifiedBy && (
                                   <p className="text-xs text-green-700">
-                                    ✓ {check.verifiedBy} {check.verifiedDate && `on ${new Date(check.verifiedDate).toLocaleDateString()}`}
+                                    ✓ {check.verifiedBy} {check.verifiedDate && `on ${formatDate(check.verifiedDate)}`}
                                   </p>
                                 )}
                               </div>
@@ -1017,7 +1018,7 @@ const EnhancedCommitteeCAPA = () => {
                         <div className="space-y-1">
                           {capa.reminderSchedule.emailsSent.slice(-3).map((email, idx) => (
                             <p key={idx} className="text-xs text-yellow-800">
-                              {new Date(email.date).toLocaleDateString()} - Sent to {email.recipient}
+                              {formatDate(email.date)} - Sent to {email.recipient}
                             </p>
                           ))}
                         </div>

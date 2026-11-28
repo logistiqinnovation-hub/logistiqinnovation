@@ -19,6 +19,7 @@ import {
 import type { DriverViolation } from '../../../../axios/api/violations';
 import { getAllEmployees } from '../../../../axios/api/employee';
 import { listFleetUnits } from '../../../../axios/api/fleet.units';
+import { formatDate } from "../../../../utils/displayFormat";
 
 interface FilterState {
   driver?: string;
@@ -443,7 +444,7 @@ const DriverViolationsPage: React.FC = () => {
                         </span>
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap text-sm text-primary">
-                        {new Date(violation.date).toLocaleDateString()}
+                        {formatDate(violation.date)}
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap">
                         <span className={`px-2 py-1 rounded-full text-xs font-semibold ${getStatusColor(violation.status)}`}>

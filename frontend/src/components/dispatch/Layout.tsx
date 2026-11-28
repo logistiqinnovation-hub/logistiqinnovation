@@ -9,7 +9,7 @@ import AIChatAssistant from "../ai/AIChatAssistant";
 import { socketService } from "../../services/socketService";
 
 const Layout = () => {
-    const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
+    const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(() => typeof window !== 'undefined' && window.innerWidth < 640); // start collapsed on phones
     const [documentNotification, setDocumentNotification] = useState<any>(null);
     const [showDocumentNotification, setShowDocumentNotification] = useState(false);
 
@@ -235,6 +235,7 @@ const Layout = () => {
             <div className="flex-shrink-0 h-screen overflow-hidden">
                 <DispatchSidebar
                     isCollapsed={isSidebarCollapsed}
+                    onToggle={toggleSidebar}
                 />
             </div>
 
@@ -247,7 +248,7 @@ const Layout = () => {
                 </div>
 
                 {/* Main content with scroll */}
-                <main className="flex-1 overflow-y-auto bg-main">
+                <main className="flex-1 overflow-y-auto bg-main pb-24">
                     <Outlet />
                 </main>
             </div>

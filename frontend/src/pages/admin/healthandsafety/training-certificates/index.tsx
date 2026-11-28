@@ -29,6 +29,7 @@ import {
   getCertificateSignedUrl,
 } from '../../../../axios/api/healthSafety';
 import { getAllEmployees } from '../../../../axios/api/employee';
+import { formatDate } from "../../../../utils/displayFormat";
 
 // Unused interfaces removed to fix build error
 
@@ -218,7 +219,7 @@ const TrainingCertificates = () => {
       REQUIRED_TRAININGS.forEach(train => {
         const record = getEmployeeTrainingStatus(emp, train.name);
         if (record) {
-          const label = `${record.status.toUpperCase()}${record.expiryDate ? ` - ${new Date(record.expiryDate).toLocaleDateString()}` : ''}`;
+          const label = `${record.status.toUpperCase()}${record.expiryDate ? ` - ${formatDate(record.expiryDate)}` : ''}`;
           row.push(label);
         } else {
           row.push('Missing');
@@ -726,7 +727,7 @@ const TrainingCertificates = () => {
             {trainingData.filter(t => t.status === 'expiring').slice(0, 3).map(record => (
               <div key={record._id} className="bg-card p-3 rounded-lg text-sm">
                 <div className="font-semibold">{record.employeeName}</div>
-                <div className="text-secondary">{record.trainingName} - Expires {new Date(record.expiryDate).toLocaleDateString()}</div>
+                <div className="text-secondary">{record.trainingName} - Expires {formatDate(record.expiryDate)}</div>
               </div>
             ))}
           </div>
@@ -745,7 +746,7 @@ const TrainingCertificates = () => {
             {trainingData.filter(t => t.status === 'expired').map(record => (
               <div key={record._id} className="bg-card p-3 rounded-lg text-sm border-l-4 border-red-500">
                 <div className="font-semibold">{record.employeeName}</div>
-                <div className="text-secondary">{record.trainingName} - Expired {new Date(record.expiryDate).toLocaleDateString()}</div>
+                <div className="text-secondary">{record.trainingName} - Expired {formatDate(record.expiryDate)}</div>
                 <div className="text-xs text-[#A855F7] mt-1">Reminders sent: {record.remindersSent}</div>
               </div>
             ))}
@@ -865,7 +866,7 @@ const TrainingCertificates = () => {
                         {module.currentVersion.versionNumber} (Current)
                       </div>
                       <div className="text-secondary">
-                        {new Date(module.currentVersion.publishedDate).toLocaleDateString()}
+                        {formatDate(module.currentVersion.publishedDate)}
                       </div>
                       <div className="text-secondary mt-1">{module.currentVersion.changes}</div>
                     </div>
@@ -873,7 +874,7 @@ const TrainingCertificates = () => {
                       <div key={version.versionNumber} className="text-xs bg-card p-2 rounded">
                         <div className="font-semibold">{version.versionNumber}</div>
                         <div className="text-secondary">
-                          {new Date(version.publishedDate).toLocaleDateString()}
+                          {formatDate(version.publishedDate)}
                         </div>
                       </div>
                     ))}
@@ -927,11 +928,11 @@ const TrainingCertificates = () => {
               </div>
               <div className="bg-green-50 p-4 rounded-lg">
                 <div className="text-xs text-secondary mb-1">Issue Date</div>
-                <div className="font-semibold">{new Date(selectedRecord.issueDate).toLocaleDateString()}</div>
+                <div className="font-semibold">{formatDate(selectedRecord.issueDate)}</div>
               </div>
               <div className="bg-card p-4 rounded-lg">
                 <div className="text-xs text-secondary mb-1">Expiry Date</div>
-                <div className="font-semibold">{new Date(selectedRecord.expiryDate).toLocaleDateString()}</div>
+                <div className="font-semibold">{formatDate(selectedRecord.expiryDate)}</div>
               </div>
               <div className="bg-card p-4 rounded-lg">
                 <div className="text-xs text-secondary mb-1">Type</div>
@@ -1005,7 +1006,7 @@ const TrainingCertificates = () => {
                   <div>
                     <span className="text-secondary">Completion Date:</span>
                     <div className="font-semibold">
-                      {new Date(selectedRecord.completionDate).toLocaleDateString()}
+                      {formatDate(selectedRecord.completionDate)}
                     </div>
                   </div>
                   {selectedRecord.score !== undefined && (
@@ -1032,7 +1033,7 @@ const TrainingCertificates = () => {
                   <div className="flex justify-between">
                     <span className="text-secondary">Last Reminder:</span>
                     <span className="font-semibold">
-                      {new Date(selectedRecord.lastReminderDate).toLocaleDateString()}
+                      {formatDate(selectedRecord.lastReminderDate)}
                     </span>
                   </div>
                 )}
@@ -1050,7 +1051,7 @@ const TrainingCertificates = () => {
                       <div className="font-semibold text-sm">
                         {selectedRecord.certificateUrl.split('/').pop() || 'Certificate_File.pdf'}
                       </div>
-                      <div className="text-xs text-secondary">Uploaded: {new Date(selectedRecord.issueDate).toLocaleDateString()}</div>
+                      <div className="text-xs text-secondary">Uploaded: {formatDate(selectedRecord.issueDate)}</div>
                     </div>
                   </div>
                   <div className="flex gap-2">

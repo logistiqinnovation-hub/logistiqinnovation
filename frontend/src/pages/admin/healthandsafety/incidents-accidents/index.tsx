@@ -37,6 +37,7 @@ import {
 } from '../../../../axios/api/healthSafety';
 import AddressSearch from '../../../../components/common/AddressSearch';
 import { downloadIncidentReport, downloadIncidentRegister } from '../../../../utils/incidentReportPdf';
+import { formatDate, formatStatus } from "../../../../utils/displayFormat";
 
 
 
@@ -833,7 +834,7 @@ const IncidentManagement: React.FC = () => {
                           <FaCalendarAlt className="text-secondary" size={10} />
                           <div>
                             <div className="text-xs font-medium text-primary">
-                              {new Date(incident.date).toLocaleDateString()}
+                              {formatDate(incident.date)}
                             </div>
                             <div className="text-[10px] text-secondary">{incident.time}</div>
                           </div>
@@ -1293,7 +1294,7 @@ const IncidentManagement: React.FC = () => {
                         </td>
                         <td className="px-4 py-3">
                           <div className="text-xs text-primary">
-                            {new Date(incident.date).toLocaleDateString()}
+                            {formatDate(incident.date)}
                           </div>
                         </td>
                         <td className="px-4 py-3">
@@ -1609,7 +1610,7 @@ const IncidentManagement: React.FC = () => {
               <div>
                 <label className="text-sm font-semibold text-secondary">Date & Time</label>
                 <p className="text-lg font-medium text-primary">
-                  {new Date(incident.date).toLocaleDateString()} at {incident.time}
+                  {formatDate(incident.date)} at {incident.time}
                 </p>
               </div>
               <div>
@@ -1656,12 +1657,12 @@ const IncidentManagement: React.FC = () => {
                   <div>
                     <label className="text-xs font-semibold text-secondary">Due Date</label>
                     <p className="font-semibold text-primary">
-                      {new Date(incident.capa.dueDate).toLocaleDateString()}
+                      {formatDate(incident.capa.dueDate)}
                     </p>
                   </div>
                   <div>
                     <label className="text-xs font-semibold text-secondary">Status</label>
-                    <p className="font-semibold text-primary capitalize">{incident.capa.status}</p>
+                    <p className="font-semibold text-primary capitalize">{formatStatus(incident.capa.status)}</p>
                   </div>
                   <div className="md:col-span-2">
                     <label className="text-xs font-semibold text-secondary">Description</label>
@@ -1686,7 +1687,7 @@ const IncidentManagement: React.FC = () => {
                   <div>
                     <label className="text-xs font-semibold text-secondary">Completed Date</label>
                     <p className="font-semibold text-primary">
-                      {new Date(incident.investigation.completedDate).toLocaleDateString()}
+                      {formatDate(incident.investigation.completedDate)}
                     </p>
                   </div>
                   <div>
@@ -1755,7 +1756,7 @@ const IncidentManagement: React.FC = () => {
                   <div>
                     <label className="text-xs font-semibold text-secondary">Injury Date</label>
                     <p className="font-semibold text-primary">
-                      {new Date(incident.injuryRecord.injuryDate).toLocaleDateString()}
+                      {formatDate(incident.injuryRecord.injuryDate)}
                     </p>
                   </div>
                   <div>
@@ -1800,7 +1801,7 @@ const IncidentManagement: React.FC = () => {
                         <div key={idx} className="bg-card p-4 rounded-lg border-l-4 border-red-400">
                           <div className="flex justify-between items-start mb-2">
                             <span className="text-sm font-semibold text-primary">
-                              {new Date(note.date).toLocaleDateString()}
+                              {formatDate(note.date)}
                             </span>
                             <span className="text-xs text-secondary">By: {note.enteredBy}</span>
                           </div>
@@ -1813,7 +1814,7 @@ const IncidentManagement: React.FC = () => {
 
                 {incident.injuryRecord.lastUpdated && (
                   <div className="text-xs text-secondary mt-4">
-                    Last Updated: {new Date(incident.injuryRecord.lastUpdated).toLocaleDateString()}
+                    Last Updated: {formatDate(incident.injuryRecord.lastUpdated)}
                   </div>
                 )}
               </div>

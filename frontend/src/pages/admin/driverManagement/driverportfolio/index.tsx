@@ -8,6 +8,7 @@ import { listOrder } from '../../../../axios/api/distapcher';
 import { getDriverById, uploadDriverDrugTest } from '../../../../axios/api/driver';
 import { FLEET_COLORS } from '../../fleetMaintenance/colorUtils';
 import TimelineNotes from '../../../../components/common/TimelineNotes';
+import { formatDate } from "../../../../utils/displayFormat";
 
 type TimePeriod = UserProfilesTimeRange;
 type ProfileTimePeriod = '1week' | '2weeks' | '1month' | '6months' | '1year' | '2years';
@@ -1340,7 +1341,7 @@ const DriverPortfolio: React.FC = () => {
                                             <Calendar className="w-5 h-5 text-secondary" />
                                             <div>
                                                 <p className="text-sm text-secondary">Join Date</p>
-                                                <p className="text-primary font-medium">{new Date(selectedProfile.joinDate).toLocaleDateString()}</p>
+                                                <p className="text-primary font-medium">{formatDate(selectedProfile.joinDate)}</p>
                                             </div>
                                         </div>
                                     )}
@@ -1349,7 +1350,7 @@ const DriverPortfolio: React.FC = () => {
                                             <Calendar className="w-5 h-5 text-secondary" />
                                             <div>
                                                 <p className="text-sm text-secondary">Date of Birth</p>
-                                                <p className="text-primary font-medium">{new Date(selectedProfile.dateOfBirth).toLocaleDateString()}</p>
+                                                <p className="text-primary font-medium">{formatDate(selectedProfile.dateOfBirth)}</p>
                                             </div>
                                         </div>
                                     )}

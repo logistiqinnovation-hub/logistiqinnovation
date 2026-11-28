@@ -10,6 +10,7 @@ import {
   Package
 } from 'lucide-react';
 import { getSuperAdminDashboard } from '../../../axios/api/superadmin';
+import { formatStatus } from "../../../utils/displayFormat";
 
 const SuperAdminOverview = () => {
   const navigate = useNavigate();
@@ -274,7 +275,7 @@ const SuperAdminOverview = () => {
                               {customer.plan}
                             </span>
                             <span className={`px-3 py-1 rounded-full text-xs font-medium ${getStatusColor(customer.status)}`}>
-                              {customer.status}
+                              {formatStatus(customer.status)}
                             </span>
                           </div>
                           <button className="p-1 hover:bg-[rgba(255,255,255,0.03)] rounded">

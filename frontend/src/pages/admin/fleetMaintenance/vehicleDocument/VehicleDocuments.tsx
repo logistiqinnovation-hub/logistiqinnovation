@@ -12,6 +12,7 @@ import { useVehicles } from "../../../../customHooks/useVehicles";
 import { useTrailers } from "../../../../customHooks/useTrailers";
 import { listFleetUnits } from "../../../../axios/api/fleet.units";
 import { FLEET_COLORS } from "../colorUtils";
+import { formatStatus } from "../../../../utils/displayFormat";
 
 const ACCENT_PRIMARY = FLEET_COLORS.primary;
 const ACCENT_GRADIENT = FLEET_COLORS.gradient;
@@ -1514,7 +1515,7 @@ function VehicleDocument() {
                 <div className="mt-4">
                   <label className="block text-sm font-medium text-secondary mb-1">Status</label>
                   <span className={`text-sm px-3 py-1 rounded-full font-semibold ${getStatusBadgeColor(viewingDoc.status)}`}>
-                    {viewingDoc.status}
+                    {formatStatus(viewingDoc.status)}
                   </span>
                 </div>
               )}
@@ -2207,7 +2208,7 @@ function VehicleDocument() {
                                       doc.status
                                     )}`}
                                   >
-                                    {doc.status}
+                                    {formatStatus(doc.status)}
                                   </span>
                                 )}
                               </div>

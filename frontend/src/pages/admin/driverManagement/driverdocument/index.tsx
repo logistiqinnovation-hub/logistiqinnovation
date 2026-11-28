@@ -14,6 +14,7 @@ import {
   getDocumentsByEmployee,
   getEmployeeDocumentStats
 } from '../../../../axios/api/employeeDocument';
+import { formatDate, formatStatus } from "../../../../utils/displayFormat";
 
 type NotificationType = 'success' | 'error' | 'info';
 
@@ -485,12 +486,12 @@ const DriverDocumentsPage = () => {
                           <td className="px-6 py-4">
                             <span className={`inline-flex items-center space-x-1 px-2.5 py-1 rounded-full text-xs font-medium ${getStatusColor(doc.status)}`}>
                               {getStatusIcon(doc.status)}
-                              <span className="capitalize">{doc.status}</span>
+                              <span className="capitalize">{formatStatus(doc.status)}</span>
                             </span>
                           </td>
                           <td className="px-6 py-4">
                             <span className="text-sm text-secondary">
-                              {new Date(doc.createdAt).toLocaleDateString()}
+                              {formatDate(doc.createdAt)}
                             </span>
                           </td>
                           <td className="px-6 py-4">
@@ -942,7 +943,7 @@ const ViewDocumentModal = ({
               <div className="bg-card p-4 rounded-lg">
                 <p className="text-sm font-medium text-secondary mb-1">Issue Date</p>
                 <p className="text-lg font-semibold text-primary">
-                  {new Date(document.issueDate).toLocaleDateString()}
+                  {formatDate(document.issueDate)}
                 </p>
               </div>
             )}
@@ -951,7 +952,7 @@ const ViewDocumentModal = ({
               <div className="bg-card p-4 rounded-lg">
                 <p className="text-sm font-medium text-secondary mb-1">Expiry Date</p>
                 <p className="text-lg font-semibold text-primary">
-                  {new Date(document.expiryDate).toLocaleDateString()}
+                  {formatDate(document.expiryDate)}
                 </p>
               </div>
             )}

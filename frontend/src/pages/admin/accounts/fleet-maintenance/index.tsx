@@ -20,6 +20,7 @@ import {
 } from '../../../../axios/api/account.fleetMaintenance';
 import { listFleetUnits } from '../../../../axios/api/fleet.units';
 import FleetSpendReport from '../../../../components/accounts/FleetSpendReport';
+import { formatStatus } from "../../../../utils/displayFormat";
 
 interface ToastNotification {
   id: number;
@@ -991,7 +992,7 @@ export default function FleetMaintenanceFinance() {
                               plan.status === 'In Progress' ? 'bg-blue-100 text-blue-800' :
                                 'bg-yellow-100 text-yellow-800'
                               }`}>
-                              {plan.status}
+                              {formatStatus(plan.status)}
                             </span>
                           </td>
                           <td className="px-6 py-4 whitespace-nowrap text-sm" onClick={(e) => e.stopPropagation()}>

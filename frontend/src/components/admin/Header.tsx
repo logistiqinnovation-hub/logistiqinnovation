@@ -12,6 +12,8 @@ interface HeaderProps {
     onToggleSidebar?: () => void;
 }
 
+const IS_MAC = typeof navigator !== "undefined" && /Mac|iPhone|iPad/i.test(navigator.platform || navigator.userAgent);
+
 const Header: React.FC<HeaderProps> = ({ isSidebarCollapsed = false, onToggleSidebar }) => {
     const [isSearchOpen, setIsSearchOpen] = useState(false);
     const [showLogoutModal, setShowLogoutModal] = useState(false);
@@ -137,12 +139,14 @@ const Header: React.FC<HeaderProps> = ({ isSidebarCollapsed = false, onToggleSid
             <header
                 className="flex items-center justify-between px-4 sm:px-6 py-3 sm:py-4 shadow-sm relative z-20 bg-main"
             >
-                {/* Left: sidebar toggle + nav arrows (desktop) / search icon (mobile) */}
-                <div className="flex items-center gap-2 sm:gap-4">
+                {/* Left: nav arrows (desktop) / sidebar toggle + search icon (mobile) */}
+                <div className="flex items-center gap-2 sm:gap-3">
+                    {/* Sidebar toggle lives inside the sidebar on desktop; keep it here only on mobile */}
                     <button
                         onClick={onToggleSidebar}
-                        className="header-btn"
+                        className="header-btn sm:hidden"
                         title={isSidebarCollapsed ? "Expand Sidebar" : "Collapse Sidebar"}
+                        aria-label={isSidebarCollapsed ? "Expand Sidebar" : "Collapse Sidebar"}
                     >
                         <FaBars size={20} />
                     </button>
@@ -152,6 +156,7 @@ const Header: React.FC<HeaderProps> = ({ isSidebarCollapsed = false, onToggleSid
                         onClick={() => navigate(-1)}
                         className="header-btn hidden sm:flex"
                         title="Previous"
+                        aria-label="Previous"
                     >
                         <ArrowLeft size={22} />
                     </button>
@@ -159,15 +164,17 @@ const Header: React.FC<HeaderProps> = ({ isSidebarCollapsed = false, onToggleSid
                         onClick={() => navigate(1)}
                         className="header-btn hidden sm:flex"
                         title="Next"
+                        aria-label="Next"
                     >
                         <ArrowRight size={22} />
                     </button>
 
-                    {/* Search icon — mobile only */}
+                    {/* Search icon — mobile only (desktop uses the search bar) */}
                     <button
                         onClick={handleSearchClick}
                         className="header-btn sm:hidden"
                         title="Search"
+                        aria-label="Search"
                     >
                         <Search size={20} />
                     </button>
@@ -177,11 +184,11 @@ const Header: React.FC<HeaderProps> = ({ isSidebarCollapsed = false, onToggleSid
                 <div className="hidden sm:block absolute left-1/2 -translate-x-1/2">
                     <button
                         onClick={handleSearchClick}
-                        className="flex items-center gap-3 px-4 py-2 rounded-lg bg-[var(--bg-card)] border border-[rgba(255,255,255,0.08)] hover:border-[#42aeec]/40 text-secondary hover:text-primary transition-all w-64"
+                        className="flex items-center gap-3 h-10 px-4 rounded-lg bg-[var(--bg-card)] border border-[rgba(255,255,255,0.08)] hover:border-[#42aeec]/40 text-secondary hover:text-primary transition-all w-72 lg:w-80 whitespace-nowrap"
                     >
                         <Search size={16} className="flex-shrink-0" />
-                        <span className="text-sm flex-1 text-left">Search anything...</span>
-                        <kbd className="text-xs bg-[rgba(255,255,255,0.06)] px-2 py-0.5 rounded text-secondary font-mono">Ctrl K</kbd>
+                        <span className="text-sm flex-1 min-w-0 text-left truncate">Search anything...</span>
+                        <kbd className="flex-shrink-0 text-xs leading-none bg-[rgba(255,255,255,0.06)] px-2 py-1 rounded text-secondary font-mono">{IS_MAC ? "⌘ K" : "Ctrl K"}</kbd>
                     </button>
                 </div>
 

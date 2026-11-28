@@ -36,6 +36,7 @@ import { getAllTrailers } from '../../../../axios/api/trailer';
 import { listDriver } from '../../../../axios/api/distapcher';
 import { FileDown } from 'lucide-react';
 import { downloadExcel, summarySheet, countBy, fmtDateTime, fmtMoney, MONEY_FMT, titleCase, monthKey, yesNo } from '../../../../utils/excelExport';
+import { formatDate as fmtDisplayDate } from "../../../../utils/displayFormat";
 
 
 
@@ -2529,7 +2530,7 @@ const Incidents: React.FC = () => {
                           {selectedIncident.actionTakenLog.map((action, idx) => (
                             <div key={idx} className="bg-card p-2 rounded border border-theme">
                               <div className="flex justify-between items-start mb-1">
-                                <span className="text-xs font-semibold text-primary">{new Date(action.date).toLocaleDateString()}</span>
+                                <span className="text-xs font-semibold text-primary">{fmtDisplayDate(action.date)}</span>
                                 <span className="text-xs text-secondary">By: {action.takenBy}</span>
                               </div>
                               <p className="text-xs text-primary">{action.action}</p>

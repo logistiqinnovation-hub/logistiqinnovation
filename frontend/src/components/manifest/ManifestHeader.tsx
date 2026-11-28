@@ -138,7 +138,7 @@ const ManifestHeader: React.FC<ManifestHeaderProps> = ({
 
         {/* LEFT: Sidebar toggle + navigation */}
         <div className="flex items-center gap-4">
-          <button onClick={onToggleSidebar} className="header-btn" title={isSidebarCollapsed ? "Expand Sidebar" : "Collapse Sidebar"}>
+          <button onClick={onToggleSidebar} className="header-btn sm:hidden" title={isSidebarCollapsed ? "Expand Sidebar" : "Collapse Sidebar"}>
             <FaBars size={20} />
           </button>
           <button onClick={() => navigate(-1)} className="header-btn" title="Previous">

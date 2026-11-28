@@ -1,5 +1,6 @@
-import React, { useState, useCallback, memo } from "react";
-import { NavLink, useNavigate } from "react-router-dom";
+import React, { useState, useCallback, useRef, useEffect, memo } from "react";
+import { NavLink, useNavigate, useLocation } from "react-router-dom";
+import { PanelLeftClose, PanelLeftOpen } from "lucide-react";
 import { AdminSidebarLinks } from "../../utils/AdminSidebarLinks";
 import { FaChevronDown, FaChevronRight, FaUser } from "react-icons/fa";
 import NewLoad from "../../pages/admin/dispatch/NewLoad";
@@ -11,10 +12,40 @@ import type { RootState } from "../../redux/store";
 
 interface SidebarProps {
   isCollapsed?: boolean;
+  onToggle?: () => void;
 }
 
-const Sidebar: React.FC<SidebarProps> = ({ isCollapsed = false }) => {
-  const [openMenus, setOpenMenus] = useState<string[]>([]);
+type Flyout = { key: string; top: number; left: number } | null;
+
+const Sidebar: React.FC<SidebarProps> = ({ isCollapsed = false, onToggle }) => {
+  const location = useLocation();
+  const [openMenus, setOpenMenus] = useState<string[]>(() =>
+    // Auto-open the parent whose child route is currently active
+    AdminSidebarLinks.filter(l => l.children?.some(c => window.location.pathname.includes(`/admin/${c.key}`))).map(l => l.key)
+  );
+  const [flyout, setFlyout] = useState<Flyout>(null);
+  const flyoutTimer = useRef<number | null>(null);
+
+  const isChildActive = useCallback((child: { key: string }) =>
+    location.pathname.includes(`/admin/${child.key}`), [location.pathname]);
+
+  const openFlyout = useCallback((key: string, el: HTMLElement) => {
+    if (flyoutTimer.current) window.clearTimeout(flyoutTimer.current);
+    const r = el.getBoundingClientRect();
+    setFlyout({ key, top: r.top, left: r.right + 8 });
+  }, []);
+
+  const scheduleCloseFlyout = useCallback(() => {
+    if (flyoutTimer.current) window.clearTimeout(flyoutTimer.current);
+    flyoutTimer.current = window.setTimeout(() => setFlyout(null), 150);
+  }, []);
+
+  const keepFlyout = useCallback(() => {
+    if (flyoutTimer.current) window.clearTimeout(flyoutTimer.current);
+  }, []);
+
+  // Close flyout when sidebar expands or route changes
+  useEffect(() => { setFlyout(null); }, [isCollapsed, location.pathname]);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const navigate = useNavigate();
   const { userInfo } = useSelector((state: RootState) => state.userAuth, shallowEqual);
@@ -75,9 +106,9 @@ const Sidebar: React.FC<SidebarProps> = ({ isCollapsed = false }) => {
       <aside className={`h-screen flex flex-col bg-[var(--bg-card)] text-[var(--text-primary)] relative z-10 shadow-sm transition-all duration-300 ${isCollapsed ? 'w-20' : 'w-56'
         }`}>
         {/* Logo - fixed at top */}
-        <div className="flex-shrink-0 flex justify-center items-center py-4 border-b border-theme">
+        <div className={`flex-shrink-0 flex items-center border-b border-theme py-4 ${isCollapsed ? 'flex-col gap-3 px-2' : 'justify-between pl-4 pr-2 gap-2'}`}>
           <div
-            className="cursor-pointer flex items-center justify-center"
+            className="cursor-pointer flex items-center justify-center min-w-0"
             onClick={() => navigate(getDashboardRoute())}
           >
             {isCollapsed ? (
@@ -90,10 +121,20 @@ const Sidebar: React.FC<SidebarProps> = ({ isCollapsed = false }) => {
               <img
                 src={FullLogo}
                 alt="FleetGo Logo"
-                className="h-auto max-h-10 transition-all duration-300"
+                className="h-auto max-h-10 max-w-[140px] transition-all duration-300"
               />
             )}
           </div>
+          {onToggle && (
+            <button
+              onClick={onToggle}
+              className="header-btn flex-shrink-0"
+              title={isCollapsed ? "Expand sidebar" : "Collapse sidebar"}
+              aria-label={isCollapsed ? "Expand sidebar" : "Collapse sidebar"}
+            >
+              {isCollapsed ? <PanelLeftOpen size={18} /> : <PanelLeftClose size={18} />}
+            </button>
+          )}
         </div>
 
         {/* Menu with scroll */}
@@ -114,42 +155,47 @@ const Sidebar: React.FC<SidebarProps> = ({ isCollapsed = false }) => {
                   {link.children ? (
                     // --- PARENT MENU ---
                     <>
+                      {(() => {
+                        const parentActive = link.children.some(isChildActive);
+                        const isOpen = openMenus.includes(link.key);
+                        return (
                       <button
-                        onClick={() => toggleMenu(link.key)}
+                        onClick={(e) => isCollapsed ? openFlyout(link.key, e.currentTarget) : toggleMenu(link.key)}
+                        onMouseEnter={(e) => isCollapsed && openFlyout(link.key, e.currentTarget)}
+                        onMouseLeave={() => isCollapsed && scheduleCloseFlyout()}
                         data-menu-key={link.key}
+                        aria-haspopup={isCollapsed ? "menu" : undefined}
+                        aria-expanded={isCollapsed ? flyout?.key === link.key : isOpen}
                         className={`w-full transition-all duration-200 group rounded-lg sidebar-item-hover ${isCollapsed
                           ? 'flex flex-col items-center justify-center px-2 py-2'
                           : 'flex items-center px-3 py-2 gap-3'
-                          } ${openMenus.includes(link.key) ? 'sidebar-item-active' : ''}`}
-                        title={link.label}
+                          } ${parentActive && (isCollapsed || !isOpen) ? 'sidebar-item-active' : ''}`}
+                        title={isCollapsed ? undefined : link.label}
                       >
                         <span className={`transition-all duration-200 flex-shrink-0 ${isCollapsed ? 'text-2xl mb-1' : 'text-xl'}
-                          ${openMenus.includes(link.key) ? 'text-white sidebar-icon-active' : 'text-secondary group-hover:text-white'}`}>
+                          ${parentActive || isOpen ? 'text-white' : 'text-secondary group-hover:text-white'} ${parentActive ? 'sidebar-icon-active' : ''}`}>
                           {link.icon}
                         </span>
                         {!isCollapsed && (
                           <>
                             <span className={`flex-1 text-sm font-medium text-left transition-colors
-                              ${openMenus.includes(link.key) ? 'text-white' : 'text-primary group-hover:text-white'}`}>
+                              ${parentActive || isOpen ? 'text-white' : 'text-primary group-hover:text-white'}`}>
                               {link.label}
                             </span>
-                            <span className={`flex-shrink-0 text-xs ${openMenus.includes(link.key) ? 'text-white/70' : 'text-secondary'}`}>
+                            <span className={`flex-shrink-0 text-xs ${isOpen ? 'text-white/70' : 'text-secondary'}`}>
                               {openMenus.includes(link.key) ? <FaChevronDown /> : <FaChevronRight />}
                             </span>
                           </>
                         )}
                       </button>
+                        );
+                      })()}
 
                       {/* Expanded children */}
                       {!isCollapsed && openMenus.includes(link.key) && (
                         <ul className="mt-0.5 space-y-0.5">
                           {link.children.map((child) => {
-                            const pathname = window.location.pathname;
-                            const activeState = isActiveLink(
-                              child.key,
-                              pathname.includes(`/admin/${child.key}`),
-                              pathname
-                            );
+                            const activeState = isChildActive(child);
                             return (
                               <li key={child.key} className="px-1">
                                 <NavLink
@@ -158,7 +204,7 @@ const Sidebar: React.FC<SidebarProps> = ({ isCollapsed = false }) => {
                                     ${activeState ? 'sidebar-item-active text-white' : 'text-secondary'}`}
                                 >
                                   <span className="w-1.5 h-1.5 rounded-full bg-current opacity-60 flex-shrink-0" />
-                                  <span className="flex-1 text-left">{child.label}</span>
+                                  <span className="flex-1 text-left truncate">{child.label}</span>
                                 </NavLink>
                               </li>
                             );
@@ -259,6 +305,44 @@ const Sidebar: React.FC<SidebarProps> = ({ isCollapsed = false }) => {
           )}
         </div>
       </aside>
+
+      {/* --- Collapsed-sidebar flyout for parent menus (e.g. Settings) --- */}
+      {isCollapsed && flyout && (() => {
+        const parent = AdminSidebarLinks.find(l => l.key === flyout.key);
+        if (!parent?.children) return null;
+        const maxTop = Math.max(8, window.innerHeight - (parent.children.length * 36 + 56));
+        return (
+          <div
+            role="menu"
+            onMouseEnter={keepFlyout}
+            onMouseLeave={scheduleCloseFlyout}
+            className="fixed z-[60] min-w-[200px] rounded-lg border border-theme bg-[var(--bg-card)] shadow-2xl py-2"
+            style={{ top: Math.min(flyout.top, maxTop), left: flyout.left }}
+          >
+            <p className="px-4 pb-2 mb-1 text-xs font-semibold uppercase tracking-wide text-secondary border-b border-theme">
+              {parent.label}
+            </p>
+            <ul className="px-1 mb-0 space-y-0.5">
+              {parent.children.map(child => {
+                const active = isChildActive(child);
+                return (
+                  <li key={child.key}>
+                    <NavLink
+                      to={`/admin/${child.key}`}
+                      role="menuitem"
+                      onClick={() => setFlyout(null)}
+                      className={`flex items-center gap-3 px-3 py-1.5 text-sm font-medium rounded-lg whitespace-nowrap sidebar-item-hover ${active ? 'sidebar-item-active text-white' : 'text-primary'}`}
+                    >
+                      <span className="w-1.5 h-1.5 rounded-full bg-current opacity-60 flex-shrink-0" />
+                      {child.label}
+                    </NavLink>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        );
+      })()}
 
       {/* --- Drawer for New Load --- */}
       <div

@@ -28,6 +28,7 @@ import {
   getPolicyDocuments,
   getPolicyDocumentSignedUrl
 } from '../../../../axios/api/healthSafety';
+import { formatDate, formatStatus } from "../../../../utils/displayFormat";
 
 interface Policy {
   _id: string;
@@ -858,12 +859,12 @@ const PolicyManagementModule = () => {
                   <div className="flex justify-between items-start mb-3">
                     <div>
                       <h3 className="text-lg font-bold">Version {v.version}</h3>
-                      <p className="text-sm text-secondary">Published: {new Date(v.date).toLocaleDateString()}</p>
+                      <p className="text-sm text-secondary">Published: {formatDate(v.date)}</p>
                       <p className="text-sm text-secondary">By: {v.publishedBy}</p>
                     </div>
                     <span className={`px-3 py-1 rounded-full text-xs font-semibold ${v.status === 'Current' ? 'bg-green-100 text-green-800' : 'bg-card text-primary'
                       }`}>
-                      {v.status}
+                      {formatStatus(v.status)}
                     </span>
                   </div>
                   <p className="text-sm mb-3">{v.changes}</p>
@@ -1060,12 +1061,12 @@ const PolicyManagementModule = () => {
                     <td className="px-6 py-4 text-sm">
 
                       <FaSyncAlt className='inline mr-1 text-secondary text-xs' /> v.**{policy.version}**
-                      <p className='text-xs text-secondary'>Effective: {new Date(policy.effectiveDate).toLocaleDateString()}</p>
+                      <p className='text-xs text-secondary'>Effective: {formatDate(policy.effectiveDate)}</p>
                     </td>
                     <td className="px-6 py-4 text-sm font-semibold">
 
                       <FaCalendarAlt className="inline mr-1 text-yellow-500" />
-                      {new Date(policy.reviewDate).toLocaleDateString()}
+                      {formatDate(policy.reviewDate)}
                       <p className='text-xs text-secondary'>Cycle: **{policy.renewalCycle} months**</p>
                     </td>
                     <td className="px-6 py-4 text-sm">

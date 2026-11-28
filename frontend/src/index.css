@@ -1,4 +1,9 @@
+/* Cascade order: antd's reset sits between Tailwind's base and utilities.
+   Previously antd/dist/reset.css was imported unlayered from main.tsx, which made it
+   beat every Tailwind utility (p margins, heading font-weight, kbd size, textarea resize...). */
+@layer theme, base, antd-reset, components, utilities;
 @import "tailwindcss";
+@import "antd/dist/reset.css" layer(antd-reset);
 
 /* Font Families */
 :root {
@@ -491,19 +496,22 @@ input[type="date"]::-webkit-calendar-picker-indicator {
       rgba(0, 209, 255, 0.9));
 }
 
-.header-btn {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 8px;
-  border-radius: 8px;
-  color: var(--text-secondary);
-  transition: background-color 0.2s, color 0.2s;
-}
+/* In @layer components so Tailwind responsive utilities (e.g. sm:hidden) can override display */
+@layer components {
+  .header-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 8px;
+    border-radius: 8px;
+    color: var(--text-secondary);
+    transition: background-color 0.2s, color 0.2s;
+  }
 
-.header-btn:hover {
-  background-color: rgba(255, 255, 255, 0.06);
-  color: var(--text-primary);
+  .header-btn:hover {
+    background-color: rgba(255, 255, 255, 0.06);
+    color: var(--text-primary);
+  }
 }
 
 .text-headings {

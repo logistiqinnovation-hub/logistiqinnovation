@@ -16,6 +16,7 @@ import AddressSearch from '../../../../components/common/AddressSearch';
 import DateOfBirthField from '../../../../components/common/DateOfBirthField';
 import AdvancedPermissionsPanel from '../../../../components/hr/AdvancedPermissionsPanel';
 import { exportFullRecords, formatExportDate } from '../../../../utils/fullRecordExport';
+import { formatStatus } from "../../../../utils/displayFormat";
 
 interface Employee {
   _id?: string;
@@ -1458,7 +1459,7 @@ const EmployeesPage = () => {
                           ? 'bg-[var(--accent-blue)]/10 text-[var(--accent-blue)]'
                           : 'bg-[var(--accent-red)]/10 text-[var(--accent-red)]'
                           }`}>
-                          {employee.status}
+                          {formatStatus(employee.status)}
                         </span>
                       </td>
                       <td className="px-4 py-3 text-sm text-secondary">

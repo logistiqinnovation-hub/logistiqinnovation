@@ -19,6 +19,7 @@ import {
     updateFirstAidLog,
     deleteFirstAidLog,
 } from '../../../../axios/api/healthSafety';
+import { formatDate } from "../../../../utils/displayFormat";
 
 const CUSTOM_COLORS = {
     background: '#EDF8FF',
@@ -274,7 +275,7 @@ const FirstAidLogsPage: React.FC = () => {
                                         firstAidLogs.map((log) => (
                                             <tr key={log._id} className="hover:bg-[rgba(255,255,255,0.03)] transition">
                                                 <td className="px-6 py-4 text-sm">
-                                                    <div className="font-medium text-primary">{new Date(log.date).toLocaleDateString()}</div>
+                                                    <div className="font-medium text-primary">{formatDate(log.date)}</div>
                                                     <div className="text-secondary text-xs">{log.time}</div>
                                                 </td>
                                                 <td className="px-6 py-4 text-sm text-primary">
@@ -516,7 +517,7 @@ const FirstAidLogsPage: React.FC = () => {
                                 </h2>
                                 <p className="text-secondary">
                                     Are you sure you want to delete <span className="font-semibold text-primary">
-                                        "Log from {new Date(itemToDelete.date).toLocaleDateString()}"
+                                        "Log from {formatDate(itemToDelete.date)}"
                                     </span>?
                                     This action cannot be undone.
                                 </p>

@@ -25,6 +25,7 @@ import {
   type TrainingContent as APITrainingContent,
   type QuestionBank as APIQuestionBank
 } from '../../../../axios/api/driver';
+import { formatDate } from "../../../../utils/displayFormat";
 
 type NotificationType = 'success' | 'error' | 'info';
 
@@ -695,7 +696,7 @@ const TrainingTestManagement = ({ showOnly }: { showOnly?: "training" | "questio
                     {content.uploadedAt && (
                       <p className="text-xs text-secondary">
                         Uploaded:{" "}
-                        {new Date(content.uploadedAt).toLocaleDateString()}
+                        {formatDate(content.uploadedAt)}
                       </p>
                     )}
                   </div>

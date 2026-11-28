@@ -3,6 +3,7 @@ import { FlaskConical, Search, Plus, Edit, Trash2, Calendar, FileText, Eye, Cloc
 import { FaCheckCircle, FaExclamationCircle, FaTimes } from 'react-icons/fa';
 import { getAllDrivers, getAllUsersForDrugTest, getDrugTests, createDrugTest, updateDrugTest, deleteDrugTest, getDrugTestById, type DrugTestRequest } from '../../../../axios/api/driver';
 import AddressSearch from '../../../../components/common/AddressSearch';
+import { formatDate } from "../../../../utils/displayFormat";
 
 type NotificationType = 'success' | 'error' | 'info';
 
@@ -646,7 +647,7 @@ const DrugTest = () => {
                                         </td>
                                         <td className="px-6 py-4 whitespace-nowrap">
                                             <div className="text-sm text-primary">
-                                                {new Date(request.scheduledDate).toLocaleDateString()}
+                                                {formatDate(request.scheduledDate)}
                                                 {request.scheduledTime && (
                                                     <div className="text-xs text-secondary">{request.scheduledTime}</div>
                                                 )}

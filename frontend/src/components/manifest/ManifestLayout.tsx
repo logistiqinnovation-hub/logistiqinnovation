@@ -8,12 +8,12 @@ interface ManifestLayoutProps {
 }
 
 function ManifestLayout({ basePath = "/admin/manifest" }: ManifestLayoutProps) {
-  const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
+  const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(() => typeof window !== 'undefined' && window.innerWidth < 640); // start collapsed on phones
 
   return (
     <div className="flex h-screen bg-main">
       <div className="flex-shrink-0 h-screen overflow-hidden">
-        <ManifestSidebar isCollapsed={isSidebarCollapsed} basePath={basePath} />
+        <ManifestSidebar isCollapsed={isSidebarCollapsed} basePath={basePath} onToggle={() => setIsSidebarCollapsed((c) => !c)} />
       </div>
 
       <div className="flex flex-col flex-1 h-full overflow-hidden">

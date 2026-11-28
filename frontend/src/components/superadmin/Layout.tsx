@@ -6,7 +6,7 @@ import Header from "./Header";
 import AIChatAssistant from "../ai/AIChatAssistant";
 
 const Layout = () => {
-    const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
+    const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(() => typeof window !== 'undefined' && window.innerWidth < 640); // start collapsed on phones
 
     const toggleSidebar = () => {
         setIsSidebarCollapsed(!isSidebarCollapsed);

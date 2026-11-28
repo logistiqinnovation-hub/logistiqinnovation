@@ -8,6 +8,7 @@ import { message, Modal, Switch, Select } from 'antd';
 import { getAllAdmins, createAdmin, updateAdmin, deleteAdmin, getAllPlans, assignPlanToAdmin } from '../../../axios/api/superadmin';
 import { standardPlanPrice, formatCAD } from '../../../utils/planPricing';
 import type { PricingTruckPricing } from '../../../utils/planPricing';
+import { formatStatus } from "../../../utils/displayFormat";
 
 interface Admin {
     _id: string;
@@ -856,7 +857,7 @@ const ViewAllAccounts = () => {
                                                                 backgroundColor: admin.currentSubscription.status === 'active' ? 'rgba(0,255,163,0.1)' : 'rgba(244,63,94,0.1)',
                                                                 color: admin.currentSubscription.status === 'active' ? '#00FFA3' : 'var(--accent-red)',
                                                             }}>
-                                                            {admin.currentSubscription.status}
+                                                            {formatStatus(admin.currentSubscription.status)}
                                                         </span>
                                                     </div>
                                                 ) : (
@@ -897,7 +898,7 @@ const ViewAllAccounts = () => {
                                                             backgroundColor: admin.status === 'active' ? 'rgba(0,255,163,0.1)' : 'rgba(244,63,94,0.1)',
                                                             color: admin.status === 'active' ? '#00FFA3' : 'var(--accent-red)',
                                                         }}>
-                                                        {admin.status}
+                                                        {formatStatus(admin.status)}
                                                     </span>
                                                 </div>
                                             </td>
@@ -1245,7 +1246,7 @@ const ViewAllAccounts = () => {
                                 backgroundColor: selectedAdmin.status === 'active' ? 'rgba(0,255,163,0.1)' : 'rgba(244,63,94,0.1)',
                                 color: selectedAdmin.status === 'active' ? '#00FFA3' : 'var(--accent-red)',
                             }}>
-                            {selectedAdmin.status}
+                            {formatStatus(selectedAdmin.status)}
                         </span>
                     </div>
                     {/* Body */}

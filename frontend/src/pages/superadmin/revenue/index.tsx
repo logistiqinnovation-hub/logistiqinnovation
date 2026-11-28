@@ -18,6 +18,7 @@ import {
 import { Modal, Button, message } from 'antd';
 import { getSuperAdminRevenue } from '../../../axios/api/superadmin';
 import RowActionMenu from '../../../components/common/RowActionMenu';
+import { formatStatus } from "../../../utils/displayFormat";
 
 const RevenueDashboard = () => {
     const navigate = useNavigate();
@@ -385,7 +386,7 @@ const RevenueDashboard = () => {
                                             <div className="flex items-center">
                                                 {getStatusIcon(revenue.status)}
                                                 <span className={`ml-2 px-3 py-1 rounded-full text-xs font-medium ${getStatusColor(revenue.status)}`}>
-                                                    {revenue.status}
+                                                    {formatStatus(revenue.status)}
                                                 </span>
                                             </div>
                                             {revenue.statusReason && (
@@ -602,7 +603,7 @@ const RevenueDashboard = () => {
                                         <span
                                             className={`px-2 py-1 rounded text-xs font-medium ${getStatusColor(selectedRevenue.status)}`}
                                         >
-                                            {selectedRevenue.status}
+                                            {formatStatus(selectedRevenue.status)}
                                         </span>
                                     </div>
                                     {selectedRevenue.statusReason && (

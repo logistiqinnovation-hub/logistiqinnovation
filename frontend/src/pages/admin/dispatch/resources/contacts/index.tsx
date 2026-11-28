@@ -18,6 +18,7 @@ import {
   updatePlace,
   updateStatusPlace,
 } from "../../../../../axios/api/dispatcher.places";
+import { formatDate } from "../../../../../utils/displayFormat";
 
 interface Contact {
   _id: string;
@@ -877,7 +878,7 @@ const Index = () => {
                           <td className="px-6 py-4 text-sm">{contactOrCustomer.phone}</td>
                           <td className="px-6 py-4 text-sm">{contactOrCustomer.country}</td>
                           <td className="px-6 py-4 text-sm">{contactOrCustomer.role}</td>
-                          <td className="px-6 py-4 text-sm">{new Date(contactOrCustomer.createdAt).toLocaleDateString()}</td>
+                          <td className="px-6 py-4 text-sm">{formatDate(contactOrCustomer.createdAt)}</td>
                           <td className="px-6 py-4 text-sm text-secondary" onClick={(e) => e.stopPropagation()}>
                             <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-2">
                               <button

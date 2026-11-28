@@ -12,6 +12,7 @@ import {
 } from "../../axios/api/chat";
 import { useChat } from "../../contexts/ChatContext";
 import { useCall } from "../../contexts/CreateCallContext";
+import { formatStatus } from "../../utils/displayFormat";
 
 
 
@@ -1197,7 +1198,7 @@ const DriverChat: React.FC<DriverChatProps> = ({ onClose }) => {
                                                       order.status === 'quoted' ? 'bg-orange-100 text-orange-700' :
                                                         'bg-card text-primary'
                                                   }`}>
-                                                  {order.status}
+                                                  {formatStatus(order.status)}
                                                 </span>
                                               </div>
                                               <div className="text-primary space-y-1">
@@ -1304,7 +1305,7 @@ const DriverChat: React.FC<DriverChatProps> = ({ onClose }) => {
                                                   order.status === 'quoted' ? 'bg-orange-100 text-orange-700' :
                                                     'bg-card text-primary'
                                                   }`}>
-                                                  {order.status}
+                                                  {formatStatus(order.status)}
                                                 </span>
                                               </div>
                                               <div className="text-primary space-y-1">

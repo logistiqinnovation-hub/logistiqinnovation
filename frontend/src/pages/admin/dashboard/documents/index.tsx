@@ -25,6 +25,7 @@ import {
 } from 'lucide-react';
 import { FaTimes, FaCheckCircle, FaExclamationTriangle } from 'react-icons/fa';
 import {  getFocusStyles } from '../../fleetMaintenance/colorUtils';
+import { formatDate } from "../../../../utils/displayFormat";
 
 interface Document {
   _id: string;
@@ -904,7 +905,7 @@ const DocumentManagement: React.FC = () => {
                       <span>{doc.uploadedBy}</span>
                       <span>•</span>
                       <Calendar size={14} />
-                      <span>{new Date(doc.uploadDate).toLocaleDateString()}</span>
+                      <span>{formatDate(doc.uploadDate)}</span>
                     </div>
 
                     <div

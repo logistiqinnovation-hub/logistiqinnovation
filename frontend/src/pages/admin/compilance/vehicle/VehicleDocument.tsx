@@ -11,6 +11,7 @@ import {
 import { useVehicles } from "../../../../customHooks/useVehicles";
 import { useTrailers } from "../../../../customHooks/useTrailers";
 import { FLEET_COLORS } from "../../fleetMaintenance/colorUtils";
+import { formatStatus } from "../../../../utils/displayFormat";
 
 const ACCENT_PRIMARY = FLEET_COLORS.primary;
 const ACCENT_GRADIENT = FLEET_COLORS.gradient;
@@ -1005,7 +1006,7 @@ function VehicleDocument() {
                 <div className="mt-4">
                   <label className="block text-sm font-medium text-secondary mb-1">Status</label>
                   <span className={`text-sm px-3 py-1 rounded-full font-semibold ${getStatusBadgeColor(viewingDoc.status)}`}>
-                    {viewingDoc.status}
+                    {formatStatus(viewingDoc.status)}
                   </span>
                 </div>
               )}
@@ -1646,7 +1647,7 @@ function VehicleDocument() {
                                 </span>
                                 {doc.status && (
                                   <span className={`text-xs px-3 py-1 rounded-full font-semibold inline-block mt-1 ${getStatusBadgeColor(doc.status)}`}>
-                                    {doc.status}
+                                    {formatStatus(doc.status)}
                                   </span>
                                 )}
                               </div>

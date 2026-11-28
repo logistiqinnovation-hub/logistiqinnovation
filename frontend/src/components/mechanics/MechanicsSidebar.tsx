@@ -6,8 +6,10 @@ import FullLogo from "../../assets/FleetGo.png";
 import { getDashboardRoute } from "../../utils/auth";
 import { useSelector, shallowEqual } from "react-redux";
 import type { RootState } from "../../redux/store";
+import { PanelLeftClose, PanelLeftOpen } from "lucide-react";
 
 interface MechanicsSidebarProps {
+  onToggle?: () => void;
   isCollapsed?: boolean;
   basePath?: string;
 }
@@ -46,6 +48,7 @@ const getSidebarLinks = (basePath: string) => [
 ];
 
 const MechanicsSidebar: React.FC<MechanicsSidebarProps> = ({
+  onToggle,
   isCollapsed = false,
   basePath = "/admin/mechanics",
 }) => {
@@ -88,7 +91,7 @@ const MechanicsSidebar: React.FC<MechanicsSidebarProps> = ({
         }`}
       >
         {/* Logo */}
-        <div className="flex-shrink-0 flex justify-center items-center py-4 border-b border-theme">
+        <div className={`flex-shrink-0 flex items-center border-b border-theme py-4 ${isCollapsed ? 'flex-col gap-3 px-2' : 'justify-between pl-4 pr-2 gap-2'}`}>
           <div
             className="cursor-pointer flex items-center justify-center"
             onClick={() => navigate(getDashboardRoute())}
@@ -96,9 +99,19 @@ const MechanicsSidebar: React.FC<MechanicsSidebarProps> = ({
             {isCollapsed ? (
               <img src={Logo} alt="FleetGo Logo" className="h-auto w-6 transition-all duration-300" />
             ) : (
-              <img src={FullLogo} alt="FleetGo Logo" className="h-auto max-h-10 transition-all duration-300" />
+              <img src={FullLogo} alt="FleetGo Logo" className="h-auto max-h-10 max-w-[140px] transition-all duration-300" />
             )}
           </div>
+          {onToggle && (
+            <button
+              onClick={onToggle}
+              className="header-btn flex-shrink-0"
+              title={isCollapsed ? "Expand sidebar" : "Collapse sidebar"}
+              aria-label={isCollapsed ? "Expand sidebar" : "Collapse sidebar"}
+            >
+              {isCollapsed ? <PanelLeftOpen size={18} /> : <PanelLeftClose size={18} />}
+            </button>
+          )}
         </div>
 
         {/* Nav Links */}

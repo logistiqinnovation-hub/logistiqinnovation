@@ -19,6 +19,7 @@ import {
   deleteVehicleDocument
 } from '../../../../axios/api/compilance.vehicledoc';
 import { FLEET_COLORS } from '../colorUtils';
+import { formatDate, formatStatus } from "../../../../utils/displayFormat";
 
 const ACCENT_PRIMARY = FLEET_COLORS.primary;
 const ACCENT_DARK = FLEET_COLORS.dark;
@@ -2031,7 +2032,7 @@ const FleetUnits: React.FC = () => {
                           ? 'bg-green-100 text-green-800'
                           : 'bg-red-100 text-red-800'
                           }`}>
-                          {selectedUnitDetails.status}
+                          {formatStatus(selectedUnitDetails.status)}
                         </span>
                       </div>
                       <div>
@@ -2476,7 +2477,7 @@ const FleetUnits: React.FC = () => {
                     />
                     {editingDocument?.issuedAt && (
                       <p className="text-xs text-secondary mt-1">
-                        Current: <span className="font-medium">{new Date(editingDocument.issuedAt).toLocaleDateString()}</span>
+                        Current: <span className="font-medium">{formatDate(editingDocument.issuedAt)}</span>
                       </p>
                     )}
                   </div>
@@ -2495,7 +2496,7 @@ const FleetUnits: React.FC = () => {
                     />
                     {editingDocument?.expiryDate && (
                       <p className="text-xs text-secondary mt-1">
-                        Current: <span className="font-medium">{new Date(editingDocument.expiryDate).toLocaleDateString()}</span>
+                        Current: <span className="font-medium">{formatDate(editingDocument.expiryDate)}</span>
                       </p>
                     )}
                   </div>

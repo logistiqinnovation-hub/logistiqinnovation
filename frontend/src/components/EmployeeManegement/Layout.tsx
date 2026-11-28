@@ -7,7 +7,7 @@ import { useExpiringDocuments } from "../../hooks/useExpiringDocuments";
 import AIChatAssistant from "../ai/AIChatAssistant";
 
 function Layout() {
-    const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
+    const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(() => typeof window !== 'undefined' && window.innerWidth < 640); // start collapsed on phones
     const { showExpiringToast, handleCloseToast, handleViewDocuments } = useExpiringDocuments();
 
     const toggleSidebar = () => {

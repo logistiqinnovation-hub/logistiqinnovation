@@ -20,6 +20,7 @@ import {
 } from '../../../../axios/api/account.settlement';
 import { getAllVehicles } from '../../../../axios/api/vehicle';
 import { getAllDrivers } from '../../../../axios/api/driver';
+import { formatDate, formatStatus } from "../../../../utils/displayFormat";
 
 interface Settlement {
   _id: string;
@@ -822,7 +823,7 @@ export default function SettlementSystem() {
                               settlement.status === 'Processing' ? 'bg-blue-100 text-blue-800' :
                                 'bg-card text-secondary'
                             }`}>
-                            {settlement.status}
+                            {formatStatus(settlement.status)}
                           </span>
                         </td>
                         <td className="px-6 py-4 whitespace-nowrap text-sm text-secondary">${settlement.grossPay.toLocaleString()}</td>
@@ -999,7 +1000,7 @@ export default function SettlementSystem() {
                         }}
                       >
                         <td className="px-6 py-4 whitespace-nowrap text-sm text-primary">
-                          {new Date(record.date).toLocaleDateString()}
+                          {formatDate(record.date)}
                         </td>
                         <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-[#00D1FF]">
                           {record.vehicle?.plateNumber || record.vehicle?.unitNumber || record.vehicle?.internalId || 'N/A'}
@@ -1601,7 +1602,7 @@ export default function SettlementSystem() {
                     <p className="text-white/80 text-sm mt-1">
                       {selectedItem.type === 'settlement' && `ID: ${selectedItem.settlementId}`}
                       {selectedItem.type === 'deduction' && selectedItem.name}
-                      {selectedItem.type === 'miles' && `Date: ${new Date(selectedItem.date).toLocaleDateString()}`}
+                      {selectedItem.type === 'miles' && `Date: ${formatDate(selectedItem.date)}`}
                     </p>
                   </div>
                 </div>
@@ -1638,8 +1639,8 @@ export default function SettlementSystem() {
                           {formatPayPeriod(selectedItem.payPeriod.startDate, selectedItem.payPeriod.endDate)}
                         </p>
                         <div className="mt-2 space-y-1">
-                          <p className="text-sm text-secondary">Start: {new Date(selectedItem.payPeriod.startDate).toLocaleDateString()}</p>
-                          <p className="text-sm text-secondary">End: {new Date(selectedItem.payPeriod.endDate).toLocaleDateString()}</p>
+                          <p className="text-sm text-secondary">Start: {formatDate(selectedItem.payPeriod.startDate)}</p>
+                          <p className="text-sm text-secondary">End: {formatDate(selectedItem.payPeriod.endDate)}</p>
                         </div>
                       </div>
                     </div>
@@ -1657,7 +1658,7 @@ export default function SettlementSystem() {
                             selectedItem.status === 'Processing' ? 'bg-blue-500 text-white' :
                               'bg-gray-500 text-white'
                           }`}>
-                          {selectedItem.status}
+                          {formatStatus(selectedItem.status)}
                         </span>
                       </div>
                     </div>
