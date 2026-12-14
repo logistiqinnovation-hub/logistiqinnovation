@@ -569,8 +569,8 @@ const DriverPortfolio: React.FC = () => {
 
     const formatCurrency = (amount: number) => {
         return `CA$${new Intl.NumberFormat('en-US', {
-            minimumFractionDigits: 1,
-            maximumFractionDigits: 1
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2
         }).format(amount)}`;
     };
 
@@ -899,7 +899,7 @@ const DriverPortfolio: React.FC = () => {
                 </div>
 
                 {loading && (
-                    <div className="mb-4 rounded-lg border border-indigo-100 bg-indigo-50 p-3 text-indigo-700">
+                    <div className="mb-4 rounded-lg border border-theme bg-card p-3 text-secondary">
                         Loading driver profiles...
                     </div>
                 )}

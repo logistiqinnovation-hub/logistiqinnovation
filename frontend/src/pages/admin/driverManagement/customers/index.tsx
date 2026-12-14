@@ -90,6 +90,9 @@ const ToastNotificationComponent = ({ notification, onClose }: { notification: T
 // broker list, carrier list") - Carriers / Customs Brokers get their own menu item and page.
 const CustomersPage = ({ lockedCategory }: { lockedCategory?: string } = {}) => {
   const lockedMeta = lockedCategory ? CUSTOMER_CATEGORIES.find(c => c.value === lockedCategory) : undefined;
+  // Words shown on the page: "Carrier"/"Carriers" on the Carriers list, and so on.
+  const noun = lockedMeta?.label || 'Customer';
+  const nounPlural = lockedMeta?.plural || 'Customers';
   const [customers, setCustomers] = useState<Customer[]>([]);
   const [loading, setLoading] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
@@ -607,7 +610,7 @@ const CustomersPage = ({ lockedCategory }: { lockedCategory?: string } = {}) => 
         <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-4">
           <div className="bg-card rounded-lg shadow-2xl w-full max-w-md overflow-hidden">
             <div className="p-6 border-b border-theme">
-              <h3 className="text-xl font-bold text-primary">Delete Customer</h3>
+              <h3 className="text-xl font-bold text-primary">Delete {noun}</h3>
             </div>
             <div className="p-6">
               <p className="text-primary mb-2">
@@ -719,7 +722,7 @@ const CustomersPage = ({ lockedCategory }: { lockedCategory?: string } = {}) => 
               <label className="text-sm font-medium text-primary whitespace-nowrap">Search:</label>
               <input
                 type="text"
-                placeholder="Customer, Phone #, Email, Address"
+                placeholder={`${noun}, Phone #, Email, Address`}
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 className="flex-1 px-4 py-2 border border-theme rounded-lg focus:outline-none focus:ring-2 focus:ring-[var(--accent-green)]/30 focus:border-transparent"
@@ -731,7 +734,7 @@ const CustomersPage = ({ lockedCategory }: { lockedCategory?: string } = {}) => 
               <label className="text-sm font-medium text-primary whitespace-nowrap">Search:</label>
               <input
                 type="text"
-                placeholder="Customer ID"
+                placeholder={`${noun} ID`}
                 value={customerIdSearch}
                 onChange={(e) => setCustomerIdSearch(e.target.value)}
                 className="flex-1 px-4 py-2 border border-theme rounded-lg focus:outline-none focus:ring-2 focus:ring-[var(--accent-blue)]/30 focus:border-transparent"
@@ -785,7 +788,7 @@ const CustomersPage = ({ lockedCategory }: { lockedCategory?: string } = {}) => 
   hover:bg-[rgba(255,255,255,0.05)]"
               >
                 <option value="" className="bg-card text-primary">Select</option>
-                <option value="name" className="bg-card text-primary">Customer</option>
+                <option value="name" className="bg-card text-primary">{noun}</option>
                 <option value="type" className="bg-card text-primary">Type</option>
                 <option value="address" className="bg-card text-primary">Address</option>
                 <option value="city" className="bg-card text-primary">City</option>
@@ -806,7 +809,7 @@ const CustomersPage = ({ lockedCategory }: { lockedCategory?: string } = {}) => 
                     onClick={() => handleSort('name')}
                   >
                     <div className="flex items-center gap-2">
-                      Customer
+                      {noun}
                       {getSortIcon('name')}
                     </div>
                   </th>
@@ -859,7 +862,7 @@ const CustomersPage = ({ lockedCategory }: { lockedCategory?: string } = {}) => 
                 ) : filteredCustomers.length === 0 ? (
                   <tr>
                     <td colSpan={6} className="px-4 py-8 text-center text-secondary">
-                      No customers found
+                      No {nounPlural.toLowerCase()} found
                     </td>
                   </tr>
                 ) : (
