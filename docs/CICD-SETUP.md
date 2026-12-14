@@ -1,15 +1,10 @@
 # Logistiq (logistiqinnovation) — CI/CD connect steps
 
-**Kya ready hai:** 3 workflow files (`.github/workflows/`) + ek git patch. Main pe merge hote hi:
+**Kya hai:** 3 workflow files (`.github/workflows/`). Main pe merge hote hi:
 - `backend/` badla → install + syntax check → server pe deploy (pm2 `logistiq-backend`) → `/api/v1/health` check → fail ho to purana version wapas.
 - `frontend/` badla → GitHub pe build (production URLs ke saath) → sirf `dist` server pe → nginx serve karega. **dist.zip wala haath ka kaam khatam.**
 
-Repo mein abhi lagaya nahi hai (Claude ke paas is repo ka push access nahi). Team lagaye to:
-```bash
-git checkout -b add-cicd
-git am 0001-Add-CI-CD-*.patch        # ya 3 files .github/workflows/ mein copy karo
-git push origin add-cicd              # phir PR, lekin merge server steps ke BAAD
-```
+**Merge se pehle** neeche ke steps 1-3 karo, warna pehla deploy fail hoga (purana live setup chalta rahega).
 
 ## 1. Confirm karo (server pe)
 ```bash
@@ -23,7 +18,7 @@ node -v                                 # 20.19+ chahiye
 |---|---|
 | `EC2_HOST` | server ka public IP / DNS |
 | `EC2_USER` | `ubuntu` |
-| `EC2_SSH_KEY` | naya deploy key (private) — banane ka tarika SETUP-GUIDE.md section 1 |
+| `EC2_SSH_KEY` | naya deploy key (private) — apne laptop pe `ssh-keygen -t ed25519 -f wayne_deploy -N ""`; `.pub` wali line server ke `~/.ssh/authorized_keys` mein |
 | `EC2_KNOWN_HOSTS` | `ssh-keyscan -H <server-ip>` ka output |
 
 Security group mein port 22 GitHub Actions ke liye khula hona chahiye (abhi sirf EC2 Instance Connect use ho raha hai, to ye check karo).
