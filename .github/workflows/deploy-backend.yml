@@ -1,0 +1,26 @@
+# Logistiq backend (Express + MongoDB) -> EC2, pm2.
+# Runs when something in backend/ changes on main, or by hand from the Actions tab.
+name: Deploy backend
+
+on:
+  push:
+    branches: [main]
+    paths: ["backend/**"]
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    uses: ./.github/workflows/reusable-deploy-ec2.yml
+    with:
+      app_type: pm2
+      working_directory: backend
+      node_version: "22"
+      install_cmd: "npm ci"
+      build_cmd: ""                                          # backend has no build step
+      test_cmd: "node --check index.js && node --check app.js"  # no tests yet; at least catch syntax errors
+      app_dir: /home/ubuntu/apps/logistiq-backend
+      pm2_name: logistiq-backend
+      start_cmd: "node index.js"                            # not nodemon in production
+      shared_files: ".env uploads"                          # uploaded files must survive deploys
+      health_url: "http://localhost:3000/api/v1/health"     # CONFIRM: PORT in the server .env
+    secrets: inherit

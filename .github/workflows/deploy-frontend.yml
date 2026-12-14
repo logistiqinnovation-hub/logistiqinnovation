@@ -1,0 +1,27 @@
+# Logistiq web portal (React + Vite) -> EC2, served by nginx.
+# Built on GitHub; replaces the manual dist.zip step.
+name: Deploy frontend
+
+on:
+  push:
+    branches: [main]
+    paths: ["frontend/**"]
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    uses: ./.github/workflows/reusable-deploy-ec2.yml
+    with:
+      app_type: static
+      working_directory: frontend
+      node_version: "22"
+      build_on_server: false
+      build_cmd: "npm run build"
+      build_env: |
+        VITE_APP_BASE_URL=https://portal.logistiqinnovations.ca/api/v1
+        VITE_SOCKET_URL=https://portal.logistiqinnovations.ca
+      static_dir: dist
+      shared_files: ""
+      app_dir: /home/ubuntu/apps/logistiq-frontend
+      health_url: "https://portal.logistiqinnovations.ca/"
+    secrets: inherit
