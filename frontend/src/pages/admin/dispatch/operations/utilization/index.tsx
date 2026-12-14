@@ -1,6 +1,10 @@
 import { useState, useEffect } from "react";
-import { Truck, Package, MapPin, CheckCircle, XCircle } from "lucide-react";
+import { Truck, Package, MapPin, CheckCircle, XCircle, Search } from "lucide-react";
 import { getUtilization } from "../../../../../axios/api/distapcher";
+
+// "In Service" and "IN SERVICE" are the same status; only show the second line when it adds something.
+const normStatus = (v?: string) => (v || '').toLowerCase().replace(/[\s_-]/g, '');
+const sameStatus = (a?: string, b?: string) => normStatus(a) === normStatus(b);
 
 interface Truck {
   id: string;
@@ -237,7 +241,7 @@ const UtilizationPage = () => {
                   onChange={(e) => setSearchTerm(e.target.value)}
                   className="w-full pl-10 pr-4 py-2 border border-theme bg-card text-primary rounded-lg focus:ring-2 focus:ring-[var(--accent-blue)] focus:border-transparent"
                 />
-                <MapPin className="absolute left-3 top-1/2 transform -translate-y-1/2 text-secondary w-5 h-5" />
+                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-secondary w-5 h-5" />
               </div>
             </div>
 
@@ -349,7 +353,7 @@ const UtilizationPage = () => {
                           </td>
                           <td className="px-6 py-4 whitespace-nowrap">
                             {getServiceStatusBadge(truck.serviceStatus)}
-                            {truck.operationStatus && (
+                            {truck.operationStatus && !sameStatus(truck.operationStatus, truck.serviceStatus) && (
                               <div className="text-xs text-secondary mt-1">{truck.operationStatus}</div>
                             )}
                           </td>
@@ -438,7 +442,7 @@ const UtilizationPage = () => {
                           </td>
                           <td className="px-6 py-4 whitespace-nowrap">
                             {getServiceStatusBadge(trailer.serviceStatus)}
-                            {trailer.operationStatus && (
+                            {trailer.operationStatus && !sameStatus(trailer.operationStatus, trailer.serviceStatus) && (
                               <div className="text-xs text-secondary mt-1">{trailer.operationStatus}</div>
                             )}
                             {trailer.capacity && (

@@ -59,8 +59,8 @@ const Sidebar: React.FC<SidebarProps> = ({ isCollapsed = false, onToggle }) => {
 
   const isActiveLink = (linkKey: string, isActive: boolean, pathname: string) => {
     const base = isDispatcher ? "/dispatch" : "/admin/dispatch";
-    if (linkKey === base || linkKey === `${base}/operations`) {
-      return pathname === base || pathname === `${base}/operations/dashboard`;
+    if (linkKey === base || linkKey === `${base}/operations` || linkKey === `${base}/dashboard`) {
+      return pathname === base || pathname === `${base}/dashboard` || pathname === `${base}/operations/dashboard`;
     }
     return isActive;
   };

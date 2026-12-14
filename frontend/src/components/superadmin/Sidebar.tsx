@@ -2,7 +2,7 @@
 import React from "react";
 import { NavLink, useLocation } from "react-router-dom";
 import { SuperAdminSidebarLink } from "../../utils/SuperAdminSidebarLinks";
-import { FaBars, FaTimes } from "react-icons/fa";
+import { FaBars, FaAngleDoubleLeft } from "react-icons/fa";
 import Logo from "../../assets/FleetGo.png";
 
 interface SidebarProps {
@@ -32,7 +32,7 @@ const Sidebar: React.FC<SidebarProps> = ({ isCollapsed, onToggle }) => {
                 <div className="flex items-center flex-1">
                     {!isCollapsed && (
                         <div className="flex items-center space-x-2 flex-1">
-                            <img src={Logo} alt="FleetGo Logo" className="w-20 h-auto" />
+                            <img src={Logo} alt="FleetGo Logo" className="w-28 h-auto" />
                         </div>
                     )}
                     {isCollapsed && (
@@ -51,7 +51,7 @@ const Sidebar: React.FC<SidebarProps> = ({ isCollapsed, onToggle }) => {
                     {isCollapsed ? (
                         <FaBars className="w-4 h-4 text-secondary" />
                     ) : (
-                        <FaTimes className="w-4 h-4 text-secondary" />
+                        <FaAngleDoubleLeft className="w-4 h-4 text-secondary" />
                     )}
                 </button>
             </div>

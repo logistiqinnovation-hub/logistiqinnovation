@@ -20,6 +20,7 @@ const SystemSettings = () => {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
+  const [confirmPassword, setConfirmPassword] = useState('');
   const [showCurrentPassword, setShowCurrentPassword] = useState(false);
   const [settings, setSettings] = useState({
     name: '',
@@ -91,8 +92,13 @@ const SystemSettings = () => {
       }
 
       // Validate new password length
-      if (settings.newPassword && settings.newPassword.length < 6) {
-        message.error('New password must be at least 6 characters');
+      if (settings.newPassword && settings.newPassword.length < 8) {
+        message.error('New password must be at least 8 characters');
+        return;
+      }
+
+      if (settings.newPassword && settings.newPassword !== confirmPassword) {
+        message.error('New password and confirm password do not match');
         return;
       }
 
@@ -132,6 +138,7 @@ const SystemSettings = () => {
           password: '',
           newPassword: ''
         }));
+        setConfirmPassword('');
         // Refetch to get latest data
         await fetchSettings();
       } else {
@@ -156,7 +163,7 @@ const SystemSettings = () => {
     return (
       <div className="min-h-screen flex items-center justify-center">
         <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-purple-600 mx-auto"></div>
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[var(--accent-blue)] mx-auto"></div>
           <p className="mt-4 text-secondary">Loading settings...</p>
         </div>
       </div>
@@ -170,7 +177,7 @@ const SystemSettings = () => {
         <div className="flex items-center justify-between">
           <div>
             <h1 className="text-2xl font-bold text-primary flex items-center">
-              <Settings className="w-6 h-6 mr-3 text-purple-600" />
+              <Settings className="w-6 h-6 mr-3 text-[var(--accent-blue)]" />
               System Settings
             </h1>
             <p className="text-secondary mt-1">Manage your super admin profile and preferences</p>
@@ -178,7 +185,7 @@ const SystemSettings = () => {
           <button
             onClick={handleSave}
             disabled={saving}
-            className="flex items-center px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+            className="flex items-center px-4 py-2 bg-[var(--accent-blue)] text-white rounded-lg hover:opacity-90 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
           >
             <Save className="w-4 h-4 mr-2" />
             {saving ? 'Saving...' : 'Save All Changes'}
@@ -191,8 +198,8 @@ const SystemSettings = () => {
         {/* Profile Information */}
         <div className="bg-card rounded-xl shadow-sm border border-theme p-6">
           <div className="flex items-center mb-6">
-            <div className="bg-purple-100 p-2 rounded-lg mr-3">
-              <User className="w-5 h-5 text-purple-600" />
+            <div className="bg-[var(--accent-blue)]/10 p-2 rounded-lg mr-3">
+              <User className="w-5 h-5 text-[var(--accent-blue)]" />
             </div>
             <h2 className="text-lg font-semibold text-primary">Profile Information</h2>
           </div>
@@ -206,7 +213,7 @@ const SystemSettings = () => {
                 type="text"
                 value={settings.name}
                 onChange={(e) => updateSetting('name', e.target.value)}
-                className="w-full px-3 py-2 border border-theme rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-purple-500"
+                className="w-full px-3 py-2 border border-theme rounded-lg focus:ring-2 focus:ring-[var(--accent-blue)] focus:border-[var(--accent-blue)]"
                 placeholder="Enter your full name"
                 required
               />
@@ -222,7 +229,7 @@ const SystemSettings = () => {
                   type="email"
                   value={settings.email}
                   onChange={(e) => updateSetting('email', e.target.value)}
-                  className="w-full pl-10 pr-3 py-2 border border-theme rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-purple-500"
+                  className="w-full pl-10 pr-3 py-2 border border-theme rounded-lg focus:ring-2 focus:ring-[var(--accent-blue)] focus:border-[var(--accent-blue)]"
                   placeholder="Enter your email"
                   required
                 />
@@ -239,7 +246,7 @@ const SystemSettings = () => {
                   type="tel"
                   value={settings.phone}
                   onChange={(e) => updateSetting('phone', e.target.value)}
-                  className="w-full pl-10 pr-3 py-2 border border-theme rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-purple-500"
+                  className="w-full pl-10 pr-3 py-2 border border-theme rounded-lg focus:ring-2 focus:ring-[var(--accent-blue)] focus:border-[var(--accent-blue)]"
                   placeholder="Enter your phone number"
                 />
               </div>
@@ -250,7 +257,7 @@ const SystemSettings = () => {
         {/* Location Information */}
         <div className="bg-card rounded-xl shadow-sm border border-theme p-6">
           <div className="flex items-center mb-6">
-            <div className="bg-blue-100 p-2 rounded-lg mr-3">
+            <div className="bg-blue-500/10 p-2 rounded-lg mr-3">
               <MapPin className="w-5 h-5 text-[#00D1FF]" />
             </div>
             <h2 className="text-lg font-semibold text-primary">Location Information</h2>
@@ -267,7 +274,7 @@ const SystemSettings = () => {
                   type="text"
                   value={settings.country}
                   onChange={(e) => updateSetting('country', e.target.value)}
-                  className="w-full pl-10 pr-3 py-2 border border-theme rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-purple-500"
+                  className="w-full pl-10 pr-3 py-2 border border-theme rounded-lg focus:ring-2 focus:ring-[var(--accent-blue)] focus:border-[var(--accent-blue)]"
                   placeholder="Enter country"
                 />
               </div>
@@ -282,7 +289,7 @@ const SystemSettings = () => {
                   type="text"
                   value={settings.state}
                   onChange={(e) => updateSetting('state', e.target.value)}
-                  className="w-full px-3 py-2 border border-theme rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-purple-500"
+                  className="w-full px-3 py-2 border border-theme rounded-lg focus:ring-2 focus:ring-[var(--accent-blue)] focus:border-[var(--accent-blue)]"
                   placeholder="Enter state"
                 />
               </div>
@@ -294,7 +301,7 @@ const SystemSettings = () => {
                   type="text"
                   value={settings.city}
                   onChange={(e) => updateSetting('city', e.target.value)}
-                  className="w-full px-3 py-2 border border-theme rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-purple-500"
+                  className="w-full px-3 py-2 border border-theme rounded-lg focus:ring-2 focus:ring-[var(--accent-blue)] focus:border-[var(--accent-blue)]"
                   placeholder="Enter city"
                 />
               </div>
@@ -308,7 +315,7 @@ const SystemSettings = () => {
                 value={settings.address}
                 onChange={(e) => updateSetting('address', e.target.value)}
                 rows={3}
-                className="w-full px-3 py-2 border border-theme rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-purple-500"
+                className="w-full px-3 py-2 border border-theme rounded-lg focus:ring-2 focus:ring-[var(--accent-blue)] focus:border-[var(--accent-blue)]"
                 placeholder="Enter full address"
               />
             </div>
@@ -318,7 +325,7 @@ const SystemSettings = () => {
         {/* Policies */}
         <div className="bg-card rounded-xl shadow-sm border border-theme p-6">
           <div className="flex items-center mb-6">
-            <div className="bg-green-100 p-2 rounded-lg mr-3">
+            <div className="bg-green-500/10 p-2 rounded-lg mr-3">
               <FileText className="w-5 h-5 text-green-600" />
             </div>
             <h2 className="text-lg font-semibold text-primary">Policies</h2>
@@ -332,7 +339,7 @@ const SystemSettings = () => {
               value={settings.policies}
               onChange={(e) => updateSetting('policies', e.target.value)}
               rows={5}
-              className="w-full px-3 py-2 border border-theme rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-purple-500"
+              className="w-full px-3 py-2 border border-theme rounded-lg focus:ring-2 focus:ring-[var(--accent-blue)] focus:border-[var(--accent-blue)]"
               placeholder="Enter policies or terms"
             />
           </div>
@@ -341,7 +348,7 @@ const SystemSettings = () => {
         {/* Trial Settings */}
         <div className="bg-card rounded-xl shadow-sm border border-theme p-6">
           <div className="flex items-center mb-6">
-            <div className="bg-blue-100 p-2 rounded-lg mr-3">
+            <div className="bg-blue-500/10 p-2 rounded-lg mr-3">
               <Clock className="w-5 h-5 text-[#00D1FF]" />
             </div>
             <h2 className="text-lg font-semibold text-primary">Trial Settings</h2>
@@ -356,7 +363,7 @@ const SystemSettings = () => {
               min={1}
               value={settings.defaultTrialDays}
               onChange={(e) => updateSetting('defaultTrialDays', e.target.value)}
-              className="w-full px-3 py-2 border border-theme rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-purple-500"
+              className="w-full px-3 py-2 border border-theme rounded-lg focus:ring-2 focus:ring-[var(--accent-blue)] focus:border-[var(--accent-blue)]"
               placeholder="e.g. 30"
             />
             <p className="text-xs text-secondary mt-1">
@@ -369,7 +376,7 @@ const SystemSettings = () => {
         {/* Password Change */}
         <div className="bg-card rounded-xl shadow-sm border border-theme p-6">
           <div className="flex items-center mb-6">
-            <div className="bg-orange-100 p-2 rounded-lg mr-3">
+            <div className="bg-orange-500/10 p-2 rounded-lg mr-3">
               <Lock className="w-5 h-5 text-[#F59E0B]" />
             </div>
             <h2 className="text-lg font-semibold text-primary">Change Password</h2>
@@ -385,7 +392,7 @@ const SystemSettings = () => {
                   type={showCurrentPassword ? 'text' : 'password'}
                   value={settings.password}
                   onChange={(e) => updateSetting('password', e.target.value)}
-                  className="w-full px-3 py-2 pr-10 border border-theme rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-purple-500"
+                  className="w-full px-3 py-2 pr-10 border border-theme rounded-lg focus:ring-2 focus:ring-[var(--accent-blue)] focus:border-[var(--accent-blue)]"
                   placeholder="Enter current password"
                 />
                 <button
@@ -411,8 +418,8 @@ const SystemSettings = () => {
                   type={showPassword ? 'text' : 'password'}
                   value={settings.newPassword}
                   onChange={(e) => updateSetting('newPassword', e.target.value)}
-                  className="w-full px-3 py-2 pr-10 border border-theme rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-purple-500"
-                  placeholder="Enter new password (min 6 characters)"
+                  className="w-full px-3 py-2 pr-10 border border-theme rounded-lg focus:ring-2 focus:ring-[var(--accent-blue)] focus:border-[var(--accent-blue)]"
+                  placeholder="Enter new password (min 8 characters)"
                 />
                 <button
                   type="button"
@@ -430,6 +437,21 @@ const SystemSettings = () => {
                 Leave blank to keep current password
               </p>
             </div>
+
+            {settings.newPassword && (
+              <div>
+                <label className="block text-sm font-medium text-primary mb-2">
+                  Confirm New Password
+                </label>
+                <input
+                  type={showPassword ? 'text' : 'password'}
+                  value={confirmPassword}
+                  onChange={(e) => setConfirmPassword(e.target.value)}
+                  className="w-full px-3 py-2 border border-theme rounded-lg focus:ring-2 focus:ring-[var(--accent-blue)] focus:border-[var(--accent-blue)]"
+                  placeholder="Type the new password again"
+                />
+              </div>
+            )}
           </div>
         </div>
       </div>

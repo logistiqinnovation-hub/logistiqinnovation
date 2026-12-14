@@ -5,6 +5,7 @@ import Logo from "../../assets/images/LI.png";
 import FullLogo from "../../assets/FleetGo.png";
 import { getDashboardRoute } from "../../utils/auth";
 import { useSelector, shallowEqual } from "react-redux";
+import { getUserRole } from "../../utils/auth";
 import type { RootState } from "../../redux/store";
 import { PanelLeftClose, PanelLeftOpen } from "lucide-react";
 
@@ -191,7 +192,7 @@ const MechanicsSidebar: React.FC<MechanicsSidebarProps> = ({
                 <p className="text-sm font-semibold text-primary truncate">
                   {userInfo?.userData?.name || "Mechanic"}
                 </p>
-                <p className="text-xs text-secondary truncate">Mechanic</p>
+                <p className="text-xs text-secondary truncate">{getUserRole() === 'admin' ? 'Admin' : 'Mechanic'}</p>
               </div>
             </div>
           )}

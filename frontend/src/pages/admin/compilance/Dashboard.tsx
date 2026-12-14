@@ -352,14 +352,14 @@ function Dashboard() {
                   <InnerGridCard
                     label="Fail"
                     value={cvsaStats.fail}
-                    colorClass="text-[#A855F7]"
+                    colorClass="text-red-500"
                     icon={FaTimesCircle}
                     onClick={() => navigate("/admin/compliance/cvsa-inspection?status=fail")}
                   />
                   <InnerGridCard
                     label="Warning"
                     value={cvsaStats.warning}
-                    colorClass="text-[#00FFA3]"
+                    colorClass="text-amber-400"
                     icon={FaExclamationTriangle}
                     onClick={() => navigate("/admin/compliance/cvsa-inspection?status=warning")}
                   />
@@ -404,7 +404,7 @@ function Dashboard() {
                   <div className="bg-card border border-theme rounded-lg p-4 flex items-center justify-between">
                     <div>
                       <p className="text-xs text-secondary font-medium uppercase tracking-wider">Total Amount</p>
-                      <p className="text-xl font-bold mt-1 text-primary">${ticketStats.totalAmount.toLocaleString()}</p>
+                      <p className="text-xl font-bold mt-1 text-primary">${Number(ticketStats.totalAmount || 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</p>
                     </div>
                     <div className="p-2 bg-card border border-theme rounded-full">
                       <FaFileInvoiceDollar className="text-secondary" size={16} />

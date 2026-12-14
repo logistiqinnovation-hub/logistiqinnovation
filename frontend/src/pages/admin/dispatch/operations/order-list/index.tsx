@@ -1971,7 +1971,9 @@ const OrderList = () => {
         {/* Pagination */}
         <div className="px-6 py-4 border-t border-theme flex items-center justify-between">
           <div className="text-sm text-primary">
-            Showing {(currentPage - 1) * itemsPerPage + 1} to {Math.min(currentPage * itemsPerPage, filteredOrders.length)} of {filteredOrders.length} entries
+            {filteredOrders.length === 0
+              ? "No entries to show"
+              : `Showing ${(currentPage - 1) * itemsPerPage + 1} to ${Math.min(currentPage * itemsPerPage, filteredOrders.length)} of ${filteredOrders.length} entries`}
           </div>
           <div className="flex items-center gap-2">
             <button
@@ -1983,8 +1985,8 @@ const OrderList = () => {
             </button>
             <span className="px-3 py-1 !text-white rounded text-sm shadow-md" style={{ background: PRIMARY_GRADIENT }}>{currentPage}</span>
             <button
-              onClick={() => setCurrentPage(Math.min(totalPages, currentPage + 1))}
-              disabled={currentPage === totalPages}
+              onClick={() => setCurrentPage(Math.max(1, Math.min(totalPages, currentPage + 1)))}
+              disabled={currentPage >= totalPages}
               className="px-3 py-1 border border-theme rounded text-sm disabled:opacity-50 disabled:cursor-not-allowed hover:bg-[rgba(255,255,255,0.03)]"
             >
               Next

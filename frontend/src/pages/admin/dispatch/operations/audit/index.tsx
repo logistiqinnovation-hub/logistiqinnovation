@@ -15,6 +15,16 @@ import {
 import { getAuditTrail } from "../../../../../axios/api/distapcher";
 import { Loader2 } from "lucide-react";
 
+// Turn a logged value into readable text: decode %20 etc. in file names, trim spaces
+const cleanValue = (v: unknown): string => {
+  const t = v == null ? "" : String(v).trim();
+  try {
+    return decodeURIComponent(t);
+  } catch {
+    return t;
+  }
+};
+
 interface AuditTrailEntry {
   id: string;
   timestamp: string;
@@ -58,7 +68,9 @@ const AuditTrail = () => {
           entityType: entry.entityType || 'Order',
           entityId: entry.entityId || '',
           entityName: entry.entityName || '',
-          changes: entry.changes || [],
+          changes: (entry.changes || [])
+            .map((c: any) => ({ ...c, oldValue: cleanValue(c.oldValue), newValue: cleanValue(c.newValue) }))
+            .filter((c: any) => c.oldValue.toLowerCase() !== c.newValue.toLowerCase()),
           details: entry.details || ''
         }));
         setAuditTrail(mappedEntries);
@@ -278,7 +290,7 @@ const AuditTrail = () => {
                 key={item.value}
                 onClick={() => setDateFilter(item.value)}
                 className={`px-4 py-1 rounded-lg text-sm font-medium transition-all ${dateFilter === item.value
-                    ? "bg-gradient-to-r from-[var(--accent-blue)] to-[var(--accent-purple)] text-white"
+                    ? "bg-[var(--accent-blue)] text-white"
                     : "bg-card border border-theme text-primary hover:bg-[rgba(255,255,255,0.08)]"
                   }`}
               >
@@ -290,7 +302,7 @@ const AuditTrail = () => {
         </div>
 
         {/* Results Count */}
-        <div className="mb-4 text-sm text-secondary">
+        <div className={`mb-4 text-sm text-secondary ${loading ? "invisible" : ""}`}>
           Showing <span className="font-semibold">{filteredAuditTrail.length}</span> of{" "}
           <span className="font-semibold">{auditTrail.length}</span> audit trail entries
         </div>
@@ -330,20 +342,24 @@ const AuditTrail = () => {
                         {getEntityIcon(entry.entityType)}
                         <div>
                           <h3 className="font-semibold text-primary">{entry.entityName}</h3>
-                          <p className="text-sm text-secondary">{entry.entityId}</p>
+                          {entry.entityId && entry.entityId !== entry.entityName && (
+                            <p className="text-sm text-secondary">{entry.entityId}</p>
+                          )}
                         </div>
                       </div>
                       <div className="text-right">
                         <div className="text-sm font-medium text-primary">{formatTimestamp(entry.timestamp)}</div>
-                        <div className="text-xs text-secondary">
-                          {new Date(entry.timestamp).toLocaleString("en-US", {
-                            month: "short",
-                            day: "numeric",
-                            year: "numeric",
-                            hour: "2-digit",
-                            minute: "2-digit",
-                          })}
-                        </div>
+                        {formatTimestamp(entry.timestamp).endsWith("ago") || formatTimestamp(entry.timestamp) === "Just now" ? (
+                          <div className="text-xs text-secondary">
+                            {new Date(entry.timestamp).toLocaleString("en-US", {
+                              month: "short",
+                              day: "numeric",
+                              year: "numeric",
+                              hour: "2-digit",
+                              minute: "2-digit",
+                            })}
+                          </div>
+                        ) : null}
                       </div>
                     </div>
 

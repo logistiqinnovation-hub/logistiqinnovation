@@ -114,6 +114,15 @@ const VehicleEldMonitor = () => {
             </div>
 
             <div className="w-full mx-auto px-4 mt-8">
+                <div
+                    role="note"
+                    className="mb-6 flex items-start gap-3 rounded-lg border border-amber-500/40 bg-amber-500/10 px-4 py-3 text-sm text-amber-300"
+                >
+                    <AlertTriangle size={18} className="mt-0.5 shrink-0" />
+                    <span>
+                        Sample data: this screen is not connected to a live ELD feed yet, so the trucks, drivers and figures below are placeholders and not your fleet.
+                    </span>
+                </div>
 
                 {/* --- OVERVIEW TAB --- */}
                 {activeTab === 'overview' && (
@@ -131,8 +140,8 @@ const VehicleEldMonitor = () => {
                                     </div>
                                 </div>
                                 <div className="mt-4 flex gap-2">
-                                    <span className="text-xs font-medium text-green-600 bg-green-50 px-2 py-0.5 rounded">3 Active</span>
-                                    <span className="text-xs font-medium text-secondary bg-card px-2 py-0.5 rounded">1 Offline</span>
+                                    <span className="text-xs font-medium text-green-400 bg-green-500/10 px-2 py-0.5 rounded">{VEHICLES.filter(v => v.status !== 'offline').length} Active</span>
+                                    <span className="text-xs font-medium text-secondary bg-card px-2 py-0.5 rounded">{VEHICLES.filter(v => v.status === 'offline').length} Offline</span>
                                 </div>
                             </div>
 

@@ -123,9 +123,9 @@ const InvoicesPage = () => {
 
   const getPaymentStatusColor = (status: string) => {
     switch (status) {
-      case 'paid': return 'bg-green-100 text-green-800';
-      case 'pending': return 'bg-yellow-100 text-yellow-800';
-      case 'failed': return 'bg-red-100 text-red-800';
+      case 'paid': return 'bg-green-500/15 text-green-400';
+      case 'pending': return 'bg-yellow-500/15 text-yellow-400';
+      case 'failed': return 'bg-red-500/15 text-red-400';
       case 'refunded': return 'bg-card text-primary';
       default: return 'bg-card text-primary';
     }

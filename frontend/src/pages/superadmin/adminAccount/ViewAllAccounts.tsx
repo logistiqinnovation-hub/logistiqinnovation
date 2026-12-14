@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import {
-    Users, Search, Filter, Plus, Edit, Trash2, Eye, EyeOff,
+    Users, Search, ArrowUpDown, Plus, Edit, Trash2, Eye, EyeOff,
     Building2, Mail, Phone, Lock, AlertCircle, Tag,
 } from 'lucide-react';
 import { message, Modal, Switch, Select } from 'antd';
@@ -738,7 +738,9 @@ const ViewAllAccounts = () => {
                 {/* Results Summary */}
                 <div className="mb-6">
                     <p className="text-secondary">
-                        Showing <span className="font-medium">{filteredAdmins.length}</span> of <span className="font-medium">{totalAdmins}</span> admins
+                        {loading ? 'Loading admins...' : (
+                            <>Showing <span className="font-medium">{filteredAdmins.length}</span> of <span className="font-medium">{totalAdmins}</span> admins</>
+                        )}
                     </p>
                 </div>
 
@@ -754,7 +756,7 @@ const ViewAllAccounts = () => {
                                     >
                                         <div className="flex items-center space-x-1">
                                             <span>Company</span>
-                                            <Filter className="w-3 h-3" />
+                                            <ArrowUpDown className="w-3 h-3" aria-hidden="true" />
                                         </div>
                                     </th>
                                     <th className="px-6 py-4 text-left text-xs font-medium text-secondary uppercase tracking-wider min-w-[250px]">
@@ -771,7 +773,7 @@ const ViewAllAccounts = () => {
                                     >
                                         <div className="flex items-center space-x-1">
                                             <span>Address &amp; Status</span>
-                                            <Filter className="w-3 h-3" />
+                                            <ArrowUpDown className="w-3 h-3" aria-hidden="true" />
                                         </div>
                                     </th>
 
@@ -781,7 +783,7 @@ const ViewAllAccounts = () => {
                                     >
                                         <div className="flex items-center space-x-1">
                                             <span>Join Date</span>
-                                            <Filter className="w-3 h-3" />
+                                            <ArrowUpDown className="w-3 h-3" aria-hidden="true" />
                                         </div>
                                     </th>
                                     <th className="px-6 py-4 text-left text-xs font-medium text-secondary uppercase tracking-wider min-w-[120px]">

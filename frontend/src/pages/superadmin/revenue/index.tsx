@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import {
     DollarSign,
     TrendingUp,
+    TrendingDown,
     Users,
     Calendar,
     Eye,
@@ -132,12 +133,12 @@ const RevenueDashboard = () => {
 
     const getStatusColor = (status: any) => {
         switch (status) {
-            case 'Paid': return 'bg-green-100 text-green-800';
-            case 'Overdue': return 'bg-red-100 text-red-800';
-            case 'Trial': return 'bg-blue-100 text-blue-800';
-            case 'Pending': return 'bg-yellow-100 text-yellow-800';
+            case 'Paid': return 'bg-green-500/15 text-green-400';
+            case 'Overdue': return 'bg-red-500/15 text-red-400';
+            case 'Trial': return 'bg-blue-500/15 text-blue-400';
+            case 'Pending': return 'bg-yellow-500/15 text-yellow-400';
             case 'Cancelled': return 'bg-gray-200 text-gray-700';
-            case 'Failed': return 'bg-red-100 text-red-800';
+            case 'Failed': return 'bg-red-500/15 text-red-400';
             default: return 'bg-card text-primary';
         }
     };
@@ -198,7 +199,11 @@ const RevenueDashboard = () => {
                                 </p>
                                 {revenueGrowth !== null ? (
                                     <div className="flex items-center mt-2">
-                                        <TrendingUp className={`w-4 h-4 mr-1 ${revenueGrowth >= 0 ? 'text-green-500' : 'text-red-500'}`} />
+                                        {revenueGrowth >= 0 ? (
+                                            <TrendingUp className="w-4 h-4 mr-1 text-green-500" />
+                                        ) : (
+                                            <TrendingDown className="w-4 h-4 mr-1 text-red-500" />
+                                        )}
                                         <span className={`text-sm ${revenueGrowth >= 0 ? 'text-green-600' : 'text-red-500'}`}>
                                             {revenueGrowth >= 0 ? '+' : ''}{revenueGrowth}% vs last month
                                         </span>
@@ -207,7 +212,7 @@ const RevenueDashboard = () => {
                                     <p className="text-xs text-secondary mt-2">Paid invoices, all time</p>
                                 )}
                             </div>
-                            <div className="bg-green-100 p-3 rounded-lg">
+                            <div className="bg-green-500/10 p-3 rounded-lg">
                                 <DollarSign className="w-6 h-6 text-green-600" />
                             </div>
                         </div>
@@ -223,8 +228,12 @@ const RevenueDashboard = () => {
                                 </p>
                                 {monthlyRecurringGrowth !== null ? (
                                     <div className="flex items-center mt-2">
-                                        <TrendingUp className="w-4 h-4 text-blue-500 mr-1" />
-                                        <span className="text-sm text-[#00D1FF]">
+                                        {monthlyRecurringGrowth >= 0 ? (
+                                            <TrendingUp className="w-4 h-4 text-blue-500 mr-1" />
+                                        ) : (
+                                            <TrendingDown className="w-4 h-4 text-red-500 mr-1" />
+                                        )}
+                                        <span className={`text-sm ${monthlyRecurringGrowth >= 0 ? 'text-[#00D1FF]' : 'text-red-500'}`}>
                                             {monthlyRecurringGrowth >= 0 ? '+' : ''}{monthlyRecurringGrowth}% growth
                                         </span>
                                     </div>
@@ -232,7 +241,7 @@ const RevenueDashboard = () => {
                                     <p className="text-xs text-secondary mt-2">6-month and yearly plans counted per month</p>
                                 )}
                             </div>
-                            <div className="bg-blue-100 p-3 rounded-lg">
+                            <div className="bg-blue-500/10 p-3 rounded-lg">
                                 <Calendar className="w-6 h-6 text-[#00D1FF]" />
                             </div>
                         </div>
@@ -251,7 +260,7 @@ const RevenueDashboard = () => {
                                     <span className="text-sm text-[#A855F7]">Needs attention</span>
                                 </div>
                             </div>
-                            <div className="bg-red-100 p-3 rounded-lg">
+                            <div className="bg-red-500/10 p-3 rounded-lg">
                                 <AlertCircle className="w-6 h-6 text-[#A855F7]" />
                             </div>
                         </div>
@@ -270,7 +279,7 @@ const RevenueDashboard = () => {
                                     <span className="text-sm text-purple-600">Conversion pending</span>
                                 </div>
                             </div>
-                            <div className="bg-purple-100 p-3 rounded-lg">
+                            <div className="bg-purple-500/10 p-3 rounded-lg">
                                 <Users className="w-6 h-6 text-purple-600" />
                             </div>
                         </div>
@@ -356,7 +365,7 @@ const RevenueDashboard = () => {
                                     <tr key={revenue.id} className="hover:bg-[rgba(255,255,255,0.03)]">
                                         <td className="px-6 py-4 whitespace-nowrap w-64">
                                             <div className="flex items-center">
-                                                <div className="bg-green-100 p-2 rounded-lg mr-3">
+                                                <div className="bg-green-500/10 p-2 rounded-lg mr-3">
                                                     <Building2 className="w-5 h-5 text-green-600" />
                                                 </div>
                                                 <div>

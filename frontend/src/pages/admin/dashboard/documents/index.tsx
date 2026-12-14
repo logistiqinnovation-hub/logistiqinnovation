@@ -901,9 +901,13 @@ const DocumentManagement: React.FC = () => {
                     )}
 
                     <div className="flex items-center gap-2 text-xs text-secondary mb-3">
-                      <User size={14} />
-                      <span>{doc.uploadedBy}</span>
-                      <span>•</span>
+                      {doc.uploadedBy && (
+                        <>
+                          <User size={14} />
+                          <span>{doc.uploadedBy}</span>
+                          <span>•</span>
+                        </>
+                      )}
                       <Calendar size={14} />
                       <span>{formatDate(doc.uploadDate)}</span>
                     </div>

@@ -410,7 +410,7 @@ export default function QuickStatsUI() {
                     </linearGradient>
                   </defs>
                   <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" vertical={false} />
-                  <XAxis dataKey="name" stroke="#8B9BB4" tick={{ fontSize: 10 }} axisLine={false} tickLine={false} />
+                  <XAxis dataKey="name" stroke="#8B9BB4" tick={{ fontSize: 10 }} axisLine={false} tickLine={false} interval={0} />
                   <YAxis stroke="#8B9BB4" tick={{ fontSize: 10 }} axisLine={false} tickLine={false} width={36} tickFormatter={(v) => `$${v >= 1000 ? `${(v / 1000).toFixed(0)}k` : v}`} />
                   <Tooltip content={<DarkTooltip formatter={(v) => `$${v.toLocaleString()}`} />} cursor={{ stroke: "rgba(0,255,163,0.2)", strokeWidth: 1 }} />
                   <Area

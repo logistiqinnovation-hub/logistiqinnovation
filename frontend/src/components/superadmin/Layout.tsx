@@ -30,7 +30,7 @@ const Layout = () => {
                 </div>
                 
                 {/* Main content with scroll */}
-                <main className="flex-1 overflow-y-auto pl-5 p-4 pb-20">
+                <main className="superadmin-main flex-1 overflow-y-auto pl-5 p-4 pb-24">
                     <Outlet />
                 </main>
             </div>

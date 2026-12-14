@@ -153,7 +153,7 @@ const RevenuePerMilePage = () => {
                   <p className="text-sm text-secondary mb-1">Average Revenue/Mile</p>
                   <p className="text-2xl font-bold text-primary">${averageRevenuePerMile.toFixed(2)}</p>
                 </div>
-                <div className="bg-green-50 rounded-lg p-3">
+                <div className="bg-green-500/10 rounded-lg p-3">
                   <DollarSign className="w-6 h-6 text-green-600" />
                 </div>
               </div>
@@ -163,7 +163,7 @@ const RevenuePerMilePage = () => {
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-sm text-secondary mb-1">Total Revenue</p>
-                  <p className="text-2xl font-bold text-primary">${totalRevenue.toLocaleString()}</p>
+                  <p className="text-2xl font-bold text-primary">${totalRevenue.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</p>
                 </div>
                 <div className="bg-card rounded-lg p-3">
                   <TrendingUp className="w-6 h-6 text-[var(--accent-navyblue)]" />
@@ -392,7 +392,7 @@ const RevenuePerMilePage = () => {
                   {filteredData.length === 0 ? (
                     <tr>
                       <td colSpan={5} className="px-6 py-8 text-center text-secondary">
-                        No trucks found
+                        No trucks with orders in this period
                       </td>
                     </tr>
                   ) : (

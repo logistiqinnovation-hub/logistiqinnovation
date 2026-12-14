@@ -637,6 +637,7 @@ const SubscriptionPage = () => {
                               : { '0%': '#1183e0', '100%': '#00FFA3' }
                           }
                           className="mb-2"
+                          format={(pct) => <span style={{ color: 'var(--text-primary, #E5E7EB)' }}>{pct}%</span>}
                         />
                         <p className="text-secondary text-xs">
                           {Math.max(0, activeSubscription.maxTrucks - (activeSubscription.usedTrucks ?? 0))} truck slot{Math.max(0, activeSubscription.maxTrucks - (activeSubscription.usedTrucks ?? 0)) !== 1 ? 's' : ''} remaining
