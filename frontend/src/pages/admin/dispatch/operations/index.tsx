@@ -907,7 +907,7 @@ const Index = () => {
                 {
                   title: "Truck Utilization",
                   value: `${truckUtilization}%`,
-                  subtitle: "Active trucks in use",
+                  subtitle: "Trucks with Active status",
                   icon: Truck,
                   color: "blue",
                   raw: truckUtilization,
@@ -916,7 +916,7 @@ const Index = () => {
                 {
                   title: "Trailer Utilization",
                   value: `${trailerUtilization}%`,
-                  subtitle: "Active trailers in use",
+                  subtitle: "Trailers with Active status",
                   icon: Package,
                   color: "purple",
                   raw: trailerUtilization,
@@ -1405,7 +1405,7 @@ const Index = () => {
                 <div className="px-6 py-4 border-t border-theme bg-card flex items-center justify-between">
                   <div className="flex items-center gap-4">
                     <span className="text-sm text-primary">
-                      Showing {((currentPage - 1) * itemsPerPage) + 1} to {Math.min(currentPage * itemsPerPage, totalItems)} of {totalItems} results
+                      {totalItems === 0 ? "No results to show" : `Showing ${((currentPage - 1) * itemsPerPage) + 1} to ${Math.min(currentPage * itemsPerPage, totalItems)} of ${totalItems} results`}
                     </span>
                     <select
                       value={itemsPerPage}

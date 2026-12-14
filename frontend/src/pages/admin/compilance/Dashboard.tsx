@@ -404,7 +404,7 @@ function Dashboard() {
                   <div className="bg-card border border-theme rounded-lg p-4 flex items-center justify-between">
                     <div>
                       <p className="text-xs text-secondary font-medium uppercase tracking-wider">Total Amount</p>
-                      <p className="text-xl font-bold mt-1 text-primary">${ticketStats.totalAmount.toLocaleString()}</p>
+                      <p className="text-xl font-bold mt-1 text-primary">${Number(ticketStats.totalAmount || 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</p>
                     </div>
                     <div className="p-2 bg-card border border-theme rounded-full">
                       <FaFileInvoiceDollar className="text-secondary" size={16} />

@@ -10,6 +10,12 @@ import { getDashboardRoute } from "../../utils/auth";
 import { useSelector, shallowEqual } from "react-redux";
 import type { RootState } from "../../redux/store";
 
+// Match a whole route segment, so "company" does not also match "company-documents".
+const isAdminPathMatch = (pathname: string, key: string) => {
+  const base = `/admin/${key}`;
+  return pathname === base || pathname.startsWith(`${base}/`);
+};
+
 interface SidebarProps {
   isCollapsed?: boolean;
   onToggle?: () => void;
@@ -21,13 +27,13 @@ const Sidebar: React.FC<SidebarProps> = ({ isCollapsed = false, onToggle }) => {
   const location = useLocation();
   const [openMenus, setOpenMenus] = useState<string[]>(() =>
     // Auto-open the parent whose child route is currently active
-    AdminSidebarLinks.filter(l => l.children?.some(c => window.location.pathname.includes(`/admin/${c.key}`))).map(l => l.key)
+    AdminSidebarLinks.filter(l => l.children?.some(c => isAdminPathMatch(window.location.pathname, c.key))).map(l => l.key)
   );
   const [flyout, setFlyout] = useState<Flyout>(null);
   const flyoutTimer = useRef<number | null>(null);
 
   const isChildActive = useCallback((child: { key: string }) =>
-    location.pathname.includes(`/admin/${child.key}`), [location.pathname]);
+    isAdminPathMatch(location.pathname, child.key), [location.pathname]);
 
   const openFlyout = useCallback((key: string, el: HTMLElement) => {
     if (flyoutTimer.current) window.clearTimeout(flyoutTimer.current);

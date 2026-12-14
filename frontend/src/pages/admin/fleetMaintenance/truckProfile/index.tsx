@@ -462,9 +462,13 @@ const TruckProfile = () => {
                 <span className={`rounded-lg px-3 py-1 text-xs font-bold border ${selectedVehicle.status === 'Active' ? 'bg-[rgba(0,255,163,0.1)] text-[#00FFA3] border-[rgba(0,255,163,0.3)]' : 'bg-[rgba(255,255,255,0.05)] text-secondary border-[rgba(255,255,255,0.1)]'}`}>
                   {formatStatus(selectedVehicle.status)}
                 </span>
-                <span className="rounded-lg px-3 py-1 text-xs font-bold bg-[rgba(0,209,255,0.1)] text-[var(--accent-navyblue)] border border-[rgba(0,209,255,0.3)]">
-                  {selectedVehicle.operationStatus}
-                </span>
+                {selectedVehicle.operationStatus &&
+                  String(selectedVehicle.operationStatus).toLowerCase().replace(/[_\s-]/g, "") !==
+                    String(selectedVehicle.status ?? "").toLowerCase().replace(/[_\s-]/g, "") && (
+                  <span className="rounded-lg px-3 py-1 text-xs font-bold bg-[rgba(0,209,255,0.1)] text-[var(--accent-navyblue)] border border-[rgba(0,209,255,0.3)]">
+                    {formatStatus(selectedVehicle.operationStatus)}
+                  </span>
+                )}
               </div>
             </div>
 

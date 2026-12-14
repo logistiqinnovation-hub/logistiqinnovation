@@ -25,7 +25,7 @@ function MechanicsLayout({ basePath = "/admin/mechanics" }: MechanicsLayoutProps
           <MechanicsHeader isSidebarCollapsed={isSidebarCollapsed} onToggleSidebar={toggleSidebar} basePath={basePath} />
         </div>
 
-        <main className="flex-1 overflow-y-auto">
+        <main className="flex-1 overflow-y-auto pb-24">
           <Outlet />
         </main>
       </div>

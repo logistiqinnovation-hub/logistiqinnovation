@@ -785,14 +785,17 @@ const Index = () => {
                                                 className="mb-3 p-3 rounded-xl bg-[rgba(255,255,255,0.02)] border border-theme"
                                             >
                                                 {/* Top Row */}
-                                                <div className="flex justify-between text-xs mb-1">
-                                                    <span className="text-[var(--accent-navyblue)] font-semibold">
+                                                <div className="flex justify-between items-center gap-2 text-xs mb-1">
+                                                    <span
+                                                        className="text-[var(--accent-navyblue)] font-semibold min-w-0 truncate"
+                                                        title={trip.customerOrderNo || "N/A"}
+                                                    >
                                                         {trip.customerOrderNo || "N/A"}
                                                     </span>
 
                                                     <span
                                                         className={`
-                px-2 py-0.5 rounded-full text-xs
+                shrink-0 whitespace-nowrap px-2 py-0.5 rounded-full text-xs
                 ${current.color === "blue" && "bg-[rgba(0,209,255,0.1)] text-[var(--accent-blue)]"}
                 ${current.color === "green" && "bg-[rgba(0,255,163,0.1)] text-[var(--accent-green)]"}
                 ${current.color === "orange" && "bg-[rgba(245,158,11,0.1)] text-[var(--accent-orange)]"}

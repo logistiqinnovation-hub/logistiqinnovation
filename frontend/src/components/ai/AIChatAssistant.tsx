@@ -112,7 +112,7 @@ const AIChatAssistant: React.FC<AIChatAssistantProps> = ({ className = '' }) => 
   };
 
   return (
-    <div className={`fixed ${onChatPage && !isOpen ? 'bottom-28' : 'bottom-6'} right-4 sm:right-6 z-50 ${className}`}>
+    <div className={`fixed ${onChatPage && !isOpen ? 'bottom-28' : 'bottom-4'} right-4 z-50 ${className}`}>
       {/* Chat Button (when closed) */}
       {!isOpen && (
         <button
@@ -120,19 +120,16 @@ const AIChatAssistant: React.FC<AIChatAssistantProps> = ({ className = '' }) => 
             setIsOpen(true);
             setIsMinimized(false);
           }}
-          className="mb-4 mr-4 p-4 rounded-full transition-all duration-300 hover:scale-110 flex items-center justify-center relative"
+          className="p-3 rounded-full opacity-80 hover:opacity-100 focus-visible:opacity-100 transition-all duration-300 hover:scale-110 flex items-center justify-center relative"
           style={{
             background: 'linear-gradient(135deg, #3B82F6 0%, #1D4ED8 100%)',
             color: '#ffffff',
-            boxShadow: '0 0 24px rgba(59, 130, 246, 0.7), 0 0 48px rgba(29, 78, 216, 0.35)',
+            boxShadow: '0 4px 14px rgba(29, 78, 216, 0.45)',
           }}
           title="Open AI Assistant"
+          aria-label="Open AI Assistant"
         >
-          <span
-            className="absolute inset-0 rounded-full animate-ping"
-            style={{ background: 'rgba(59, 130, 246, 0.4)' }}
-          />
-          <Bot className="w-6 h-6 relative z-10" />
+          <Bot className="w-5 h-5 relative z-10" />
         </button>
       )}
 
