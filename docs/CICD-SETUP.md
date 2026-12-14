@@ -4,7 +4,7 @@
 - `backend/` badla → install + syntax check → server pe deploy (pm2 `logistiq-backend`) → `/api/v1/health` check → fail ho to purana version wapas.
 - `frontend/` badla → GitHub pe build (production URLs ke saath) → sirf `dist` server pe → nginx serve karega. **dist.zip wala haath ka kaam khatam.**
 
-**Merge se pehle** neeche ke steps 1-3 karo, warna pehla deploy fail hoga (purana live setup chalta rahega).
+Is PR ka merge khud kuch deploy nahi karta (sirf `.github` aur `docs` badle hain). Steps 1-2 merge se pehle/baad kabhi bhi, step 3 merge ke baad (Run workflow button sirf main pe aata hai).
 
 ## 1. Confirm karo (server pe)
 ```bash
