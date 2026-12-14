@@ -1,7 +1,7 @@
 import { todayLocalISO } from '../../../../utils/fuelDate';
 import React, { useState, useEffect } from 'react';
 import {
-    FileText, Plus, Eye, Edit, Filter, Calendar, DollarSign, Users, TrendingUp,
+    FileText, Plus, Eye, Edit, Filter, Calendar, DollarSign, Percent, TrendingUp,
     Trash2, X, CheckCircle, AlertCircle, Building2, Download,
     Paperclip, Mail,
 } from 'lucide-react';
@@ -866,7 +866,7 @@ const InvoiceManagement: React.FC = () => {
                 <div className="flex items-center justify-between mb-3">
                     <p className="text-xs font-medium text-[var(--accent-purple)] uppercase tracking-wider">Collection Rate</p>
                     <div className="p-2 rounded-lg bg-[#A855F7]/10 shadow-[0_0_12px_rgba(168,85,247,0.2)]">
-                        <Users className="h-4 w-4 text-[#A855F7]" />
+                        <Percent className="h-4 w-4 text-[#A855F7]" />
                     </div>
                 </div>
                 <p className="text-2xl font-bold text-[#E6EDF3]">

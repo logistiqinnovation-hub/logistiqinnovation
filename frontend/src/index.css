@@ -536,3 +536,10 @@ input[type="date"]::-webkit-calendar-picker-indicator {
   border-color: var(--accent-navyblue);
   color: var(--accent-navyblue);
 }
+
+/* Toast messages (antd message) match the dark theme */
+.ant-message .ant-message-notice-content {
+  background: var(--bg-card-light, #1a2236) !important;
+  color: var(--text-primary, #e6edf3) !important;
+  border: 1px solid rgba(17, 131, 224, 0.3);
+}

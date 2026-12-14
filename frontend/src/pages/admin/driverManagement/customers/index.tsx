@@ -647,7 +647,7 @@ const CustomersPage = ({ lockedCategory }: { lockedCategory?: string } = {}) => 
           <div className="flex items-center justify-between mb-4">
             <h1 className="text-3xl font-bold text-primary">{lockedMeta?.plural || 'Customers'}</h1>
             <div className="flex items-center gap-3 print-hide">
-              <span className="text-2xl font-bold text-primary">({filteredCustomers.length})</span>
+              <span className="text-2xl font-bold text-primary">{loading ? '' : `(${filteredCustomers.length})`}</span>
               <button
                 onClick={handleExportCustomers}
                 title="Export to Excel"
@@ -731,7 +731,7 @@ const CustomersPage = ({ lockedCategory }: { lockedCategory?: string } = {}) => 
             </div>
 
             <div className="flex items-center gap-2 flex-1 min-w-[250px]">
-              <label className="text-sm font-medium text-primary whitespace-nowrap">Search:</label>
+              <label className="text-sm font-medium text-primary whitespace-nowrap">{noun} ID:</label>
               <input
                 type="text"
                 placeholder={`${noun} ID`}

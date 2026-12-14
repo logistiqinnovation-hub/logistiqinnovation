@@ -21,6 +21,13 @@ import DateField from "../../../../components/common/DateField"
 import DateOfBirthField from "../../../../components/common/DateOfBirthField"
 import { formatDate, formatStatus } from "../../../../utils/displayFormat";
 
+// Show only the last 4 characters of ID numbers in the list; the full number stays on the driver's profile
+const maskId = (v?: string | number | null) => {
+  const t = v == null ? '' : String(v).trim();
+  if (!t) return '';
+  return t.length <= 4 ? t : `•••• ${t.slice(-4)}`;
+};
+
 // US States
 const US_STATES = [
   { value: 'AL', label: 'Alabama' },
@@ -3673,7 +3680,7 @@ const DriverManagement = () => {
           <div className="flex items-center justify-between mb-4">
             <h1 className="text-3xl font-bold text-primary">Drivers</h1>
             <div className="flex items-center gap-2 print-hide">
-              <span className="text-2xl font-bold text-primary">({getTabCount(activeTab)})</span>
+              <span className="text-2xl font-bold text-primary">{loading ? '' : `(${getTabCount(activeTab)})`}</span>
               <button
                 onClick={handleExportDrivers}
                 title="Export to Excel"
@@ -4108,8 +4115,8 @@ const DriverManagement = () => {
                       </div>
                     </td>
                     <td className="px-4 py-3 text-sm text-primary">{driver.lastName}</td>
-                    <td className="px-4 py-3 text-sm text-primary">{driver.driversLicence}</td>
-                    <td className="px-4 py-3 text-sm text-primary">{driver.passport}</td>
+                    <td className="px-4 py-3 text-sm text-primary">{maskId(driver.driversLicence)}</td>
+                    <td className="px-4 py-3 text-sm text-primary">{maskId(driver.passport)}</td>
                     <td className="px-4 py-3 text-sm text-primary">
                       {driver.dateOfBirth ? (() => {
                         try {

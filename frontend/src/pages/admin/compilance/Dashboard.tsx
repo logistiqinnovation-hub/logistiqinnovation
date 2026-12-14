@@ -352,14 +352,14 @@ function Dashboard() {
                   <InnerGridCard
                     label="Fail"
                     value={cvsaStats.fail}
-                    colorClass="text-[#A855F7]"
+                    colorClass="text-red-500"
                     icon={FaTimesCircle}
                     onClick={() => navigate("/admin/compliance/cvsa-inspection?status=fail")}
                   />
                   <InnerGridCard
                     label="Warning"
                     value={cvsaStats.warning}
-                    colorClass="text-[#00FFA3]"
+                    colorClass="text-amber-400"
                     icon={FaExclamationTriangle}
                     onClick={() => navigate("/admin/compliance/cvsa-inspection?status=warning")}
                   />

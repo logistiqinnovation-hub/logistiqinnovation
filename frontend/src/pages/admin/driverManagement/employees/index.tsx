@@ -1161,7 +1161,7 @@ const EmployeesPage = () => {
           <div className="flex items-center justify-between mb-4">
             <h1 className="text-3xl font-bold text-primary">Employees</h1>
             <div className="flex items-center gap-2 print-hide">
-              <span className="text-2xl font-bold text-primary">({filteredEmployees.length})</span>
+              <span className="text-2xl font-bold text-primary">{loading ? '' : `(${filteredEmployees.length})`}</span>
               <button
                 onClick={handleExportEmployees}
                 title="Export to Excel"

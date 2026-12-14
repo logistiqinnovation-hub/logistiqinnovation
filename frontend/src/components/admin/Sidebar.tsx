@@ -303,7 +303,7 @@ const Sidebar: React.FC<SidebarProps> = ({ isCollapsed = false, onToggle }) => {
                   {userInfo?.userData?.name || 'Admin'}
                 </p>
                 <p className="text-xs text-secondary truncate">
-                  Administrator
+                  Admin
                 </p>
               </button>
 
