@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import {
     DollarSign,
     TrendingUp,
+    TrendingDown,
     Users,
     Calendar,
     Eye,
@@ -198,7 +199,11 @@ const RevenueDashboard = () => {
                                 </p>
                                 {revenueGrowth !== null ? (
                                     <div className="flex items-center mt-2">
-                                        <TrendingUp className={`w-4 h-4 mr-1 ${revenueGrowth >= 0 ? 'text-green-500' : 'text-red-500'}`} />
+                                        {revenueGrowth >= 0 ? (
+                                            <TrendingUp className="w-4 h-4 mr-1 text-green-500" />
+                                        ) : (
+                                            <TrendingDown className="w-4 h-4 mr-1 text-red-500" />
+                                        )}
                                         <span className={`text-sm ${revenueGrowth >= 0 ? 'text-green-600' : 'text-red-500'}`}>
                                             {revenueGrowth >= 0 ? '+' : ''}{revenueGrowth}% vs last month
                                         </span>
@@ -223,8 +228,12 @@ const RevenueDashboard = () => {
                                 </p>
                                 {monthlyRecurringGrowth !== null ? (
                                     <div className="flex items-center mt-2">
-                                        <TrendingUp className="w-4 h-4 text-blue-500 mr-1" />
-                                        <span className="text-sm text-[#00D1FF]">
+                                        {monthlyRecurringGrowth >= 0 ? (
+                                            <TrendingUp className="w-4 h-4 text-blue-500 mr-1" />
+                                        ) : (
+                                            <TrendingDown className="w-4 h-4 text-red-500 mr-1" />
+                                        )}
+                                        <span className={`text-sm ${monthlyRecurringGrowth >= 0 ? 'text-[#00D1FF]' : 'text-red-500'}`}>
                                             {monthlyRecurringGrowth >= 0 ? '+' : ''}{monthlyRecurringGrowth}% growth
                                         </span>
                                     </div>

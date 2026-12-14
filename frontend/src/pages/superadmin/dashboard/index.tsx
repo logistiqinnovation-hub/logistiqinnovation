@@ -29,10 +29,8 @@ const SuperAdminOverview = () => {
       setError(null);
       const response = await getSuperAdminDashboard(selectedTimeRange);
 
-      console.log('Dashboard API Response:', response);
 
       if (response?.success && response?.data) {
-        console.log('Dashboard Data:', response.data);
         setDashboardData(response.data);
       } else {
         setError(response?.message || 'Failed to load dashboard data');
@@ -124,12 +122,6 @@ const SuperAdminOverview = () => {
   const stats = dashboardData.stats;
   const recentCustomers = dashboardData.recentCustomers || [];
 
-  // Debug logging
-  console.log('Dashboard Data:', dashboardData);
-  console.log('Stats object:', stats);
-  console.log('Total Customers:', stats.totalCustomers, typeof stats.totalCustomers);
-  console.log('Active Subscriptions:', stats.activeSubscriptions, typeof stats.activeSubscriptions);
-  console.log('Current Month Revenue:', stats.currentMonthRevenue, typeof stats.currentMonthRevenue);
 
   const statsArray = [
     {
@@ -137,6 +129,8 @@ const SuperAdminOverview = () => {
       value: typeof stats.totalCustomers === 'number' ? stats.totalCustomers.toLocaleString() : (stats.totalCustomers || '0'),
       change: typeof stats.customerGrowth === 'number' ? `${stats.customerGrowth >= 0 ? '+' : ''}${stats.customerGrowth.toFixed(1)}%` : null,
       trend: (typeof stats.customerGrowth === 'number' && stats.customerGrowth >= 0) ? 'up' : 'down',
+      // The % compares new signups in this range with the range before, not the total shown.
+      hint: `new signups vs previous ${selectedTimeRange}`,
       icon: Building2,
       color: 'bg-blue-500'
     },
@@ -145,6 +139,7 @@ const SuperAdminOverview = () => {
       value: typeof stats.activeSubscriptions === 'number' ? stats.activeSubscriptions.toLocaleString() : (stats.activeSubscriptions || '0'),
       change: typeof stats.subscriptionGrowth === 'number' ? `${stats.subscriptionGrowth >= 0 ? '+' : ''}${stats.subscriptionGrowth.toFixed(1)}%` : null,
       trend: (typeof stats.subscriptionGrowth === 'number' && stats.subscriptionGrowth >= 0) ? 'up' : 'down',
+      hint: `new subscriptions vs previous ${selectedTimeRange}`,
       icon: UserCheck,
       color: 'bg-green-500'
     },
@@ -153,14 +148,17 @@ const SuperAdminOverview = () => {
       value: formatCurrency(typeof stats.currentMonthRevenue === 'number' ? stats.currentMonthRevenue : 0),
       change: typeof stats.revenueChange === 'number' ? `${stats.revenueChange >= 0 ? '+' : ''}${stats.revenueChange.toFixed(1)}%` : null,
       trend: (typeof stats.revenueChange === 'number' && stats.revenueChange >= 0) ? 'up' : 'down',
+      hint: `vs previous ${selectedTimeRange}`,
       icon: DollarSign,
       color: 'bg-purple-500'
     },
     {
       title: 'Active Customers',
       value: typeof stats.totalActiveCustomers === 'number' ? stats.totalActiveCustomers.toLocaleString() : (stats.totalActiveCustomers || stats.activeCustomers || '0'),
-      change: typeof stats.customerGrowth === 'number' ? `${stats.customerGrowth >= 0 ? '+' : ''}${stats.customerGrowth.toFixed(1)}%` : null,
-      trend: (typeof stats.customerGrowth === 'number' && stats.customerGrowth >= 0) ? 'up' : 'down',
+      // No growth figure of its own: repeating the signup % here read as active customers falling.
+      change: null as string | null,
+      trend: 'up',
+      hint: '',
       icon: Package,
       color: 'bg-orange-500'
     }
@@ -219,6 +217,9 @@ const SuperAdminOverview = () => {
                   <div className="mt-4">
                     <h3 className="text-2xl font-bold text-primary">{stat.value}</h3>
                     <p className="text-secondary text-sm mt-1">{stat.title}</p>
+                    {stat.change !== null && stat.hint && (
+                      <p className="text-secondary text-xs mt-1 opacity-80">{stat.change} {stat.hint}</p>
+                    )}
                   </div>
                 </div>
               );

@@ -522,3 +522,17 @@ input[type="date"]::-webkit-calendar-picker-indicator {
 .dark-map-tiles {
   filter: invert(100%) hue-rotate(180deg) brightness(95%) contrast(90%);
 }
+
+/* Superadmin: antd's default (secondary) buttons render white on the dark theme.
+   Give them the dark card look used elsewhere. Scoped to the Superadmin portal only. */
+.superadmin-main .ant-btn-default:not(:disabled) {
+  background: var(--bg-card-light);
+  border-color: rgba(17, 131, 224, 0.3);
+  color: var(--text-primary);
+}
+
+.superadmin-main .ant-btn-default:not(:disabled):hover {
+  background: var(--bg-card-light);
+  border-color: var(--accent-navyblue);
+  color: var(--accent-navyblue);
+}

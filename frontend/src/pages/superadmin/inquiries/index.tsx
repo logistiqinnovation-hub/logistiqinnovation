@@ -50,7 +50,7 @@ const Inquiries = () => {
       <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
         <div>
           <h1 className="text-2xl font-bold text-primary flex items-center gap-2"><Mail className="w-6 h-6" /> Website Inquiries</h1>
-          <p className="text-sm text-secondary mt-1">Messages from the logistiqinnovations.ca contact form. {newCount} new.</p>
+          <p className="text-sm text-secondary mt-1">Messages from the logistiqinnovations.ca contact form. {loading ? '' : `${newCount} new.`}</p>
         </div>
         <button onClick={load} className="flex items-center gap-2 px-4 py-2 rounded-lg border border-theme text-secondary hover:text-primary">
           <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} /> Refresh
