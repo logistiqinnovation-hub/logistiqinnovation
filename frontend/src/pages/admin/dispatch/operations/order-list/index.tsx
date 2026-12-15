@@ -14,6 +14,7 @@ import { socketService } from "../../../../../services/socketService";
 import { canAccessPortal } from "../../../../../utils/portalAccess";
 import { getUserRole } from "../../../../../utils/auth";
 import { formatDate, formatStatus } from "../../../../../utils/displayFormat";
+import { formatDateTime, formatTime } from "../../../../../utils/formatDate";
 
 // Color constants
 const PRIMARY_GRADIENT = 'linear-gradient(90deg, #0ea5c0 0%, #1e3a8a 100%)';
@@ -933,22 +934,15 @@ const OrderList = () => {
           orderNo: order.orderNumber || order._id,
           custOrderNo: order.customerOrderNo || '',
           tripNo: order.tripNo || '',
-          orderDate: order.orderDate ? new Date(order.orderDate).toLocaleString('en-US', {
-            month: '2-digit',
-            day: '2-digit',
-            year: 'numeric',
-            hour: '2-digit',
-            minute: '2-digit',
-            hour12: true
-          }) : '',
+          orderDate: order.orderDate ? formatDateTime(order.orderDate) : '',
           orderType: order.orderType || 'Regular',
           totalItems: order.noOfPackages || 0,
           companyName: "Black River Logistics Ltd", // You might want to fetch this from company settings
           customerName: order.customer?.name || 'N/A',
-          pickupDate: order.pickupDate ? new Date(order.pickupDate).toLocaleDateString('en-US') : '',
+          pickupDate: order.pickupDate || '',
           pickupLocation: extractLocationString(order.pickupLocation) || '',
           pickupRefNo: order.pickupRefNo || '',
-          deliveryDate: order.deliveryDate ? new Date(order.deliveryDate).toLocaleDateString('en-US') : '',
+          deliveryDate: order.deliveryDate || '',
           deliveryLocation: extractLocationString(order.deliveryLocation) || '',
           deliveryRefNo: order.deliveryRefNo || '',
           totalAmount: order.totalAmount?.toFixed(2) || '0.00',
@@ -1196,8 +1190,9 @@ const OrderList = () => {
     try {
       const date = new Date(dateString);
       const now = new Date();
-      const dateStr = date.toLocaleDateString('en-US', { month: '2-digit', day: '2-digit', year: 'numeric' });
-      const timeStr = date.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true });
+      if (Number.isNaN(date.getTime())) return { date: '', time: '', isFuture: false };
+      const dateStr = formatDate(dateString);
+      const timeStr = formatTime(dateString);
       const isFuture = date > now;
       return { date: dateStr, time: timeStr, isFuture };
     } catch {
@@ -1248,10 +1243,10 @@ const OrderList = () => {
           { header: 'Order Date', value: (o: Order) => o.orderDate },
           { header: 'Status', value: (o: Order) => o.status },
           { header: 'Customer', value: (o: Order) => o.customerName || o.companyName, width: 26 },
-          { header: 'Pickup Date', value: (o: Order) => o.pickupDate },
+          { header: 'Pickup Date', value: (o: Order) => (o.pickupDate ? formatDate(o.pickupDate) : '') },
           { header: 'Pickup Location', value: (o: Order) => o.pickupLocation, width: 32 },
           { header: 'Pickup Ref #', value: (o: Order) => o.pickupRefNo },
-          { header: 'Delivery Date', value: (o: Order) => o.deliveryDate },
+          { header: 'Delivery Date', value: (o: Order) => (o.deliveryDate ? formatDate(o.deliveryDate) : '') },
           { header: 'Delivery Location', value: (o: Order) => o.deliveryLocation, width: 32 },
           { header: 'Delivery Ref #', value: (o: Order) => o.deliveryRefNo },
           { header: 'Driver', value: (o: Order) => o.driver },
@@ -2167,7 +2162,7 @@ const OrderList = () => {
                                     <div className="text-xs text-secondary mt-1">{docName}</div>
                                     {attachment.uploadedAt && (
                                       <div className="text-xs text-secondary mt-1">
-                                        Uploaded: {new Date(attachment.uploadedAt).toLocaleString()}
+                                        Uploaded: {formatDateTime(attachment.uploadedAt)}
                                       </div>
                                     )}
                                   </div>
@@ -2466,7 +2461,7 @@ const OrderList = () => {
                       {selectedOrder.pickupDate && (
                         <div>
                           <p className="text-sm text-secondary mb-1">Pickup Date</p>
-                          <p className="font-medium text-primary">{selectedOrder.pickupDate}</p>
+                          <p className="font-medium text-primary">{formatDateTime(selectedOrder.pickupDate)}</p>
                         </div>
                       )}
                       {selectedOrder.pickupLocation && (
@@ -2499,7 +2494,7 @@ const OrderList = () => {
                       {selectedOrder.deliveryDate && (
                         <div>
                           <p className="text-sm text-secondary mb-1">Delivery Date</p>
-                          <p className="font-medium text-primary">{selectedOrder.deliveryDate}</p>
+                          <p className="font-medium text-primary">{formatDateTime(selectedOrder.deliveryDate)}</p>
                         </div>
                       )}
                       {selectedOrder.deliveryLocation && (

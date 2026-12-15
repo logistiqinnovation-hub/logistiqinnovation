@@ -9,6 +9,7 @@ import { getAllAdmins, createAdmin, updateAdmin, deleteAdmin, getAllPlans, assig
 import { standardPlanPrice, formatCAD } from '../../../utils/planPricing';
 import type { PricingTruckPricing } from '../../../utils/planPricing';
 import { formatStatus } from "../../../utils/displayFormat";
+import { formatDate } from "../../../utils/formatDate";
 
 interface Admin {
     _id: string;
@@ -908,10 +909,10 @@ const ViewAllAccounts = () => {
                                             <td className="px-6 py-4 whitespace-nowrap min-w-[150px]">
                                                 <div className="space-y-1">
                                                     <div className="text-sm text-primary">
-                                                        {admin.joinDate ? new Date(admin.joinDate).toLocaleDateString() : 'N/A'}
+                                                        {admin.joinDate ? formatDate(admin.joinDate) : 'N/A'}
                                                     </div>
                                                     <div className="text-xs text-secondary">
-                                                        Created: {admin.createdAt ? new Date(admin.createdAt).toLocaleDateString() : 'N/A'}
+                                                        Created: {admin.createdAt ? formatDate(admin.createdAt) : 'N/A'}
                                                     </div>
                                                 </div>
                                             </td>
@@ -1262,8 +1263,8 @@ const ViewAllAccounts = () => {
                                     { label: 'Email', value: selectedAdmin.email },
                                     { label: 'Phone', value: selectedAdmin.phone },
                                     { label: 'Internal ID', value: selectedAdmin.internalId },
-                                    { label: 'Join Date', value: selectedAdmin.joinDate ? new Date(selectedAdmin.joinDate).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : null },
-                                    { label: 'Created', value: selectedAdmin.createdAt ? new Date(selectedAdmin.createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : null },
+                                    { label: 'Join Date', value: selectedAdmin.joinDate ? formatDate(selectedAdmin.joinDate) : null },
+                                    { label: 'Created', value: selectedAdmin.createdAt ? formatDate(selectedAdmin.createdAt) : null },
                                 ].map(({ label, value }) => (
                                     <div key={label} className="rounded-lg p-3 border" style={{ backgroundColor: 'rgba(17,131,224,0.04)', borderColor: 'rgba(17,131,224,0.12)' }}>
                                         <p className="text-xs text-secondary mb-1">{label}</p>

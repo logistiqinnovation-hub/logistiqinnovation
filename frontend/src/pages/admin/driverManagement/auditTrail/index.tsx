@@ -6,6 +6,7 @@ import {
 import { MdAccessTime } from 'react-icons/md';
 import { Loader2 } from 'lucide-react';
 import { getHRAuditTrail } from '../../../../axios/api/hr.audit';
+import { formatDateTime } from "../../../../utils/formatDate";
 
 interface AuditChange {
   field: string;
@@ -147,13 +148,13 @@ const HRAuditTrail = () => {
     if (diffMins < 60) return `${diffMins}m ago`;
     if (diffHours < 24) return `${diffHours}h ago`;
     if (diffDays < 7) return `${diffDays}d ago`;
-    return date.toLocaleString('en-US', { month: 'short', day: 'numeric', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+    return formatDateTime(date);
   };
 
   const formatFullDate = (timestamp: string) => {
     const date = new Date(timestamp);
     if (isNaN(date.getTime())) return '';
-    return date.toLocaleString('en-US', { month: 'short', day: 'numeric', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+    return formatDateTime(date);
   };
 
   return (

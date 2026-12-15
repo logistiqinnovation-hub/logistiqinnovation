@@ -26,6 +26,7 @@ import CreateInvoiceModal from './CreateInvoiceModal';
 import { invoiceCycleLabel, invoiceEndDate } from './billingCycle';
 import jsPDF from 'jspdf';
 import DocLogo from '../../../assets/doclogo.png';
+import { formatDate, formatDateTime, formatTime } from "../../../utils/formatDate";
 
 interface Invoice {
   _id: string;
@@ -273,7 +274,7 @@ const InvoicesPage = () => {
         : invoice.invoiceNumber;
       doc.text(invoiceNum, boxX + 4, boxY + 13);
       doc.setFont('helvetica', 'normal');
-      doc.text(new Date(invoice.createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }), boxX + 4, boxY + 23);
+      doc.text(formatDate(invoice.createdAt), boxX + 4, boxY + 23);
 
       // Payment Status badge
       const statusR = invoice.paymentStatus === 'paid' ? greenR : 251;
@@ -345,8 +346,8 @@ const InvoicesPage = () => {
       doc.setTextColor(grayR, grayG, grayB);
       doc.text('Subscription Period:', margin, yPos);
       doc.setTextColor(textR, textG, textB);
-      const startDate = new Date(invoice.subscriptionStartDate).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
-      const endDate = invoiceEndDate(invoice)?.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) || '';
+      const startDate = formatDate(invoice.subscriptionStartDate);
+      const endDate = (invoiceEndDate(invoice) ? formatDate(invoiceEndDate(invoice)) : '');
       doc.text(endDate ? `${startDate} - ${endDate}` : `From ${startDate}`, margin + 45, yPos);
       yPos += 15; // Spacing before payment details
 
@@ -983,26 +984,26 @@ const InvoicesPage = () => {
 
                       <td className="px-6 py-4 whitespace-nowrap">
                         <div className="text-sm text-primary">
-                          {new Date(invoice.subscriptionStartDate).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
+                          {formatDate(invoice.subscriptionStartDate)}
                         </div>
                         <div className="text-xs text-secondary">
                           {invoiceEndDate(invoice)
-                            ? `to ${invoiceEndDate(invoice)!.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}`
+                            ? `to ${formatDate(invoiceEndDate(invoice))}`
                             : 'No end date'}
                         </div>
                       </td>
 
                       <td className="px-6 py-4 whitespace-nowrap">
                         <div className="text-sm text-primary">
-                          {new Date(invoice.createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
+                          {formatDate(invoice.createdAt)}
                         </div>
                         <div className="text-xs text-secondary">
-                          {new Date(invoice.createdAt).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true })}
+                          {formatTime(invoice.createdAt)}
                         </div>
                         {invoice.emailedAt && (
                           <div className="text-xs text-secondary flex items-center gap-1 mt-0.5" title={`Sent to ${invoice.emailedTo || ''}`}>
                             <Mail className="w-3 h-3" />
-                            Emailed {new Date(invoice.emailedAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
+                            Emailed {formatDate(invoice.emailedAt)}
                           </div>
                         )}
                       </td>
@@ -1264,13 +1265,13 @@ const InvoicesPage = () => {
                 <div>
                   <p style={{ fontSize: '11px', color: '#64748b', marginBottom: '4px' }}>Subscription Start</p>
                   <p style={{ fontSize: '13px', fontWeight: 500, color: '#e2e8f0', margin: 0 }}>
-                    {new Date(selectedInvoice.subscriptionStartDate).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
+                    {formatDate(selectedInvoice.subscriptionStartDate)}
                   </p>
                 </div>
                 <div>
                   <p style={{ fontSize: '11px', color: '#64748b', marginBottom: '4px' }}>Subscription End</p>
                   <p style={{ fontSize: '13px', fontWeight: 500, color: '#e2e8f0', margin: 0 }}>
-                    {invoiceEndDate(selectedInvoice)?.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) || 'No end date'}
+                    {(invoiceEndDate(selectedInvoice) ? formatDate(invoiceEndDate(selectedInvoice)) : 'No end date')}
                   </p>
                 </div>
               </div>
@@ -1363,15 +1364,13 @@ const InvoicesPage = () => {
                 <div>
                   <p style={{ fontSize: '11px', color: '#64748b', marginBottom: '4px' }}>Created At</p>
                   <p style={{ fontSize: '13px', fontWeight: 500, color: '#e2e8f0', margin: 0 }}>
-                    {new Date(selectedInvoice.createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}{' '}
-                    {new Date(selectedInvoice.createdAt).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true })}
+                    {formatDateTime(selectedInvoice.createdAt)}
                   </p>
                 </div>
                 <div>
                   <p style={{ fontSize: '11px', color: '#64748b', marginBottom: '4px' }}>Last Updated</p>
                   <p style={{ fontSize: '13px', fontWeight: 500, color: '#e2e8f0', margin: 0 }}>
-                    {new Date(selectedInvoice.updatedAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}{' '}
-                    {new Date(selectedInvoice.updatedAt).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true })}
+                    {formatDateTime(selectedInvoice.updatedAt)}
                   </p>
                 </div>
                 {selectedInvoice.notes && (
@@ -1428,7 +1427,7 @@ const InvoicesPage = () => {
         </p>
         {emailInvoice?.emailedAt && (
           <p className="text-xs mt-1" style={{ color: '#fbbf24' }}>
-            Already sent to {emailInvoice.emailedTo} on {new Date(emailInvoice.emailedAt).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}.
+            Already sent to {emailInvoice.emailedTo} on {formatDateTime(emailInvoice.emailedAt)}.
           </p>
         )}
       </Modal>

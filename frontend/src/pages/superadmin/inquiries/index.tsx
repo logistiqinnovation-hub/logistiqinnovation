@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Mail, RefreshCw, Search, AlertTriangle } from 'lucide-react';
 import { getContactInquiries, updateContactInquiryStatus, type ContactInquiry } from '../../../axios/api/superadmin';
+import { formatDateTime } from "../../../utils/formatDate";
 
 // Leads from the public website contact form. Every submission is stored here,
 // even when the notification email could not be sent.
@@ -104,7 +105,7 @@ const Inquiries = () => {
               <tbody>
                 {filtered.map((r) => (
                   <tr key={r._id} className="border-b border-theme align-top hover:bg-[rgba(255,255,255,0.03)]">
-                    <td className="px-4 py-3 text-secondary whitespace-nowrap">{new Date(r.createdAt).toLocaleString()}</td>
+                    <td className="px-4 py-3 text-secondary whitespace-nowrap">{formatDateTime(r.createdAt)}</td>
                     <td className="px-4 py-3 text-primary font-medium whitespace-nowrap">{r.name}</td>
                     <td className="px-4 py-3 whitespace-nowrap"><a href={`mailto:${r.email}`} className="text-[var(--accent-navyblue)] hover:underline">{r.email}</a></td>
                     <td className="px-4 py-3 text-secondary">{r.company || '—'}</td>

@@ -10,6 +10,7 @@ import jsPDF from 'jspdf';
 import DocLogo from '../../../../assets/doclogo.png';
 import { FLEET_COLORS } from '../../fleetMaintenance/colorUtils';
 import type { Trip } from '../../../../axios/api/main.dashboard';
+import { formatDate as formatDisplayDate } from '../../../../utils/formatDate';
 
 interface CompanyInfo {
     _id?: string;
@@ -704,13 +705,7 @@ const InvoiceManagement: React.FC = () => {
         }).format(amount);
     };
 
-    const formatDate = (dateString: string): string => {
-        return new Date(dateString).toLocaleDateString('en-US', {
-            year: 'numeric',
-            month: 'short',
-            day: 'numeric'
-        });
-    };
+    const formatDate = (dateString?: string | null): string => formatDisplayDate(dateString);
 
     const getStatusColor = (status: string): string => {
         switch (status.toLowerCase()) {

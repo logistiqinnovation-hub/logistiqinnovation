@@ -4118,24 +4118,7 @@ const DriverManagement = () => {
                     <td className="px-4 py-3 text-sm text-primary">{maskId(driver.driversLicence)}</td>
                     <td className="px-4 py-3 text-sm text-primary">{maskId(driver.passport)}</td>
                     <td className="px-4 py-3 text-sm text-primary">
-                      {driver.dateOfBirth ? (() => {
-                        try {
-                          // Handle ISO string format (e.g., "2026-02-02T00:00:00.000Z")
-                          if (driver.dateOfBirth.includes('T')) {
-                            const date = new Date(driver.dateOfBirth);
-                            return date.toLocaleDateString('en-US', { year: 'numeric', month: '2-digit', day: '2-digit' });
-                          }
-                          // Handle date string format (e.g., "2026-02-02")
-                          if (driver.dateOfBirth.match(/^\d{4}-\d{2}-\d{2}$/)) {
-                            const [year, month, day] = driver.dateOfBirth.split('-');
-                            return `${month}/${day}/${year}`;
-                          }
-                          // Return as is if already formatted
-                          return driver.dateOfBirth;
-                        } catch (e) {
-                          return driver.dateOfBirth;
-                        }
-                      })() : '-'}
+                      {driver.dateOfBirth ? formatDate(driver.dateOfBirth) : '-'}
                     </td>
                     <td className="px-4 py-3 text-sm text-secondary">{driver.notes || '-'}</td>
 
@@ -6483,7 +6466,7 @@ const DriverManagement = () => {
                                       // Format date for display (YYYY-MM-DD to readable format)
                                       const date = new Date(doc.expiryDate);
                                       if (!isNaN(date.getTime())) {
-                                        return date.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+                                        return formatDate(date);
                                       }
                                       return doc.expiryDate;
                                     } catch (e) {
@@ -7594,7 +7577,7 @@ const DriverManagement = () => {
                             violations.map((violation) => (
                               <tr key={violation.id} className="hover:bg-[rgba(255,255,255,0.03)]">
                                 <td className="px-4 py-3 text-sm text-primary">
-                                  {violation.dateOfIncident ? new Date(violation.dateOfIncident).toLocaleDateString() : '-'}
+                                  {violation.dateOfIncident ? formatDate(violation.dateOfIncident) : '-'}
                                 </td>
                                 <td className="px-4 py-3 text-sm text-primary">
                                   <span className="px-2 py-1 bg-card text-[var(--accent-navyblue)] rounded-md text-xs font-medium">
@@ -8584,7 +8567,7 @@ const DriverManagement = () => {
                                   </td>
                                   <td className="px-4 py-2 text-xs text-primary">{test.attempts}</td>
                                   <td className="px-4 py-2 text-xs text-primary">
-                                    {test.completedAt ? new Date(test.completedAt).toLocaleDateString() : '-'}
+                                    {test.completedAt ? formatDate(test.completedAt) : '-'}
                                   </td>
                                   <td className="px-4 py-2">
                                     {!test.hrApproved && !test.hrRejected && (
@@ -8824,7 +8807,7 @@ const DriverManagement = () => {
                                     try {
                                       const date = new Date(dt.date);
                                       if (!isNaN(date.getTime())) {
-                                        return date.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+                                        return formatDate(date);
                                       }
                                       return dt.date;
                                     } catch (e) {

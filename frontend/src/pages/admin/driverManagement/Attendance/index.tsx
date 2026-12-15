@@ -17,6 +17,7 @@ import { getUserRole } from '../../../../utils/auth';
 
 import { listAttendance as apiListAttendance, upsertAttendance as apiUpsertAttendance, deleteAttendance as apiDeleteAttendance } from '../../../../axios/api/attendance';
 import { getAllEmployees as apiGetEmployees } from '../../../../axios/api/employee';
+import { formatDate } from "../../../../utils/formatDate";
 
 interface AttendanceRecord {
   _id?: string;
@@ -802,7 +803,7 @@ focus:ring-[var(--accent-blue)]/30"
                         </div>
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap text-sm text-secondary">
-                        {new Date(record.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
+                        {formatDate(record.date)}
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap text-sm text-primary">
                         <div className="flex items-center gap-2">
@@ -1296,11 +1297,7 @@ focus:ring-[var(--accent-blue)]/30 resize-none"
                       <div>
                         <p className="text-sm text-secondary mb-1">Date</p>
                         <p className="font-medium text-primary">
-                          {new Date(selectedRecord.date).toLocaleDateString('en-US', {
-                            year: 'numeric',
-                            month: 'long',
-                            day: 'numeric'
-                          })}
+                          {formatDate(selectedRecord.date)}
                         </p>
                       </div>
                       <div>

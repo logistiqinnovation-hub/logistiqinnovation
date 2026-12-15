@@ -234,7 +234,7 @@ const ReportsAnalytics = () => {
     try {
       setGenerateLoading(true);
       const response = await generateReport({
-        title: generateFormData.title || `${generateFormData.type} - ${formatDate()}`,
+        title: generateFormData.title || `${generateFormData.type} - ${formatDate(new Date())}`,
         type: generateFormData.type,
         periodType: generateFormData.periodType,
         fileType: generateFormData.fileType

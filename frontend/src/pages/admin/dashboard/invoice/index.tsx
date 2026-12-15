@@ -530,11 +530,7 @@ const InvoiceList = () => {
                         <p className="text-sm text-secondary mb-1">Invoice Date</p>
                         <p className="font-medium text-primary">
                           {selectedInvoice.invoiceDate
-                            ? new Date(selectedInvoice.invoiceDate).toLocaleDateString('en-US', {
-                              year: 'numeric',
-                              month: 'long',
-                              day: 'numeric'
-                            })
+                            ? formatDate(selectedInvoice.invoiceDate)
                             : "—"}
                         </p>
                       </div>
@@ -542,11 +538,7 @@ const InvoiceList = () => {
                         <p className="text-sm text-secondary mb-1">Due Date</p>
                         <p className="font-medium text-primary">
                           {selectedInvoice.dueDate
-                            ? new Date(selectedInvoice.dueDate).toLocaleDateString('en-US', {
-                              year: 'numeric',
-                              month: 'long',
-                              day: 'numeric'
-                            })
+                            ? formatDate(selectedInvoice.dueDate)
                             : "—"}
                         </p>
                       </div>
@@ -554,11 +546,7 @@ const InvoiceList = () => {
                         <div className="md:col-span-2">
                           <p className="text-sm text-secondary mb-1">Payment Date</p>
                           <p className="font-medium text-primary">
-                            {new Date(selectedInvoice.paymentDate).toLocaleDateString('en-US', {
-                              year: 'numeric',
-                              month: 'long',
-                              day: 'numeric'
-                            })}
+                            {formatDate(selectedInvoice.paymentDate)}
                           </p>
                         </div>
                       )}

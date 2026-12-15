@@ -17,6 +17,7 @@ import DateOfBirthField from '../../../../components/common/DateOfBirthField';
 import AdvancedPermissionsPanel from '../../../../components/hr/AdvancedPermissionsPanel';
 import { exportFullRecords, formatExportDate } from '../../../../utils/fullRecordExport';
 import { formatStatus } from "../../../../utils/displayFormat";
+import { formatDateTime } from "../../../../utils/formatDate";
 
 interface Employee {
   _id?: string;
@@ -1463,10 +1464,10 @@ const EmployeesPage = () => {
                         </span>
                       </td>
                       <td className="px-4 py-3 text-sm text-secondary">
-                        {employee.createdAt ? new Date(employee.createdAt).toLocaleString(undefined, { dateStyle: 'short', timeStyle: 'short' }) : '—'}
+                        {employee.createdAt ? formatDateTime(employee.createdAt) : '—'}
                       </td>
                       <td className="px-4 py-3 text-sm text-secondary">
-                        {employee.updatedAt ? new Date(employee.updatedAt).toLocaleString(undefined, { dateStyle: 'short', timeStyle: 'short' }) : '—'}
+                        {employee.updatedAt ? formatDateTime(employee.updatedAt) : '—'}
                       </td>
                       <td className="px-4 py-3 print-hide">
                         <div className="flex items-center gap-2">

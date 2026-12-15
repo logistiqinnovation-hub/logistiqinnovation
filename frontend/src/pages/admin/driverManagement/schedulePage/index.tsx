@@ -12,6 +12,7 @@ import {
   MapPin,
 } from 'lucide-react';
 import { listOrder, updateOrder } from '../../../../axios/api/distapcher';
+import { formatDate, formatDateTime } from "../../../../utils/formatDate";
 
 // Type definitions
 interface Order {
@@ -557,7 +558,7 @@ const UnifiedSchedulingPage = () => {
                         {order.scheduledDate && (
                           <div className="text-xs text-secondary mt-1">
                             {typeof order.scheduledDate === 'string'
-                              ? new Date(order.scheduledDate).toLocaleDateString("en-GB")
+                              ? formatDate(order.scheduledDate)
                               : order.scheduledDate.toLocaleDateString("en-GB")
                             }
                           </div>
@@ -822,12 +823,12 @@ const UnifiedSchedulingPage = () => {
                         <div className="grid grid-cols-1 md:grid-cols-3 gap-3 mb-3">
                           {order.pickupDate && (
                             <div className="text-sm text-secondary">
-                              <strong>Pickup:</strong> {new Date(order.pickupDate).toLocaleString()}
+                              <strong>Pickup:</strong> {formatDateTime(order.pickupDate)}
                             </div>
                           )}
                           {order.deliveryDate && (
                             <div className="text-sm text-secondary">
-                              <strong>Delivery:</strong> {new Date(order.deliveryDate).toLocaleString()}
+                              <strong>Delivery:</strong> {formatDateTime(order.deliveryDate)}
                             </div>
                           )}
                           {order.truck && (
@@ -1000,10 +1001,10 @@ const UnifiedSchedulingPage = () => {
                     <h3 className="font-medium text-primary">Order Details</h3>
                     <div className="text-sm text-secondary space-y-1">
                       {selectedOrder.pickupDate && (
-                        <div><strong>Pickup Date:</strong> {new Date(selectedOrder.pickupDate).toLocaleString()}</div>
+                        <div><strong>Pickup Date:</strong> {formatDateTime(selectedOrder.pickupDate)}</div>
                       )}
                       {selectedOrder.deliveryDate && (
-                        <div><strong>Delivery Date:</strong> {new Date(selectedOrder.deliveryDate).toLocaleString()}</div>
+                        <div><strong>Delivery Date:</strong> {formatDateTime(selectedOrder.deliveryDate)}</div>
                       )}
                       {(selectedOrder.customerOrderNo || selectedOrder.orderNumber) && (
                         <div><strong>Order Number:</strong> {selectedOrder.customerOrderNo || selectedOrder.orderNumber}</div>
