@@ -854,31 +854,31 @@ const InvoicesPage = () => {
         {/* Invoices Table */}
         <div className="bg-card rounded-xl shadow-sm border border-theme overflow-hidden">
           <div className="overflow-x-auto">
-            <table className="w-full table-auto">
+            <table className="w-full table-auto table-nowrap-head">
               <thead className="bg-card border-b border-theme">
                 <tr>
-                  <th className="px-6 py-4 text-left text-xs font-medium text-secondary uppercase tracking-wider">
+                  <th className="px-4 py-4 text-left text-xs font-medium text-secondary uppercase tracking-wider">
                     Invoice Number
                   </th>
-                  <th className="px-6 py-4 text-left text-xs font-medium text-secondary uppercase tracking-wider">
+                  <th className="px-4 py-4 text-left text-xs font-medium text-secondary uppercase tracking-wider">
                     Customer
                   </th>
-                  <th className="px-6 py-4 text-left text-xs font-medium text-secondary uppercase tracking-wider">
+                  <th className="px-4 py-4 text-left text-xs font-medium text-secondary uppercase tracking-wider">
                     Plan
                   </th>
-                  <th className="px-6 py-4 text-left text-xs font-medium text-secondary uppercase tracking-wider">
+                  <th className="px-4 py-4 text-left text-xs font-medium text-secondary uppercase tracking-wider">
                     Amount
                   </th>
-                  <th className="px-6 py-4 text-left text-xs font-medium text-secondary uppercase tracking-wider">
+                  <th className="px-4 py-4 text-left text-xs font-medium text-secondary uppercase tracking-wider">
                     Payment Status
                   </th>
-                  <th className="px-6 py-4 text-left text-xs font-medium text-secondary uppercase tracking-wider">
+                  <th className="px-4 py-4 text-left text-xs font-medium text-secondary uppercase tracking-wider">
                     Subscription Period
                   </th>
-                  <th className="px-6 py-4 text-left text-xs font-medium text-secondary uppercase tracking-wider">
+                  <th className="px-4 py-4 text-left text-xs font-medium text-secondary uppercase tracking-wider">
                     Created
                   </th>
-                  <th className="px-6 py-4 text-left text-xs font-medium text-secondary uppercase tracking-wider">
+                  <th className="px-4 py-4 text-left text-xs font-medium text-secondary uppercase tracking-wider sticky-col-right">
                     Actions
                   </th>
                 </tr>
@@ -899,10 +899,10 @@ const InvoicesPage = () => {
                 ) : (
                   filteredInvoices.map((invoice) => (
                     <tr key={invoice._id} className="hover:bg-[rgba(255,255,255,0.03)]">
-                      <td className="px-6 py-4 whitespace-nowrap">
+                      <td className="px-4 py-4 whitespace-nowrap">
                         <div className="flex items-center">
-                          <div className="bg-purple-100 p-2 rounded-lg mr-3">
-                            <Receipt className="w-5 h-5 text-purple-600" />
+                          <div className="bg-purple-500/10 p-2 rounded-lg mr-3">
+                            <Receipt className="w-5 h-5 text-purple-400" />
                           </div>
                           <div>
                             <div className="text-sm font-medium text-primary">
@@ -915,7 +915,7 @@ const InvoicesPage = () => {
                         </div>
                       </td>
 
-                      <td className="px-6 py-4">
+                      <td className="px-4 py-4">
                         <div className="flex items-center">
                           <div className="bg-blue-100 p-2 rounded-lg mr-3">
                             <Building2 className="w-5 h-5 text-[#00D1FF]" />
@@ -938,7 +938,7 @@ const InvoicesPage = () => {
                         </div>
                       </td>
 
-                      <td className="px-6 py-4 whitespace-nowrap">
+                      <td className="px-4 py-4 whitespace-nowrap">
                         <div className="text-sm font-medium text-primary">
                           {invoice.planName}
                         </div>
@@ -949,7 +949,7 @@ const InvoicesPage = () => {
                         )}
                       </td>
 
-                      <td className="px-6 py-4 whitespace-nowrap">
+                      <td className="px-4 py-4 whitespace-nowrap">
                         <div className="text-sm font-bold text-primary">
                           {formatCurrency(invoice.totalAmount, invoice.currency)}
                         </div>
@@ -965,7 +965,7 @@ const InvoicesPage = () => {
                         )}
                       </td>
 
-                      <td className="px-6 py-4 whitespace-nowrap">
+                      <td className="px-4 py-4 whitespace-nowrap">
                         <div className="flex items-center">
                           {getPaymentStatusIcon(invoice.paymentStatus)}
                           <span className={`ml-2 px-3 py-1 rounded-full text-xs font-medium ${getPaymentStatusColor(invoice.paymentStatus)}`}>
@@ -982,7 +982,7 @@ const InvoicesPage = () => {
                         )}
                       </td>
 
-                      <td className="px-6 py-4 whitespace-nowrap">
+                      <td className="px-4 py-4 whitespace-nowrap">
                         <div className="text-sm text-primary">
                           {formatDate(invoice.subscriptionStartDate)}
                         </div>
@@ -993,7 +993,7 @@ const InvoicesPage = () => {
                         </div>
                       </td>
 
-                      <td className="px-6 py-4 whitespace-nowrap">
+                      <td className="px-4 py-4 whitespace-nowrap">
                         <div className="text-sm text-primary">
                           {formatDate(invoice.createdAt)}
                         </div>
@@ -1008,7 +1008,7 @@ const InvoicesPage = () => {
                         )}
                       </td>
 
-                      <td className="px-6 py-4 whitespace-nowrap">
+                      <td className="px-4 py-4 whitespace-nowrap sticky-col-right">
                         <div className="flex items-center space-x-2">
                           <button
                             onClick={() => handleViewDetails(invoice)}

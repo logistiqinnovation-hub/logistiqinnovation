@@ -748,7 +748,7 @@ const ViewAllAccounts = () => {
                 {/* Accounts Table */}
                 <div className="bg-card rounded-xl shadow-sm border border-theme">
                     <div className="overflow-x-auto">
-                        <table className="min-w-full w-full">
+                        <table className="min-w-full w-full table-nowrap-head">
                             <thead className="bg-card border-b border-theme">
                                 <tr>
                                     <th
@@ -760,7 +760,7 @@ const ViewAllAccounts = () => {
                                             <ArrowUpDown className="w-3 h-3" aria-hidden="true" />
                                         </div>
                                     </th>
-                                    <th className="px-6 py-4 text-left text-xs font-medium text-secondary uppercase tracking-wider min-w-[250px]">
+                                    <th className="px-6 py-4 text-left text-xs font-medium text-secondary uppercase tracking-wider min-w-[220px]">
                                         Contact Info
                                     </th>
 
@@ -787,7 +787,7 @@ const ViewAllAccounts = () => {
                                             <ArrowUpDown className="w-3 h-3" aria-hidden="true" />
                                         </div>
                                     </th>
-                                    <th className="px-6 py-4 text-left text-xs font-medium text-secondary uppercase tracking-wider min-w-[120px]">
+                                    <th className="px-4 py-4 text-left text-xs font-medium text-secondary uppercase tracking-wider sticky-col-right">
                                         Actions
                                     </th>
                                 </tr>
@@ -796,8 +796,10 @@ const ViewAllAccounts = () => {
                                 {loading ? (
                                     <tr>
                                         <td colSpan={6} className="px-6 py-12 text-center">
-                                            <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-[var(--accent-navyblue)]"></div>
-                                            <p className="mt-2 text-secondary">Loading admins...</p>
+                                            <div className="table-state flex-col">
+                                                <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-[var(--accent-navyblue)]"></div>
+                                                <p className="mt-2 text-secondary">Loading admins...</p>
+                                            </div>
                                         </td>
                                     </tr>
                                 ) : filteredAdmins.length === 0 ? (
@@ -896,13 +898,6 @@ const ViewAllAccounts = () => {
                                                         className={admin.status === 'active' ? 'bg-green-500' : ''}
                                                         title={`Toggle ${admin.name}'s status`}
                                                     />
-                                                    <span className="text-xs px-2 py-0.5 rounded-full font-medium"
-                                                        style={{
-                                                            backgroundColor: admin.status === 'active' ? 'rgba(0,255,163,0.1)' : 'rgba(244,63,94,0.1)',
-                                                            color: admin.status === 'active' ? '#00FFA3' : 'var(--accent-red)',
-                                                        }}>
-                                                        {formatStatus(admin.status)}
-                                                    </span>
                                                 </div>
                                             </td>
 
@@ -916,7 +911,7 @@ const ViewAllAccounts = () => {
                                                     </div>
                                                 </div>
                                             </td>
-                                            <td className="px-6 py-4 whitespace-nowrap min-w-[120px]">
+                                            <td className="px-4 py-4 whitespace-nowrap sticky-col-right">
                                                 <div className="flex items-center space-x-2">
                                                     <button
                                                         onClick={() => handleView(admin)}

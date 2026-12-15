@@ -197,8 +197,6 @@ const DriverManagement = () => {
   const [editingDriver, setEditingDriver] = useState<Driver | null>(null);
   const [activeFormTab, setActiveFormTab] = useState<'basic' | 'personal' | 'travel' | 'documents' | 'certifications' | 'tickets' | 'violations' | 'notes' | 'deductions' | 'additions' | 'onboarding' | 'drugtest'>('basic');
   const tableScrollRef = useRef<HTMLDivElement>(null);
-  const topScrollRef = useRef<HTMLDivElement>(null);
-  const topScrollContentRef = useRef<HTMLDivElement>(null);
 
   // Validation errors state
   const [validationErrors, setValidationErrors] = useState<Record<string, string>>({});
@@ -1766,24 +1764,6 @@ const DriverManagement = () => {
 
     return filtered;
   }, [drivers, searchTerm, complianceStatus, sortConfig]);
-
-  // Sync scrollbar widths
-  useEffect(() => {
-    const syncScrollbarWidth = () => {
-      if (tableScrollRef.current && topScrollContentRef.current) {
-        const scrollWidth = tableScrollRef.current.scrollWidth;
-        topScrollContentRef.current.style.width = `${scrollWidth}px`;
-      }
-    };
-
-    // Use setTimeout to ensure table is rendered
-    const timeoutId = setTimeout(syncScrollbarWidth, 0);
-    window.addEventListener('resize', syncScrollbarWidth);
-    return () => {
-      clearTimeout(timeoutId);
-      window.removeEventListener('resize', syncScrollbarWidth);
-    };
-  }, [filteredDrivers]);
 
   const handleSort = (key: keyof Driver) => {
     setSortConfig(current => ({
@@ -3846,33 +3826,11 @@ const DriverManagement = () => {
 
         {/* Table */}
         <div className="bg-card rounded-lg shadow-sm overflow-hidden">
-          {/* Top Horizontal Scrollbar */}
-          <div
-            ref={topScrollRef}
-            className="overflow-x-auto overflow-y-hidden border-b border-theme print-hide"
-            style={{
-              height: '17px'
-            }}
-            onScroll={(e) => {
-              if (tableScrollRef.current) {
-                const target = e.target as HTMLDivElement;
-                tableScrollRef.current.scrollLeft = target.scrollLeft;
-              }
-            }}
-          >
-            <div ref={topScrollContentRef} style={{ height: '1px' }}></div>
-          </div>
           <div
             ref={tableScrollRef}
             className="overflow-x-auto"
-            onScroll={(e) => {
-              if (topScrollRef.current) {
-                const target = e.target as HTMLDivElement;
-                topScrollRef.current.scrollLeft = target.scrollLeft;
-              }
-            }}
           >
-            <table className="w-full min-w-[1200px]">
+            <table className="w-full min-w-[1200px] table-nowrap-head">
               <thead className="bg-card  border-theme">
                 <tr>
                   {/* Photo */}
@@ -3998,25 +3956,9 @@ const DriverManagement = () => {
                       </span>
                     </div>
 
-                    <select
-                      value={complianceStatus}
-                      onChange={(e) => setComplianceStatus(e.target.value)}
-                      className="
-      mt-2 w-full px-3 py-2 text-xs rounded-md
-      bg-[#0f172a] text-white
-      border border-[var(--accent-navyblue)]
-      focus:outline-none focus:ring-1 focus:ring-[var(--accent-navyblue)]
-      appearance-none cursor-pointer
-    "
-                    >
-                      <option className="bg-[#0f172a] text-white">All</option>
-                      <option className="bg-[#0f172a] text-green-400">Compliant</option>
-                      <option className="bg-[#0f172a] text-yellow-400">Expiring Soon</option>
-                      <option className="bg-[#0f172a] text-red-400">Non-Compliant</option>
-                    </select>
                   </th>
                   {/* Actions */}
-                  <th className="px-4 py-3 text-left">
+                  <th className="px-4 py-3 text-left sticky-col-right">
                     <div className="flex items-center gap-2">
                       <span className="font-medium text-xs !text-[var(--accent-navyblue)] uppercase">Actions</span>
                     </div>
@@ -4120,7 +4062,7 @@ const DriverManagement = () => {
                     <td className="px-4 py-3 text-sm text-primary">
                       {driver.dateOfBirth ? formatDate(driver.dateOfBirth) : '-'}
                     </td>
-                    <td className="px-4 py-3 text-sm text-secondary">{driver.notes || '-'}</td>
+                    <td className="px-4 py-3 text-sm text-secondary max-w-[220px]"><span className="block truncate" title={driver.notes || undefined}>{driver.notes || '-'}</span></td>
 
                     <td className="px-4 py-3 text-sm text-primary">{formatStatus(driver.status)}</td>
                     <td className="px-4 py-3">
@@ -4131,7 +4073,7 @@ const DriverManagement = () => {
                         {driver.compliance}
                       </button>
                     </td>
-                    <td className="px-4 py-3">
+                    <td className="px-4 py-3 sticky-col-right">
                       <div className="flex items-center gap-2">
                         <button
                           onClick={(e) => {
