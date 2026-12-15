@@ -1,13 +1,10 @@
-import React, { useState } from 'react';
+import React from 'react';
 import {
     View,
     Text,
     StyleSheet,
     ScrollView,
     TouchableOpacity,
-    TextInput,
-    Alert,
-    Modal,
 } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
@@ -15,198 +12,39 @@ import { RootStackParamList } from '../../navigation/AppNavigator';
 
 type NavigationProp = NativeStackNavigationProp<RootStackParamList>;
 
-const DVIRInspection = ({ }) => {
+// The previous version showed a made-up DVIR (unit "Cascadio", driver "Morgan",
+// a 2025 date, a fake VIN) and a "Certify" button that only waited 1.5 s and then
+// said the inspection was "certified and saved to the system". Nothing was saved,
+// and the backend has no driver DVIR endpoint, so the screen now says so plainly.
+const DVIRInspection = () => {
     const navigation = useNavigation<NavigationProp>();
-    const [remark, setRemark] = useState('');
-    const [showSuccessModal, setShowSuccessModal] = useState(false);
-    const [isCertifying, setIsCertifying] = useState(false);
-
-    const handleCertify = async () => {
-        if (isCertifying) return;
-
-        setIsCertifying(true);
-
-        try {
-            // Simulate API call delay
-            await new Promise(resolve => setTimeout(resolve, 1500));
-
-            setShowSuccessModal(true);
-
-            // Auto hide modal after 3 seconds
-            setTimeout(() => {
-                setShowSuccessModal(false);
-            }, 3000);
-
-        } catch (error) {
-            Alert.alert('Error', 'Failed to certify inspection. Please try again.');
-        } finally {
-            setIsCertifying(false);
-        }
-    };
-
-    const navigateToNewTrip = () => {
-        setShowSuccessModal(false);
-        // Navigate to NewTrip screen
-        navigation.navigate('NewTrip');
-    };
-
-    const addNewInspection = () => {
-        setShowSuccessModal(false);
-        // Reset form or navigate to new inspection
-        setRemark('');
-        // You could also navigate to a new inspection form here
-        // navigation.navigate('NewInspection');
-    };
 
     return (
-        <>
-            <ScrollView
-                style={styles.container}
-                showsVerticalScrollIndicator={false}
-                contentContainerStyle={styles.contentContainer}
+        <ScrollView
+            style={styles.container}
+            showsVerticalScrollIndicator={false}
+            contentContainerStyle={styles.contentContainer}
+        >
+            <View style={styles.header}>
+                <Text style={styles.headerText}>Inspection Reports (DVIR)</Text>
+            </View>
+
+            <View style={styles.card}>
+                <Text style={styles.value}>
+                    Inspection reports can't be viewed or certified in the app yet.
+                </Text>
+                <Text style={styles.label}>
+                    Record and certify your DVIR on your ELD device or paper form as usual.
+                </Text>
+            </View>
+
+            <TouchableOpacity
+                style={styles.button}
+                onPress={() => navigation.navigate('NewTrip')}
             >
-                {/* Header */}
-                <View style={styles.header}>
-                    <Text style={styles.headerText}>Cascadio : S.No : 1253566</Text>
-                    <Text style={styles.headerSub}>👁 Need Review</Text>
-                </View>
-
-                {/* Top Details */}
-                <View style={styles.card}>
-                    <View style={styles.row}>
-                        <Text style={styles.label}>Centre Name</Text>
-                        <Text style={styles.value}>Canada, GHA</Text>
-                    </View>
-                    <View style={styles.row}>
-                        <Text style={styles.label}>Carrier Address</Text>
-                        <Text style={styles.value}>Canada, 105 Shrinking, GHA</Text>
-                    </View>
-                    <View style={styles.row}>
-                        <Text style={styles.label}>Date</Text>
-                        <Text style={styles.value}>August 28, 2025 - 2:45 PM</Text>
-                    </View>
-                    <View style={styles.row}>
-                        <Text style={styles.label}>Inspection Location</Text>
-                        <Text style={styles.value}>105 Aberdeen Road, Canada</Text>
-                    </View>
-                    <View style={styles.row}>
-                        <Text style={styles.label}>Inspection Type</Text>
-                        <Text style={styles.value}>Pre Trip</Text>
-                    </View>
-                    <View style={styles.row}>
-                        <Text style={styles.label}>Asset Type</Text>
-                        <Text style={styles.value}>Vehicle</Text>
-                    </View>
-                    <View style={styles.row}>
-                        <Text style={styles.label}>Unit Number</Text>
-                        <Text style={styles.value}>Cascadio : S.No : 1253566</Text>
-                    </View>
-                    <View style={styles.row}>
-                        <Text style={styles.label}>Signed By</Text>
-                        <Text style={styles.value}>Morgan</Text>
-                    </View>
-                </View>
-
-                {/* Information */}
-                <View style={styles.sectionHeader}>
-                    <Text style={styles.sectionTitle}>Information</Text>
-                </View>
-
-                <View style={styles.card}>
-                    <View style={styles.row}>
-                        <Text style={styles.label}>VIN</Text>
-                        <Text style={styles.value}>kidgn165464</Text>
-                    </View>
-                    <View style={styles.row}>
-                        <Text style={styles.label}>Trainer</Text>
-                        <Text style={styles.value}>None</Text>
-                    </View>
-                    <View style={styles.row}>
-                        <Text style={styles.label}>Inspector Name</Text>
-                        <Text style={styles.value}>Morgan</Text>
-                    </View>
-                    <View style={styles.row}>
-                        <Text style={styles.label}>Operator</Text>
-                        <Text style={styles.value}>Morgan</Text>
-                    </View>
-                    <View style={styles.row}>
-                        <Text style={styles.label}>Home Terminal</Text>
-                        <Text style={styles.value}>Above Care Logistics</Text>
-                    </View>
-                    <View style={styles.row}>
-                        <Text style={styles.label}>Home Terminal</Text>
-                        <Text style={styles.value}>105 Shrinking Spring</Text>
-                    </View>
-                </View>
-
-                {/* Driver Certification */}
-                <View style={styles.sectionHeader}>
-                    <Text style={styles.sectionTitle}>Driver Certification</Text>
-                </View>
-                <View style={styles.card}>
-                    <TextInput
-                        style={styles.remarkInput}
-                        placeholder="Add a Remark"
-                        placeholderTextColor="#aaa"
-                        multiline
-                        value={remark}
-                        onChangeText={setRemark}
-                    />
-                </View>
-
-                {/* Certify Button */}
-                <TouchableOpacity
-                    style={[styles.button, isCertifying && styles.buttonDisabled]}
-                    onPress={handleCertify}
-                    disabled={isCertifying}
-                >
-                    <Text style={styles.buttonText}>
-                        {isCertifying ? 'Certifying...' : 'Certify Previous Inspection'}
-                    </Text>
-                </TouchableOpacity>
-            </ScrollView>
-
-            {/* Success Modal */}
-            <Modal
-                visible={showSuccessModal}
-                transparent={true}
-                animationType="fade"
-                onRequestClose={() => setShowSuccessModal(false)}
-            >
-                <View style={styles.modalOverlay}>
-                    <View style={styles.modalContent}>
-                        <View style={styles.successIcon}>
-                            <Text style={styles.checkmark}>✓</Text>
-                        </View>
-
-                        <Text style={styles.successTitle}>Inspection Certified Successfully!</Text>
-                        <Text style={styles.successMessage}>
-                            Your DVIR inspection has been certified and saved to the system.
-                        </Text>
-
-                        <View style={styles.modalButtonContainer}>
-
-
-                            <TouchableOpacity
-                                style={[styles.modalButton, styles.primaryModalButton]}
-                                onPress={navigateToNewTrip}
-                            >
-                                <Text style={[styles.modalButtonText, styles.primaryModalButtonText]}>
-                                    Add New Inspection
-                                </Text>
-                            </TouchableOpacity>
-                        </View>
-
-                        <TouchableOpacity
-                            style={styles.closeButton}
-                            onPress={() => setShowSuccessModal(false)}
-                        >
-                            <Text style={styles.closeButtonText}>✕</Text>
-                        </TouchableOpacity>
-                    </View>
-                </View>
-            </Modal>
-        </>
+                <Text style={styles.buttonText}>Open Trip Checklist</Text>
+            </TouchableOpacity>
+        </ScrollView>
     );
 };
 

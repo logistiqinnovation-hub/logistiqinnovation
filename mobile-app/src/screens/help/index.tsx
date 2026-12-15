@@ -10,6 +10,7 @@ import {
     Alert,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import Constants from 'expo-constants';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { useNavigation } from '@react-navigation/native';
@@ -146,15 +147,7 @@ export default function HelpScreen({ }) {
                         <Text style={styles.sectionHeaderTitle}>App Information</Text>
                         <View style={styles.infoItem}>
                             <Text style={styles.infoLabel}>Version</Text>
-                            <Text style={styles.infoValue}>1.0.0</Text>
-                        </View>
-                        <View style={styles.infoItem}>
-                            <Text style={styles.infoLabel}>Last Updated</Text>
-                            <Text style={styles.infoValue}>August 2025</Text>
-                        </View>
-                        <View style={styles.infoItem}>
-                            <Text style={styles.infoLabel}>Build Number</Text>
-                            <Text style={styles.infoValue}>100.1.0</Text>
+                            <Text style={styles.infoValue}>{Constants.expoConfig?.version || 'Unknown'}</Text>
                         </View>
                     </View>
 
