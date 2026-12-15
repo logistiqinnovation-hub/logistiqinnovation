@@ -694,6 +694,21 @@ class ApiService {
         return this.request<any[]>(endpoint, { method: 'GET' }, true);
     }
 
+    // Driver's own duty-status logs synced from the ELD provider (last `days` days, max 14)
+    async getHosLogs(days: number = 8): Promise<ApiResponse> {
+        return this.request(`/driver/hos-logs?days=${days}`, { method: 'GET' }, true);
+    }
+
+    // Company trucks/trailers and open orders assigned to this driver (New Trip picker)
+    async getTripOptions(): Promise<ApiResponse> {
+        return this.request('/driver/trip-options', { method: 'GET' }, true);
+    }
+
+    // Driver's own training certificates
+    async getMyTrainingCertificates(): Promise<ApiResponse> {
+        return this.request('/driver/training-certificates', { method: 'GET' }, true);
+    }
+
     async startTrip(tripId: string): Promise<ApiResponse> {
         return this.request(`/driver/trips/${tripId}/start`, {
             method: 'POST'
