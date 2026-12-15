@@ -2808,6 +2808,40 @@ export const getUtilization = async (req, res) => {
       .populate('trailer', 'unitNumber trailer plateNumber')
       .lean();
 
+    // Fetch trailers up front so each trailer can be shown on one truck only
+    const trailerQuery = baseFilter || {};
+    const trailerUnits = await Trailer.find(trailerQuery)
+      .populate('attachedVehicle', 'unitNumber plateNumber make model')
+      .lean();
+
+    // Older data can have the same trailer linked to several trucks. Show each
+    // trailer once, on its latest assignment: the truck the trailer itself says
+    // it is attached to, otherwise the most recently updated truck holding it.
+    const trailerOwnerByTrailerId = new Map();
+    const attachedVehicleByTrailerId = new Map(
+      trailerUnits
+        .filter((t) => t.attachedVehicle?._id)
+        .map((t) => [t._id.toString(), t.attachedVehicle._id.toString()])
+    );
+    truckUnits.forEach((unit) => {
+      const trailerId = unit.trailer?._id?.toString();
+      if (!trailerId) return;
+      const preferred = attachedVehicleByTrailerId.get(trailerId);
+      const current = trailerOwnerByTrailerId.get(trailerId);
+      if (preferred) {
+        if (unit._id.toString() === preferred) trailerOwnerByTrailerId.set(trailerId, unit);
+        else if (!current) trailerOwnerByTrailerId.set(trailerId, unit);
+        return;
+      }
+      const unitTime = new Date(unit.updatedAt || 0).getTime();
+      const currentTime = current ? new Date(current.updatedAt || 0).getTime() : -1;
+      if (!current || unitTime > currentTime) trailerOwnerByTrailerId.set(trailerId, unit);
+    });
+    const ownsTrailer = (unit) => {
+      const trailerId = unit.trailer?._id?.toString();
+      return !!trailerId && trailerOwnerByTrailerId.get(trailerId)?._id.toString() === unit._id.toString();
+    };
+
     // Map trucks to include all relevant fields from Vehicle model
     const trucks = truckUnits.map((unit) => {
       const location = unit.currentLocation?.address ||
@@ -2854,7 +2888,7 @@ export const getUtilization = async (req, res) => {
           email: unit.driver.email || '',
           phone: unit.driver.phone || ''
         } : null,
-        trailer: unit.trailer ? {
+        trailer: unit.trailer && ownsTrailer(unit) ? {
           _id: unit.trailer._id,
           unitNumber: unit.trailer.unitNumber || '',
           trailer: unit.trailer.trailer || '',
@@ -2867,12 +2901,6 @@ export const getUtilization = async (req, res) => {
         category: unit.category || ''
       };
     });
-
-    // Fetch trailers from Trailer model
-    const trailerQuery = baseFilter || {};
-    const trailerUnits = await Trailer.find(trailerQuery)
-      .populate('attachedVehicle', 'unitNumber plateNumber make model')
-      .lean();
 
     // Map trailers to include all relevant fields from Trailer model
     const trailers = trailerUnits.map((unit) => {
@@ -2925,13 +2953,16 @@ export const getUtilization = async (req, res) => {
         speed: unit.speed || 0,
         capacity: unit.capacity || '',
         isAttached: unit.isAttached || false,
-        attachedVehicle: unit.attachedVehicle ? {
-          _id: unit.attachedVehicle._id,
-          unitNumber: unit.attachedVehicle.unitNumber || '',
-          plateNumber: unit.attachedVehicle.plateNumber || '',
-          make: unit.attachedVehicle.make || '',
-          model: unit.attachedVehicle.model || ''
-        } : null,
+        attachedVehicle: (() => {
+          const v = unit.attachedVehicle || trailerOwnerByTrailerId.get(unit._id.toString());
+          return v ? {
+            _id: v._id,
+            unitNumber: v.unitNumber || '',
+            plateNumber: v.plateNumber || '',
+            make: v.make || '',
+            model: v.model || ''
+          } : null;
+        })(),
         cargoDetails: unit.cargoDetails || null,
         sensors: unit.sensors || null,
         trailerStatus: trailerStatus,

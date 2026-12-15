@@ -10,6 +10,22 @@ import { checkTrialStatus } from "../utils/trialUtils.js";
 import { parseImportFile, mapRow } from "../utils/importParser.js";
 
 
+// A trailer can only be hooked to one truck at a time. Returns the other truck
+// currently holding this trailer (or null when the trailer is free).
+const findTruckHoldingTrailer = async (trailerId, excludeVehicleId = null) => {
+  if (!trailerId || typeof trailerId !== 'string' || !trailerId.trim()) return null;
+  if (!/^[a-f\d]{24}$/i.test(trailerId.trim())) return null;
+  const query = { trailer: trailerId.trim() };
+  if (excludeVehicleId) query._id = { $ne: excludeVehicleId };
+  return Vehicle.findOne(query).select('_id unitNumber internalId plateNumber').lean();
+};
+
+const trailerInUseMessage = (truck) => {
+  const label = truck?.unitNumber || truck?.internalId || truck?.plateNumber || truck?._id;
+  return `This trailer is already assigned to truck ${label}. Unassign it from that truck first.`;
+};
+
+
 // Helper function to process inspections with file uploads
 const processInspectionsWithFiles = async (inspections, files, req) => {
   console.log('📋 processInspectionsWithFiles called');
@@ -276,6 +292,13 @@ export const createVehicle = async (req, res) => {
 
 
     const { address, ...otherData } = req.body;
+
+    if (typeof otherData.trailer === 'string' && otherData.trailer.trim()) {
+      const holder = await findTruckHoldingTrailer(otherData.trailer);
+      if (holder) {
+        return res.status(400).json({ success: false, message: trailerInUseMessage(holder) });
+      }
+    }
 
     // Handle image upload
     let imageUrl = null;
@@ -694,6 +717,13 @@ export const updateVehicle = async (req, res) => {
         success: false,
         message: "You do not have permission to modify this vehicle."
       });
+    }
+
+    if (typeof otherData.trailer === 'string' && otherData.trailer.trim()) {
+      const holder = await findTruckHoldingTrailer(otherData.trailer, existingVehicle._id);
+      if (holder) {
+        return res.status(400).json({ success: false, message: trailerInUseMessage(holder) });
+      }
     }
 
     // Handle image upload

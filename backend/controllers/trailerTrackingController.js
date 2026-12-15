@@ -251,6 +251,22 @@ export const attachTrailerToVehicle = async (req, res) => {
             });
         }
 
+        // A trailer can only be attached to one truck at a time
+        const otherTruck = await Vehicle.findOne({
+            trailer: trailer._id,
+            _id: { $ne: vehicle._id }
+        }).select('_id unitNumber internalId plateNumber').lean();
+        const attachedElsewhere = trailer.attachedVehicle && trailer.attachedVehicle.toString() !== vehicle._id.toString();
+        if (otherTruck || attachedElsewhere) {
+            const label = otherTruck
+                ? (otherTruck.unitNumber || otherTruck.internalId || otherTruck.plateNumber || otherTruck._id)
+                : trailer.attachedVehicle;
+            return res.status(400).json({
+                success: false,
+                message: `This trailer is already attached to truck ${label}. Detach it from that truck first.`
+            });
+        }
+
         // Update trailer
         trailer.isAttached = true;
         trailer.attachedVehicle = vehicleId;
@@ -297,18 +313,21 @@ export const detachTrailerFromVehicle = async (req, res) => {
             });
         }
 
+        // Remember which truck held it before clearing the link
+        const previousVehicleId = trailer.attachedVehicle;
+
         // Update trailer
         trailer.isAttached = false;
         trailer.attachedVehicle = null;
         trailer.status = "stopped"; // Assume stopped when detached
         await trailer.save();
 
-        // Update vehicle to remove trailer reference
-        if (trailer.attachedVehicle) {
-            await Vehicle.findByIdAndUpdate(trailer.attachedVehicle, {
-                $unset: { trailer: 1 }
-            });
-        }
+        // Update vehicle(s) to remove trailer reference. Previously this ran after
+        // attachedVehicle had been nulled, so the truck kept a stale trailer link.
+        const unlinkFilter = previousVehicleId
+            ? { $or: [{ _id: previousVehicleId }, { trailer: trailer._id }] }
+            : { trailer: trailer._id };
+        await Vehicle.updateMany(unlinkFilter, { $unset: { trailer: 1 } });
 
         console.log('✅ Trailer detached successfully:', trailerId);
 
