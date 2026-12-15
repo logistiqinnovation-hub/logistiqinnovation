@@ -272,6 +272,11 @@ export const getDriverTestStatus = async (req, res) => {
     const companyId = getUserCompanyId(req.user);
     const isSuperadmin = req.user?.role === 'superadmin';
 
+    // A driver may only read their own test status
+    if (req.user?.role === 'driver' && String(req.user._id) !== String(driverId)) {
+      return res.status(403).json({ success: false, message: "Access denied" });
+    }
+
     if (!mongoose.Types.ObjectId.isValid(driverId)) {
       return res.status(400).json({
         success: false,
