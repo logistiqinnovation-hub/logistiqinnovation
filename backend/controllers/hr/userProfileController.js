@@ -2,6 +2,7 @@ import mongoose from "mongoose";
 import { User } from "../../models/driver/userModel.js";
 import { Payroll } from "../../models/hr/payrollSchemaModel.js";
 import { Attendance } from "../../models/hr/attendanceModel.js";
+import Order from "../../models/orderModel.js";
 import { getUserCompanyId } from "../../utils/companyFilter.js";
 import { getCombinedFilter } from "../../utils/trialDataFilter.js";
 
@@ -80,8 +81,14 @@ const aggregatePayrollByUser = async ({ userIds, startDate, endDate, companyId }
     { $match: matchStage },
     {
       $addFields: {
+        // Payroll keeps the orders it paid in `orders` (legacy: `loads`). The old
+        // code read `trips`, which is not in the schema, so trips were always 0.
         tripsArraySize: {
-          $cond: [{ $isArray: "$trips" }, { $size: "$trips" }, 0]
+          $max: [
+            { $cond: [{ $isArray: "$orders" }, { $size: "$orders" }, 0] },
+            { $cond: [{ $isArray: "$loads" }, { $size: "$loads" }, 0] },
+            { $cond: [{ $isArray: "$trips" }, { $size: "$trips" }, 0] }
+          ]
         }
       }
     },
@@ -112,6 +119,35 @@ const aggregatePayrollByUser = async ({ userIds, startDate, endDate, companyId }
     });
   });
 
+  return map;
+};
+
+// Completed orders per driver in the period (driver or co-driver), used when the
+// payroll records for the period do not list their orders.
+const COMPLETED_ORDER_STATUSES = ["completed", "delivered"];
+const countCompletedOrdersByDriver = async ({ userIds, startDate, endDate, companyId }) => {
+  const map = new Map();
+  if (!userIds.length) return map;
+  const match = {
+    status: { $in: COMPLETED_ORDER_STATUSES },
+    $or: [{ driver: { $in: userIds } }, { coDriver: { $in: userIds } }]
+  };
+  if (companyId) match.company = companyId;
+  if (startDate && endDate) {
+    match.$and = [{
+      $or: [
+        { deliveryDate: { $gte: startDate, $lte: endDate } },
+        { deliveryDate: null, updatedAt: { $gte: startDate, $lte: endDate } }
+      ]
+    }];
+  }
+  const rows = await Order.aggregate([
+    { $match: match },
+    { $project: { people: { $setIntersection: [[ "$driver", "$coDriver" ], userIds] } } },
+    { $unwind: "$people" },
+    { $group: { _id: "$people", count: { $sum: 1 } } }
+  ]);
+  rows.forEach((row) => map.set(row._id.toString(), row.count));
   return map;
 };
 
@@ -238,7 +274,7 @@ export const getUserProfilesPortfolio = async (req, res) => {
     const userIds = employees.map((emp) => emp._id);
     const { startDate, endDate } = resolveDateRange(timeRange, customStart, customEnd);
 
-    const [payrollMap, attendanceMap] = await Promise.all([
+    const [payrollMap, attendanceMap, completedOrdersMap] = await Promise.all([
       aggregatePayrollByUser({
         userIds,
         startDate,
@@ -246,6 +282,12 @@ export const getUserProfilesPortfolio = async (req, res) => {
         companyId: normalizedCompanyId
       }),
       aggregateAttendanceByUser({
+        userIds,
+        startDate,
+        endDate,
+        companyId: normalizedCompanyId
+      }),
+      countCompletedOrdersByDriver({
         userIds,
         startDate,
         endDate,
@@ -287,7 +329,7 @@ export const getUserProfilesPortfolio = async (req, res) => {
         deductions: payroll.deductions || 0,
         invoices: payroll.invoices || 0,
         milesDriven: payroll.totalMiles || 0,
-        tripsCompleted: payroll.tripsCompleted || 0,
+        tripsCompleted: payroll.tripsCompleted || completedOrdersMap.get(id) || 0,
         daysWorked: attendance.daysWorked || 0,
         totalHours: attendance.totalHours || 0,
         presentDays: attendance.presentDays || 0,
