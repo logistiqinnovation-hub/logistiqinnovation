@@ -83,12 +83,12 @@ const Dashboard: React.FC = () => {
   const statusBadge = (status: string) => {
     const s = (status || "").toLowerCase();
     const styles: Record<string, string> = {
-      completed: "bg-green-100 text-green-800",
-      "in-progress": "bg-blue-100 text-blue-800",
-      pending: "bg-amber-100 text-amber-800",
+      completed: "bg-green-500/10 text-green-400",
+      "in-progress": "bg-blue-500/10 text-blue-400",
+      pending: "bg-amber-500/10 text-amber-400",
       created: "bg-card text-headings",
-      assigned: "bg-amber-100 text-amber-800",
-      shared: "bg-amber-100 text-amber-800",
+      assigned: "bg-amber-500/10 text-amber-400",
+      shared: "bg-amber-500/10 text-amber-400",
     };
     const style = styles[s] || "bg-card text-headings";
     return (
@@ -111,7 +111,7 @@ const Dashboard: React.FC = () => {
   return (
     <div className="p-6 min-h-screen bg-main">
       {error && (
-        <div className="mb-4 rounded-lg border border-red-200 bg-card px-4 py-3 text-red-800">
+        <div className="mb-4 rounded-lg border border-red-500/30 bg-red-500/10 px-4 py-3 text-red-400">
           {error}
         </div>
       )}

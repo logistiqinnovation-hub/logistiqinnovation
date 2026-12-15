@@ -50,9 +50,9 @@ const ToastNotificationComponent = ({
     warning: <XCircle className="text-yellow-500" size={24} />,
   };
   const bgColors = {
-    success: "bg-green-50 border-green-200",
-    error: "bg-card border-red-200",
-    info: "bg-card border-blue-200",
+    success: "bg-green-500/10 border-green-500/30",
+    error: "bg-card border-red-500/30",
+    info: "bg-card border-blue-500/30",
     warning: "bg-card border-yellow-200",
   };
   return (
@@ -435,7 +435,7 @@ const MechanicsProfile: React.FC = () => {
               )}
             </div>
             <div className="flex justify-end gap-3 pt-4 border-t border-theme">
-              <button onClick={handleCancelPassword} disabled={loading} className="px-4 py-2 text-headings bg-card hover:bg-gray-200 rounded-lg text-sm font-medium disabled:opacity-50">
+              <button onClick={handleCancelPassword} disabled={loading} className="px-4 py-2 text-headings bg-card hover:bg-[rgba(255,255,255,0.06)] rounded-lg text-sm font-medium disabled:opacity-50">
                 Cancel
               </button>
               <button
@@ -453,7 +453,7 @@ const MechanicsProfile: React.FC = () => {
       {/* Edit Actions */}
       {isEditing && (
         <div className="mt-6 flex justify-end gap-3">
-          <button onClick={handleCancelEdit} disabled={loading} className="px-4 py-2 text-primary bg-card hover:bg-gray-200 rounded-lg text-sm font-medium disabled:opacity-50">
+          <button onClick={handleCancelEdit} disabled={loading} className="px-4 py-2 text-primary bg-card hover:bg-[rgba(255,255,255,0.06)] rounded-lg text-sm font-medium disabled:opacity-50">
             Cancel
           </button>
           <button
