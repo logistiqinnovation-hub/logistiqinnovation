@@ -2313,15 +2313,13 @@ export const updatePaymentStatus = async (req, res) => {
 };
 
 // === Dispatcher Dashboard Stats ===
+// Statuses that mean a trip/order is live and holding its truck/trailer
+const ACTIVE_TRIP_STATUSES = ["planned", "manifest_pending", "in-progress"];
+const ACTIVE_ORDER_STATUS_REGEX = /^(planned|dispatched|in-delivery|in-progress|active|started)$/i;
+
 export const getDispatcherDashboard = async (req, res) => {
   try {
-    const { FleetUnit } = await import("../models/fleet/fleetUnitModel.js");
-    const { User } = await import("../models/driver/userModel.js");
-    const { Invoice } = await import("../models/hr/invoiceModel.js");
-    const { Shift } = await import("../models/driver/shiftModel.js");
-    const Trip = (await import("../models/tripModel.js")).default;
-    const { getUserCompanyId } = await import("../utils/companyFilter.js");
-    const { getCombinedFilter } = await import("../utils/trialDataFilter.js");
+    const { Attendance } = await import("../models/hr/attendanceModel.js");
 
     // Get company filter
     const userCompanyId = getUserCompanyId(req.user);
@@ -2340,267 +2338,233 @@ export const getDispatcherDashboard = async (req, res) => {
     // Get combined filter (company + trial data filter)
     const baseFilter = await getCombinedFilter(req.user, companyFilter);
 
+    // Aggregation pipelines do not cast strings to ObjectId, so a string company
+    // id in $match silently matched nothing (all revenue figures were 0).
+    const companyObjectId = userCompanyId && mongoose.Types.ObjectId.isValid(userCompanyId)
+      ? new mongoose.Types.ObjectId(userCompanyId)
+      : null;
+    const aggregateBaseFilter = companyObjectId
+      ? { ...(baseFilter || {}), company: companyObjectId }
+      : (baseFilter || {});
+
     // Get current date info
     const today = new Date();
     today.setHours(0, 0, 0, 0);
-    const thisMonth = new Date(today.getFullYear(), today.getMonth(), 1);
-    const lastMonth = new Date(today.getFullYear(), today.getMonth() - 1, 1);
 
     // Build query filters with company and trial data filtering
     const fleetQuery = baseFilter || {};
     const driverQuery = baseFilter ? { ...baseFilter, role: "driver" } : { role: "driver" };
     const tripQuery = baseFilter || {};
-
-    // === VEHICLE STATS (using Vehicle model) ===
-    const { Vehicle } = await import("../models/driver/vehicleModel.js");
-
-    // Build vehicle query
+    const orderQuery = baseFilter || {};
     const vehicleQuery = { ...fleetQuery };
-
-    const totalVehicles = await Vehicle.countDocuments(vehicleQuery);
-
-    // Active vehicles: status is 'In Service' (case insensitive check to be safe)
-    const activeVehicles = await Vehicle.countDocuments({
-      ...vehicleQuery,
-      status: { $regex: /^in service$/i }
-    });
-
-    // Vehicles with driver assigned
-    const vehiclesWithDriver = await Vehicle.countDocuments({
-      ...vehicleQuery,
-      driver: { $exists: true, $ne: null }
-    });
-
-    console.log(`📊 Dashboard Stats - Vehicles: Total=${totalVehicles}, Active=${activeVehicles}, WithDriver=${vehiclesWithDriver}`);
-
-    // === TRAILER STATS (using Trailer model) ===
-    const { Trailer } = await import("../models/driver/trailerModel.js");
-
-    // Build trailer query
     const trailerQuery = { ...fleetQuery };
 
-    const totalTrailers = await Trailer.countDocuments(trailerQuery);
-
-    // Active trailers: status is 'In Service'
-    const activeTrailers = await Trailer.countDocuments({
-      ...trailerQuery,
-      status: { $regex: /^in service$/i }
-    });
-
-    // Trailers in use: operationStatus is 'in_transit' or 'loading', or loadedStatus is 'LOADED'
-    const trailersInUse = await Trailer.countDocuments({
-      ...trailerQuery,
-      $or: [
-        { operationStatus: { $in: ["in_transit", "loading", "moving"] } },
-        { loadedStatus: "LOADED" }
-      ]
-    });
-
-    console.log(`📊 Dashboard Stats - Trailers: Total=${totalTrailers}, Active=${activeTrailers}, InUse=${trailersInUse}`);
-
-    // === DRIVER STATS ===
-    const totalDrivers = await User.countDocuments(driverQuery);
-    const activeDrivers = await User.countDocuments({
-      ...driverQuery,
-      status: "active"
-    });
-
-    // Drivers currently on shift (filter by company if applicable)
-    const shiftQuery = {};
-    if (userCompanyId) {
-      // Find drivers with this company
-      const companyDrivers = await User.find({ company: userCompanyId, role: "driver" }).select('_id');
-      const driverIds = companyDrivers.map(d => d._id);
-      if (driverIds.length > 0) {
-        shiftQuery.driver = { $in: driverIds };
-      } else {
-        shiftQuery.driver = { $in: [] }; // No drivers, so no shifts
-      }
-    }
-    shiftQuery.shiftDate = { $gte: today };
-    shiftQuery.status = "active";
-
-    // Get unique driver IDs from active shifts (not just count shifts)
-    const allActiveDriverIds = new Set();
-
-    // Add drivers from shifts
-    if (!userCompanyId || (shiftQuery.driver && shiftQuery.driver.$in && shiftQuery.driver.$in.length > 0)) {
-      const shiftsWithDrivers = await Shift.find(shiftQuery).select("driver").lean();
-      shiftsWithDrivers.forEach(shift => {
-        if (shift.driver) {
-          const driverId = typeof shift.driver === 'object'
-            ? shift.driver._id?.toString() || shift.driver.toString()
-            : shift.driver.toString();
-          allActiveDriverIds.add(driverId);
-        }
-      });
-    }
-
-    // Also count drivers who are assigned to active trips (in-progress)
-    // This includes drivers who are working on trips even if they don't have an active shift record
-    const activeTripQuery = {
-      ...tripQuery,
-      status: "in-progress",
-      driver: { $exists: true, $ne: null }
-    };
-
-    // Get unique driver IDs from active trips
-    const activeTripsWithDrivers = await Trip.find(activeTripQuery)
-      .select("driver")
-      .lean();
-
-    activeTripsWithDrivers.forEach(trip => {
-      if (trip.driver) {
-        const driverId = typeof trip.driver === 'object'
-          ? trip.driver._id?.toString() || trip.driver.toString()
-          : trip.driver.toString();
-        allActiveDriverIds.add(driverId);
-      }
-    });
-
-    // Also check loads with active status that have drivers assigned
-    const activeLoadsWithDrivers = await Load.find({
-      ...tripQuery,
-      "details.driver": { $exists: true, $ne: null },
-      status: { $in: ["planned", "dispatched", "in-delivery", "active"] }
-    }).select("details.driver").lean();
-
-    activeLoadsWithDrivers.forEach(load => {
-      if (load.details?.driver) {
-        const driverId = typeof load.details.driver === 'object'
-          ? load.details.driver._id?.toString() || load.details.driver.toString()
-          : load.details.driver.toString();
-        allActiveDriverIds.add(driverId);
-      }
-    });
-
-    // Final count: unique drivers who are either on shift, have active trips, or have active loads
-    const driversOnShift = allActiveDriverIds.size;
-
-    // === DRIVERS ON LEAVE (from attendance records for today) ===
-    const { Attendance } = await import("../models/hr/attendanceModel.js");
-    const todayStartForLeave = new Date(today);
-    todayStartForLeave.setHours(0, 0, 0, 0);
-    const todayEndForLeave = new Date(today);
-    todayEndForLeave.setHours(23, 59, 59, 999);
-
-    // Get all drivers first to filter attendance records
-    const allDriverIds = await User.find(driverQuery).select('_id').lean();
-    const driverIdArray = allDriverIds.map(d => d._id);
-
-    // Get attendance records for today with leave status
-    const attendanceLeaveQuery = {
-      date: { $gte: todayStartForLeave, $lte: todayEndForLeave },
-      status: 'leave',
-      employee: { $in: driverIdArray }
-    };
-    if (companyFilter) {
-      attendanceLeaveQuery.company = userCompanyId;
-    }
-
-    const driversOnLeave = await Attendance.countDocuments(attendanceLeaveQuery);
-
-    // === UNASSIGNED DRIVERS ===
-    // Get all trips with drivers assigned (planned or in-progress)
-    const assignedTrips = await Trip.find({
-      ...tripQuery,
-      driver: { $exists: true, $ne: null },
-      status: { $in: ["planned", "in-progress"] }
-    }).select("driver").lean();
-
-    // Get unique driver IDs from assigned trips
-    const assignedDriverIds = new Set();
-    assignedTrips.forEach(trip => {
-      if (trip.driver) {
-        const driverId = typeof trip.driver === 'object'
-          ? trip.driver._id?.toString() || trip.driver.toString()
-          : trip.driver.toString();
-        assignedDriverIds.add(driverId);
-      }
-    });
-
-    // Count active drivers who are not assigned to any trip
-    const activeDriverIds = await User.find({
-      ...driverQuery,
-      status: "active"
-    }).select('_id').lean();
-
-    let unassignedDrivers = 0;
-    activeDriverIds.forEach(driver => {
-      const driverId = driver._id.toString();
-      if (!assignedDriverIds.has(driverId)) {
-        unassignedDrivers++;
-      }
-    });
-
-    // === TRIP STATS ===
-    // === ORDER STATS (Mapped to Trip keys for frontend compatibility) ===
-    // Reusing existing baseFilter from scope
-    const orderQuery = baseFilter || {};
-
-    const totalTrips = await Order.countDocuments(orderQuery);
-    const plannedTrips = await Order.countDocuments({ ...orderQuery, status: { $in: ["planned", "quoted"] } });
-    const inProgressTrips = await Order.countDocuments({ ...orderQuery, status: { $in: ["in-delivery", "in-progress", "dispatched", "active", "started"] } });
-    const completedTrips = await Order.countDocuments({ ...orderQuery, status: { $in: ["delivered", "completed"] } });
-
-    // === TODAY AND TOMORROW ORDER COUNTS ===
-    // Today's date range (start of today to end of today)
+    // Date ranges
     const todayStart = new Date(today);
-    todayStart.setHours(0, 0, 0, 0);
     const todayEnd = new Date(today);
     todayEnd.setHours(23, 59, 59, 999);
-
-    // Tomorrow's date range (start of tomorrow to end of tomorrow)
-    const tomorrow = new Date(today);
-    tomorrow.setDate(tomorrow.getDate() + 1);
-    const tomorrowStart = new Date(tomorrow);
-    tomorrowStart.setHours(0, 0, 0, 0);
-    const tomorrowEnd = new Date(tomorrow);
+    const tomorrowStart = new Date(today);
+    tomorrowStart.setDate(tomorrowStart.getDate() + 1);
+    const tomorrowEnd = new Date(tomorrowStart);
     tomorrowEnd.setHours(23, 59, 59, 999);
-
-    // Today's orders: pickup date is today OR created today
-    const todayOrdersQuery = {
-      ...orderQuery,
-      $or: [
-        { pickupDate: { $gte: todayStart, $lte: todayEnd } },
-        { createdAt: { $gte: todayStart, $lte: todayEnd } }
-      ]
-    };
-    const todayTrips = await Order.countDocuments(todayOrdersQuery);
-
-    // Tomorrow's orders: pickup date is tomorrow
-    const tomorrowOrdersQuery = {
-      ...orderQuery,
-      pickupDate: { $gte: tomorrowStart, $lte: tomorrowEnd }
-    };
-    const tomorrowTrips = await Order.countDocuments(tomorrowOrdersQuery);
-
-    // === REVENUE STATS ===
-    // Get completed loads revenue (last 30 days)
     const thirtyDaysAgo = new Date(today);
     thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
 
-    // Build match stage for aggregation with company and trial filters
-    const orderMatchStage = {
-      status: { $in: ["completed", "delivered"] },
-      updatedAt: { $gte: thirtyDaysAgo } // Using updatedAt as proxy for completedAt
-    };
-    if (baseFilter) {
-      Object.assign(orderMatchStage, baseFilter);
-    }
+    // Shift query (scoped to this company's drivers once the driver ids are known)
+    const shiftQueryBase = { shiftDate: { $gte: today }, status: "active" };
 
-    const completedOrdersThisMonth = await Order.aggregate([
-      {
-        $match: orderMatchStage
-      },
-      {
-        $group: {
-          _id: null,
-          totalRevenue: { $sum: "$totalAmount" }, // Order uses totalAmount
-          totalLoads: { $sum: 1 }
-        }
-      }
+    // All independent reads run in parallel (they used to be ~30 sequential awaits)
+    const [
+      totalVehicles,
+      activeVehicles,
+      vehiclesWithDriver,
+      totalTrailers,
+      activeTrailers,
+      trailersInUse,
+      totalDrivers,
+      activeDriverDocs,
+      allDriverDocs,
+      activeTripsWithDrivers,
+      activeLoadsWithDrivers,
+      assignedTrips,
+      tripTruckIds,
+      orderTruckIds,
+      tripTrailerIds,
+      orderTrailerIds,
+      totalTrips,
+      plannedTrips,
+      inProgressTrips,
+      completedTrips,
+      todayTrips,
+      tomorrowTrips,
+      completedOrdersThisMonth,
+      ordersWithoutInvoice,
+      outstandingPayments,
+      weeklyRevenue
+    ] = await Promise.all([
+      Vehicle.countDocuments(vehicleQuery),
+      // Active vehicles: status is 'In Service' (case insensitive check to be safe)
+      Vehicle.countDocuments({ ...vehicleQuery, status: { $regex: /^in service$/i } }),
+      Vehicle.countDocuments({ ...vehicleQuery, driver: { $exists: true, $ne: null } }),
+
+      Trailer.countDocuments(trailerQuery),
+      Trailer.countDocuments({ ...trailerQuery, status: { $regex: /^in service$/i } }),
+      // Trailers in use: operationStatus is 'in_transit' or 'loading', or loadedStatus is 'LOADED'
+      Trailer.countDocuments({
+        ...trailerQuery,
+        $or: [
+          { operationStatus: { $in: ["in_transit", "loading", "moving"] } },
+          { loadedStatus: "LOADED" }
+        ]
+      }),
+
+      User.countDocuments(driverQuery),
+      User.find({ ...driverQuery, status: "active" }).select('_id').lean(),
+      User.find(driverQuery).select('_id').lean(),
+
+      // Drivers assigned to active (in-progress) trips
+      Trip.find({ ...tripQuery, status: "in-progress", driver: { $exists: true, $ne: null } })
+        .select("driver").lean(),
+      // Loads with active status that have drivers assigned
+      Load.find({
+        ...tripQuery,
+        "details.driver": { $exists: true, $ne: null },
+        status: { $in: ["planned", "dispatched", "in-delivery", "active"] }
+      }).select("details.driver").lean(),
+      // Trips with drivers assigned (planned or in-progress) for unassigned-driver count
+      Trip.find({
+        ...tripQuery,
+        driver: { $exists: true, $ne: null },
+        status: { $in: ["planned", "in-progress"] }
+      }).select("driver").lean(),
+
+      // Trucks / trailers held by a live trip or order (for utilization)
+      Trip.distinct("truck", { ...tripQuery, status: { $in: ACTIVE_TRIP_STATUSES }, truck: { $ne: null } }),
+      Order.distinct("truck", { ...orderQuery, status: { $regex: ACTIVE_ORDER_STATUS_REGEX }, truck: { $ne: null } }),
+      Trip.distinct("trailer", { ...tripQuery, status: { $in: ACTIVE_TRIP_STATUSES }, trailer: { $ne: null } }),
+      Order.distinct("trailer", { ...orderQuery, status: { $regex: ACTIVE_ORDER_STATUS_REGEX }, trailer: { $ne: null } }),
+
+      // === ORDER STATS (Mapped to Trip keys for frontend compatibility) ===
+      Order.countDocuments(orderQuery),
+      Order.countDocuments({ ...orderQuery, status: { $in: ["planned", "quoted"] } }),
+      Order.countDocuments({ ...orderQuery, status: { $in: ["in-delivery", "in-progress", "dispatched", "active", "started"] } }),
+      Order.countDocuments({ ...orderQuery, status: { $in: ["delivered", "completed"] } }),
+      // Today's orders: pickup date is today OR created today
+      Order.countDocuments({
+        ...orderQuery,
+        $or: [
+          { pickupDate: { $gte: todayStart, $lte: todayEnd } },
+          { createdAt: { $gte: todayStart, $lte: todayEnd } }
+        ]
+      }),
+      // Tomorrow's orders: pickup date is tomorrow
+      Order.countDocuments({ ...orderQuery, pickupDate: { $gte: tomorrowStart, $lte: tomorrowEnd } }),
+
+      // === REVENUE STATS === completed orders revenue (last 30 days)
+      Order.aggregate([
+        {
+          $match: {
+            ...aggregateBaseFilter,
+            status: { $in: ["completed", "delivered"] },
+            updatedAt: { $gte: thirtyDaysAgo } // Using updatedAt as proxy for completedAt
+          }
+        },
+        { $group: { _id: null, totalRevenue: { $sum: "$totalAmount" }, totalLoads: { $sum: 1 } } }
+      ]),
+      // Delivered/completed 1-2 days ago with no invoice yet
+      Order.aggregate([
+        {
+          $match: {
+            ...aggregateBaseFilter,
+            status: { $in: ["delivered", "completed"] },
+            updatedAt: {
+              $gte: new Date(today.getTime() - 2 * 24 * 60 * 60 * 1000),
+              $lte: new Date(today.getTime() - 1 * 24 * 60 * 60 * 1000)
+            }
+          }
+        },
+        { $lookup: { from: "invoices", localField: "_id", foreignField: "orderId", as: "invoices" } },
+        { $match: { invoices: { $size: 0 } } },
+        { $group: { _id: null, totalAmount: { $sum: "$totalAmount" }, count: { $sum: 1 } } }
+      ]),
+      // Outstanding payments: delivered/completed AND accountingStatus pending or unpaid
+      Order.aggregate([
+        {
+          $match: {
+            ...aggregateBaseFilter,
+            status: { $in: ["delivered", "completed"] },
+            accountingStatus: { $in: ["pending", "unpaid"] }
+          }
+        },
+        { $group: { _id: null, totalAmount: { $sum: "$totalAmount" }, count: { $sum: 1 } } }
+      ]),
+      // Weekly revenue trend
+      Order.aggregate([
+        {
+          $match: {
+            ...aggregateBaseFilter,
+            status: { $in: ["completed", "delivered"] },
+            updatedAt: { $gte: new Date(today.getTime() - 35 * 24 * 60 * 60 * 1000) }
+          }
+        },
+        {
+          $group: {
+            _id: { week: { $week: "$updatedAt" }, year: { $year: "$updatedAt" } },
+            totalRevenue: { $sum: "$totalAmount" }
+          }
+        },
+        { $sort: { "_id.year": 1, "_id.week": 1 } },
+        { $limit: 5 }
+      ])
     ]);
+
+    // === DRIVERS ON SHIFT / ON LEAVE (need the driver id list) ===
+    const driverIdArray = allDriverDocs.map(d => d._id);
+    const shiftQuery = { ...shiftQueryBase };
+    if (userCompanyId) shiftQuery.driver = { $in: driverIdArray };
+
+    const attendanceLeaveQuery = {
+      date: { $gte: todayStart, $lte: todayEnd },
+      status: 'leave',
+      employee: { $in: driverIdArray }
+    };
+    if (companyFilter) attendanceLeaveQuery.company = userCompanyId;
+
+    const allHeldTruckIds = [...tripTruckIds, ...orderTruckIds].filter(Boolean);
+    const allHeldTrailerIds = [...tripTrailerIds, ...orderTrailerIds].filter(Boolean);
+
+    const [shiftsWithDrivers, driversOnLeave, trucksInUse, trailersOnTrips] = await Promise.all([
+      (!userCompanyId || driverIdArray.length > 0)
+        ? Shift.find(shiftQuery).select("driver").lean()
+        : Promise.resolve([]),
+      Attendance.countDocuments(attendanceLeaveQuery),
+      allHeldTruckIds.length
+        ? Vehicle.countDocuments({ ...vehicleQuery, _id: { $in: allHeldTruckIds } })
+        : Promise.resolve(0),
+      allHeldTrailerIds.length
+        ? Trailer.countDocuments({ ...trailerQuery, _id: { $in: allHeldTrailerIds } })
+        : Promise.resolve(0)
+    ]);
+
+    const idOf = (ref) => (typeof ref === 'object' && ref !== null
+      ? ref._id?.toString() || ref.toString()
+      : ref?.toString());
+
+    // Unique drivers who are on shift, on an active trip, or on an active load
+    const allActiveDriverIds = new Set();
+    shiftsWithDrivers.forEach(shift => { if (shift.driver) allActiveDriverIds.add(idOf(shift.driver)); });
+    activeTripsWithDrivers.forEach(trip => { if (trip.driver) allActiveDriverIds.add(idOf(trip.driver)); });
+    activeLoadsWithDrivers.forEach(load => { if (load.details?.driver) allActiveDriverIds.add(idOf(load.details.driver)); });
+    const driversOnShift = allActiveDriverIds.size;
+
+    // === UNASSIGNED DRIVERS === active drivers not on any planned/in-progress trip
+    const assignedDriverIds = new Set();
+    assignedTrips.forEach(trip => { if (trip.driver) assignedDriverIds.add(idOf(trip.driver)); });
+    const unassignedDrivers = activeDriverDocs.filter(d => !assignedDriverIds.has(d._id.toString())).length;
+    const activeDrivers = activeDriverDocs.length;
+
+    console.log(`📊 Dashboard Stats - Vehicles: Total=${totalVehicles}, Active=${activeVehicles}, WithDriver=${vehiclesWithDriver}, InUse=${trucksInUse}`);
+    console.log(`📊 Dashboard Stats - Trailers: Total=${totalTrailers}, Active=${activeTrailers}, InUse=${trailersInUse}, OnTrips=${trailersOnTrips}`);
 
     const revenueData = completedOrdersThisMonth[0] || { totalRevenue: 0, totalLoads: 0 };
 
@@ -2609,107 +2573,13 @@ export const getDispatcherDashboard = async (req, res) => {
       ? revenueData.totalRevenue / revenueData.totalLoads
       : 0;
 
-    // Get invoices not sent (pending status orders without invoice)
-    // Using Order model now
-    const invoiceMatchStage = {
-      status: { $in: ["delivered", "completed"] },
-      updatedAt: { // Using updatedAt as proxy for completion time if completedAt not available, or check if Order has completedAt
-        $gte: new Date(today.getTime() - 2 * 24 * 60 * 60 * 1000),
-        $lte: new Date(today.getTime() - 1 * 24 * 60 * 60 * 1000)
-      }
-    };
-    if (baseFilter) {
-      Object.assign(invoiceMatchStage, baseFilter);
-    }
-
-    const ordersWithoutInvoice = await Order.aggregate([
-      {
-        $match: invoiceMatchStage
-      },
-      {
-        $lookup: {
-          from: "invoices",
-          localField: "_id",
-          foreignField: "orderId", // Invoice has orderId
-          as: "invoices"
-        }
-      },
-      {
-        $match: {
-          invoices: { $size: 0 }
-        }
-      },
-      {
-        $group: {
-          _id: null,
-          totalAmount: { $sum: "$totalAmount" }, // Order uses totalAmount
-          count: { $sum: 1 }
-        }
-      }
-    ]);
-
     const invoicesNotSent = ordersWithoutInvoice[0] || { totalAmount: 0, count: 0 };
-
-    // Get outstanding payments (Unpaid Invoices)
-    // Orders that are delivered/completed AND accountingStatus is pending or unpaid
-    const outstandingMatchStage = {
-      status: { $in: ["delivered", "completed"] },
-      accountingStatus: { $in: ["pending", "unpaid"] } // Order uses accountingStatus
-    };
-    if (baseFilter) {
-      Object.assign(outstandingMatchStage, baseFilter);
-    }
-
-    const outstandingPayments = await Order.aggregate([
-      {
-        $match: outstandingMatchStage
-      },
-      {
-        $group: {
-          _id: null,
-          totalAmount: { $sum: "$totalAmount" }, // Order uses totalAmount
-          count: { $sum: 1 }
-        }
-      }
-    ]);
-
     const outstanding = outstandingPayments[0] || { totalAmount: 0, count: 0 };
 
-    // === WEEKLY REVENUE TREND ===
-    // === WEEKLY REVENUE TREND ===
-    const weeklyMatchStage = {
-      status: { $in: ["completed", "delivered"] },
-      updatedAt: { $gte: new Date(today.getTime() - 35 * 24 * 60 * 60 * 1000) } // Using updatedAt
-    };
-    if (baseFilter) {
-      Object.assign(weeklyMatchStage, baseFilter);
-    }
-
-    const weeklyRevenue = await Order.aggregate([
-      {
-        $match: weeklyMatchStage
-      },
-      {
-        $group: {
-          _id: {
-            week: { $week: "$updatedAt" },
-            year: { $year: "$updatedAt" }
-          },
-          totalRevenue: { $sum: "$totalAmount" }
-        }
-      },
-      {
-        $sort: { "_id.year": 1, "_id.week": 1 }
-      },
-      {
-        $limit: 5
-      }
-    ]);
-
-    // Pad weekly data to ensure 5 weeks
+    // Pad weekly data to ensure 5 weeks (pad with 0, not a made-up figure)
     const weeks = weeklyRevenue.map(w => w.totalRevenue);
     while (weeks.length < 5) {
-      weeks.unshift(280000); // Default value for older weeks
+      weeks.unshift(0);
     }
 
     res.json({
@@ -2720,22 +2590,27 @@ export const getDispatcherDashboard = async (req, res) => {
         totalVehicles,
         activeVehicles,
         vehiclesWithDriver,
+        trucksInUse,
 
         // Trailer metrics (flat structure for frontend compatibility)
         totalTrailers,
         activeTrailers,
         trailersInUse,
+        trailersOnTrips,
 
-        // Utilization metrics (nested structure for charts)
+        // Utilization = units held by a live trip/order / total units (0 when none).
+        // `active` keeps the In Service count for backward compatibility.
         truckUtilization: {
           active: activeVehicles,
+          inUse: trucksInUse,
           total: totalVehicles,
-          percentage: totalVehicles > 0 ? Math.round((activeVehicles / totalVehicles) * 100) : 0
+          percentage: totalVehicles > 0 ? Math.round((trucksInUse / totalVehicles) * 100) : 0
         },
         trailerUtilization: {
           active: activeTrailers,
+          inUse: trailersOnTrips,
           total: totalTrailers,
-          percentage: totalTrailers > 0 ? Math.round((activeTrailers / totalTrailers) * 100) : 0
+          percentage: totalTrailers > 0 ? Math.round((trailersOnTrips / totalTrailers) * 100) : 0
         },
 
         // Driver metrics
