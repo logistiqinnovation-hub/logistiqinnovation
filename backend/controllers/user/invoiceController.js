@@ -307,6 +307,30 @@ export const createInvoice = async (req, res) => {
   }
 };
 
+// Invoice.amount is stored as a String. Older/auto-generated invoices can hold
+// "0", "", or a formatted value like "1,500.00", which the UI rendered as $0.00
+// while other screens summed different fields. Resolve one numeric amount per
+// invoice so the row and the totals always use the same number.
+const toAmount = (value) => {
+  if (value === null || value === undefined) return 0;
+  if (typeof value === 'number') return Number.isFinite(value) ? value : 0;
+  const n = parseFloat(String(value).replace(/[^0-9.-]/g, ''));
+  return Number.isFinite(n) ? n : 0;
+};
+
+export const resolveInvoiceAmount = (inv = {}) => {
+  const stored = toAmount(inv.amount);
+  if (stored > 0) return stored;
+  const tax = toAmount(inv.taxAmount) || (toAmount(inv.gst) + toAmount(inv.pst));
+  const fromSubtotal = toAmount(inv.subtotal) + tax;
+  if (toAmount(inv.subtotal) > 0) return fromSubtotal;
+  const fromLines = (inv.serviceBreakdown || []).reduce((sum, line) => sum + toAmount(line?.amount), 0);
+  if (fromLines > 0) return fromLines + tax;
+  const order = inv.orderId && typeof inv.orderId === 'object' ? inv.orderId : null;
+  if (order) return toAmount(order.totalAmount) || toAmount(order.rate);
+  return 0;
+};
+
 export const listInvoices = async (req, res) => {
   try {
     // Get company filter
@@ -330,7 +354,7 @@ export const listInvoices = async (req, res) => {
       .populate('company', 'companyName address contactEmail contactPhone taxNumber logoUrl invoiceNotes')
       .populate({
         path: 'orderId',
-        select: 'orderNumber customerOrderNo tripNo orderDate pickupLocation deliveryLocation pickupDate pickupTime deliveryDate deliveryTime pickupRefNo deliveryRefNo dropOffNumber commodity noOfPackages noOfPackagesType weight weightUnit dimensions equipment shipper receiver stops receiverStops invoiceNotes invoiceInstructions sendToFactor customerAddress customerCity customerProvince customerPostalCode customerCountry customerPrimaryPhone customerContact payableEmail driver coDriver truck trailer',
+        select: 'orderNumber customerOrderNo tripNo orderDate pickupLocation deliveryLocation pickupDate pickupTime deliveryDate deliveryTime pickupRefNo deliveryRefNo dropOffNumber commodity noOfPackages noOfPackagesType weight weightUnit dimensions equipment shipper receiver stops receiverStops invoiceNotes invoiceInstructions sendToFactor customerAddress customerCity customerProvince customerPostalCode customerCountry customerPrimaryPhone customerContact payableEmail driver coDriver truck trailer totalAmount rate',
         populate: [
           {
             path: 'driver',
@@ -356,6 +380,8 @@ export const listInvoices = async (req, res) => {
     const invoicesWithSignedUrls = await Promise.all(
       invoices.map(async (invoice) => {
         const invoiceObj = invoice.toObject();
+        invoiceObj.storedAmount = invoiceObj.amount;
+        invoiceObj.amount = resolveInvoiceAmount(invoiceObj);
         
         // Generate signed URL for company logo if it exists
         if (invoiceObj.company && invoiceObj.company.logoUrl) {
@@ -371,7 +397,15 @@ export const listInvoices = async (req, res) => {
       })
     );
 
-    res.json({ success: true, data: invoicesWithSignedUrls });
+    // Totals computed from the same resolved amounts as each row
+    const summary = invoicesWithSignedUrls.reduce((acc, inv) => {
+      acc.totalAmount += inv.amount;
+      if (inv.status === 'paid') { acc.paidAmount += inv.amount; acc.paidCount += 1; }
+      if (inv.status === 'pending') { acc.pendingAmount += inv.amount; acc.pendingCount += 1; }
+      return acc;
+    }, { totalAmount: 0, paidAmount: 0, pendingAmount: 0, paidCount: 0, pendingCount: 0 });
+
+    res.json({ success: true, data: invoicesWithSignedUrls, summary });
   } catch (err) {
     res.status(500).json({ success: false, data: err.message });
   }
@@ -390,7 +424,7 @@ export const getInvoiceById = async (req, res) => {
       .populate('company', 'companyName address contactEmail contactPhone taxNumber logoUrl invoiceNotes')
       .populate({
         path: 'orderId',
-        select: 'orderNumber customerOrderNo tripNo orderDate pickupLocation deliveryLocation pickupDate pickupTime deliveryDate deliveryTime pickupRefNo deliveryRefNo dropOffNumber commodity noOfPackages noOfPackagesType weight weightUnit dimensions equipment shipper receiver stops receiverStops invoiceNotes invoiceInstructions sendToFactor customerAddress customerCity customerProvince customerPostalCode customerCountry customerPrimaryPhone customerContact payableEmail driver coDriver truck trailer',
+        select: 'orderNumber customerOrderNo tripNo orderDate pickupLocation deliveryLocation pickupDate pickupTime deliveryDate deliveryTime pickupRefNo deliveryRefNo dropOffNumber commodity noOfPackages noOfPackagesType weight weightUnit dimensions equipment shipper receiver stops receiverStops invoiceNotes invoiceInstructions sendToFactor customerAddress customerCity customerProvince customerPostalCode customerCountry customerPrimaryPhone customerContact payableEmail driver coDriver truck trailer totalAmount rate',
         populate: [
           {
             path: 'driver',
@@ -454,6 +488,8 @@ export const getInvoiceById = async (req, res) => {
 
     // Generate signed URL for company logo if it exists
     const invoiceObj = invoice.toObject();
+    invoiceObj.storedAmount = invoiceObj.amount;
+    invoiceObj.amount = resolveInvoiceAmount(invoiceObj);
     if (invoiceObj.company && invoiceObj.company.logoUrl) {
       try {
         invoiceObj.company.logoUrl = await generateSignedUrl(invoiceObj.company.logoUrl);

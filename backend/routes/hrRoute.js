@@ -878,6 +878,13 @@ hrRoute.get(
   authorizeRoles('admin', 'superadmin', 'hr', 'accountant'),
   getInvoiceById
 );
+// Alias: frontend axios/api/invoice.ts calls hr/list-invoice/:id
+hrRoute.get(
+  '/list-invoice/:id',
+  authMiddleware,
+  authorizeRoles('admin', 'superadmin', 'hr', 'accountant'),
+  getInvoiceById
+);
 hrRoute.put(
   '/update-invoice/:id',
   authMiddleware,
