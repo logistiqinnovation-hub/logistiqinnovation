@@ -1,6 +1,25 @@
 import Order from "../../models/orderModel.js";
 import { Vehicle } from "../../models/driver/vehicleModel.js";
+import Trip from "../../models/tripModel.js";
 import { getUserCompanyId } from "../../utils/companyFilter.js";
+
+// Date range for orderDate. A date-only endDate (YYYY-MM-DD) includes that whole day.
+const buildDateRange = (startDate, endDate) => {
+  if (!startDate && !endDate) return null;
+  const range = {};
+  if (startDate) {
+    const start = new Date(startDate);
+    if (!isNaN(start)) range.$gte = start;
+  }
+  if (endDate) {
+    const end = new Date(endDate);
+    if (!isNaN(end)) {
+      if (/^\d{4}-\d{2}-\d{2}$/.test(String(endDate))) end.setUTCHours(23, 59, 59, 999);
+      range.$lte = end;
+    }
+  }
+  return Object.keys(range).length ? range : null;
+};
 
 /**
  * Get Revenue Per Mile analytics for all vehicles
@@ -32,81 +51,57 @@ export const getRevenuePerMile = async (req, res) => {
       });
     }
 
-    // Build filter for orders
-    const orderFilter = {
-      // Include all orders with assigned trucks (removed strict status filter to get all data)
-      truck: { $exists: true, $ne: null }
-    };
+    const companyScope = isSuperadmin ? {} : { company: companyId };
+    const orderDateRange = buildDateRange(startDate, endDate);
 
-    if (!isSuperadmin) {
-      orderFilter.company = companyId;
-    }
+    // Orders in scope (any truck; the truck may also come from the order's trip)
+    const orderFilter = { ...companyScope };
+    if (orderDateRange) orderFilter.orderDate = orderDateRange;
 
-    // Filter by specific vehicle if provided
-    if (vehicleId) {
-      orderFilter.truck = vehicleId;
-    }
+    const vehicleFilter = { ...companyScope };
+    if (vehicleId) vehicleFilter._id = vehicleId;
 
-    // Filter by date range
-    if (startDate || endDate) {
-      orderFilter.orderDate = {};
-      if (startDate) {
-        orderFilter.orderDate.$gte = new Date(startDate);
-      }
-      if (endDate) {
-        orderFilter.orderDate.$lte = new Date(endDate);
-      }
-    }
+    // Every truck of the company is listed (with zeros when it has no orders yet).
+    // Before, only trucks referenced by an order's own `truck` field appeared, so
+    // the page said "No trucks found" whenever trucks were assigned on trips.
+    const [vehicles, orders, trips] = await Promise.all([
+      Vehicle.find(vehicleFilter).select('unitNumber plateNumber internalId make model').lean(),
+      Order.find(orderFilter).select('truck distance totalAmount orderNumber status').lean(),
+      Trip.find({ ...companyScope, truck: { $ne: null }, 'orders.0': { $exists: true } })
+        .select('truck orders updatedAt').sort({ updatedAt: 1 }).lean(),
+    ]);
 
-    console.log('🔍 Order filter:', JSON.stringify(orderFilter));
-
-    // Fetch orders with truck information
-    const orders = await Order.find(orderFilter)
-      .populate('truck', 'unitNumber plateNumber internalId make model')
-      .lean();
-
-    console.log(`📊 Found ${orders.length} orders with trucks assigned`);
-    
-    // Debug: Log first few orders
-    if (orders.length > 0) {
-      console.log('Sample order:', {
-        orderNumber: orders[0].orderNumber,
-        truck: orders[0].truck,
-        distance: orders[0].distance,
-        totalAmount: orders[0].totalAmount,
-        status: orders[0].status
+    // order id -> truck id from trips (later trips win)
+    const tripTruckByOrder = new Map();
+    trips.forEach((trip) => {
+      (trip.orders || []).forEach((orderId) => {
+        if (orderId) tripTruckByOrder.set(orderId.toString(), trip.truck.toString());
       });
-    }
+    });
 
-    // Group orders by truck and calculate metrics
     const vehicleMetrics = {};
+    vehicles.forEach((truck) => {
+      const truckId = truck._id.toString();
+      vehicleMetrics[truckId] = {
+        vehicleId: truckId,
+        unitNumber: truck.unitNumber || truck.internalId || 'N/A',
+        plateNumber: truck.plateNumber || 'N/A',
+        make: truck.make || '',
+        model: truck.model || '',
+        totalMiles: 0,
+        totalRevenue: 0,
+        orderCount: 0
+      };
+    });
 
-    orders.forEach(order => {
-      if (!order.truck || !order.truck._id) return; // Skip orders without truck assignment
-
-      const truckId = order.truck._id.toString();
-      
-      if (!vehicleMetrics[truckId]) {
-        vehicleMetrics[truckId] = {
-          vehicleId: truckId,
-          unitNumber: order.truck.unitNumber || order.truck.internalId || 'N/A',
-          plateNumber: order.truck.plateNumber || 'N/A',
-          make: order.truck.make || '',
-          model: order.truck.model || '',
-          totalMiles: 0,
-          totalRevenue: 0,
-          orderCount: 0
-        };
-      }
-
-      // Add distance (convert to miles if needed, assuming distance is in miles)
-      const distance = order.distance || 0;
-      vehicleMetrics[truckId].totalMiles += distance;
-
-      // Add revenue
-      const revenue = order.totalAmount || 0;
-      vehicleMetrics[truckId].totalRevenue += revenue;
-
+    let ordersWithTrucks = 0;
+    orders.forEach((order) => {
+      const truckId = order.truck ? order.truck.toString() : tripTruckByOrder.get(order._id.toString());
+      if (!truckId || !vehicleMetrics[truckId]) return; // no truck, or truck outside scope/deleted
+      ordersWithTrucks += 1;
+      // distance is stored in miles on the order
+      vehicleMetrics[truckId].totalMiles += Number(order.distance) || 0;
+      vehicleMetrics[truckId].totalRevenue += Number(order.totalAmount) || 0;
       vehicleMetrics[truckId].orderCount += 1;
     });
 
@@ -116,8 +111,8 @@ export const getRevenuePerMile = async (req, res) => {
       revenuePerMile: vehicle.totalMiles > 0 ? vehicle.totalRevenue / vehicle.totalMiles : 0
     }));
 
-    // Sort by revenue per mile (highest first)
-    vehicleRevenueData.sort((a, b) => b.revenuePerMile - a.revenuePerMile);
+    // Sort by revenue per mile (highest first), then revenue
+    vehicleRevenueData.sort((a, b) => (b.revenuePerMile - a.revenuePerMile) || (b.totalRevenue - a.totalRevenue));
 
     // Calculate overall summary
     const totalRevenue = vehicleRevenueData.reduce((sum, v) => sum + v.totalRevenue, 0);
@@ -132,7 +127,7 @@ export const getRevenuePerMile = async (req, res) => {
     });
 
     // Calculate monthly trend (last 6 months)
-    const monthlyTrend = await calculateMonthlyTrend(orderFilter, isSuperadmin, companyId);
+    const monthlyTrend = await calculateMonthlyTrend(orderFilter, isSuperadmin, companyId, tripTruckByOrder);
 
     res.json({
       success: true,
@@ -148,7 +143,7 @@ export const getRevenuePerMile = async (req, res) => {
         monthlyTrend,
         debug: {
           totalOrdersFound: orders.length,
-          ordersWithTrucks: orders.filter(o => o.truck).length
+          ordersWithTrucks
         }
       }
     });
@@ -165,7 +160,7 @@ export const getRevenuePerMile = async (req, res) => {
 /**
  * Calculate monthly trend for revenue per mile
  */
-async function calculateMonthlyTrend(baseFilter, isSuperadmin, companyId) {
+async function calculateMonthlyTrend(baseFilter, isSuperadmin, companyId, tripTruckByOrder = new Map()) {
   try {
     const monthlyData = [];
     const now = new Date();
@@ -176,7 +171,6 @@ async function calculateMonthlyTrend(baseFilter, isSuperadmin, companyId) {
       const monthEnd = new Date(now.getFullYear(), now.getMonth() - i + 1, 0, 23, 59, 59);
 
       const monthFilter = {
-        truck: { $exists: true, $ne: null }, // Ensure truck exists
         orderDate: {
           $gte: monthStart,
           $lte: monthEnd
@@ -187,7 +181,9 @@ async function calculateMonthlyTrend(baseFilter, isSuperadmin, companyId) {
         monthFilter.company = companyId;
       }
 
-      const monthOrders = await Order.find(monthFilter).lean();
+      // Orders with a truck on the order itself or on its trip
+      const monthOrders = (await Order.find(monthFilter).select('truck distance totalAmount').lean())
+        .filter((order) => order.truck || tripTruckByOrder.has(order._id.toString()));
 
       let totalRevenue = 0;
       let totalMiles = 0;
@@ -247,9 +243,13 @@ export const getVehicleRevenuePerMile = async (req, res) => {
       });
     }
 
-    // Build filter for orders
+    // Orders on this truck: set on the order itself, or on the order's trip
+    const tripOrderIds = await Trip.distinct('orders', {
+      truck: vehicle._id,
+      ...(isSuperadmin ? {} : { company: companyId })
+    });
     const orderFilter = {
-      truck: vehicleId
+      $or: [{ truck: vehicle._id }, { truck: null, _id: { $in: tripOrderIds } }]
     };
 
     if (!isSuperadmin) {
@@ -257,15 +257,8 @@ export const getVehicleRevenuePerMile = async (req, res) => {
     }
 
     // Filter by date range
-    if (startDate || endDate) {
-      orderFilter.orderDate = {};
-      if (startDate) {
-        orderFilter.orderDate.$gte = new Date(startDate);
-      }
-      if (endDate) {
-        orderFilter.orderDate.$lte = new Date(endDate);
-      }
-    }
+    const orderDateRange = buildDateRange(startDate, endDate);
+    if (orderDateRange) orderFilter.orderDate = orderDateRange;
 
     // Fetch orders for this vehicle
     const orders = await Order.find(orderFilter).lean();
