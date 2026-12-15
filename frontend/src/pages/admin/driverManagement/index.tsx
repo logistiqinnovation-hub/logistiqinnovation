@@ -210,7 +210,7 @@ const Index = () => {
       bgColor: 'bg-[var(--accent-green)]/10',
       iconColor: 'text-[var(--accent-green)]',
       cardBg: 'bg-card',
-      path: `${basePath}/attendence`
+      path: `${basePath}/attendance`
     },
   ];
 
@@ -243,7 +243,7 @@ const Index = () => {
       icon: Clock,
       bgColor: 'bg-[var(--accent-green)]/10',
       iconColor: 'text-[var(--accent-green)]',
-      path: `${basePath}/attendence`
+      path: `${basePath}/attendance`
     },
     {
       id: 'portfolio',

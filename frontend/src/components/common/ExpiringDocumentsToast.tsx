@@ -57,14 +57,14 @@ const ExpiringDocumentsToast: React.FC<ExpiringDocumentsToastProps> = ({
     }
   }, [visible, onClose]);
 
-  console.log("isOpen............",isOpen)
-
   if (!visible || !isOpen || count === 0) {
     return null;
   }
 
   return (
-    <div className="fixed top-4 right-4 z-[9999] max-w-md w-full animate-slide-in">
+    // Bottom-right, above the AI assistant button, and under modals (z-50), so it never
+    // covers the page header's primary buttons (e.g. Add Attendance).
+    <div className="fixed bottom-24 right-4 z-40 max-w-md w-[calc(100%-2rem)] animate-slide-in">
       <div className="bg-card rounded-lg shadow-xl border-l-4 border-orange-500 overflow-hidden">
         <div className="p-4">
           <div className="flex items-start justify-between">

@@ -155,7 +155,7 @@ export const useQuickActions = () => {
             type: 'navigation',
             title: 'Attendance',
             description: 'View attendance records',
-            path: '/Management/attendence',
+            path: '/Management/attendance',
             icon: <FileText size={16} />,
             keywords: ['attendance', 'time', 'clock'],
             roles: ['hr']
@@ -695,7 +695,7 @@ export const useQuickActions = () => {
             type: 'navigation',
             title: 'Attendance Tracking',
             description: 'Track attendance',
-            path: '/Management/attendence',
+            path: '/Management/attendance',
             icon: <UserCheck size={16} />,
             keywords: ['hr', 'attendance', 'time', 'tracking'],
             roles: ['hr']
