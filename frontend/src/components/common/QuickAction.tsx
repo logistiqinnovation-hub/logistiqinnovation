@@ -389,11 +389,11 @@ export const useQuickActions = () => {
         {
             id: 'dispatch-orders',
             type: 'navigation',
-            title: 'Order List',
-            description: 'View order list',
-            path: '/dispatch/order-list',
+            title: 'Trips',
+            description: 'View trips and orders',
+            path: '/dispatch/trips',
             icon: <FileText size={16} />,
-            keywords: ['orders', 'list', 'dispatch'],
+            keywords: ['trips', 'orders', 'list', 'dispatch'],
             roles: ['dispatch']
         },
         {

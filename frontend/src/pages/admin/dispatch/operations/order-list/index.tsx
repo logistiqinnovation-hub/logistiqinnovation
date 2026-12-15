@@ -1273,7 +1273,7 @@ const OrderList = () => {
   return (
     <div className="p-6 bg-main min-h-screen">
       <div className="mb-6 flex items-center justify-between">
-        <h1 className="text-2xl font-bold text-[var(--accent-navyblue)]">Order List</h1>
+        <h1 className="text-2xl font-bold text-[var(--accent-navyblue)]">Trips</h1>
         <div className="flex items-center gap-2">
         <button
           onClick={handleDownloadOrdersReport}
@@ -1490,10 +1490,10 @@ const OrderList = () => {
           ref={bottomScrollRef}
           className="overflow-x-auto table-container-hidden-scrollbar"
         >
-          <table className="w-full">
+          <table className="w-full table-nowrap-head">
             <thead className="bg-card border-b border-theme">
               <tr>
-                <th className="px-4 py-3 text-left text-xs font-semibold text-[var(--accent-navyblue)] uppercase w-10">
+                <th className="px-4 py-3 text-left text-xs font-semibold text-[var(--accent-navyblue)] uppercase w-12 min-w-12 max-w-12 sticky-col-left" style={{ boxShadow: 'none' }}>
                   <input
                     type="checkbox"
                     className="w-4 h-4 rounded accent-blue-600"
@@ -1505,7 +1505,7 @@ const OrderList = () => {
                     title="Select all"
                   />
                 </th>
-                <th className="px-4 py-3 text-left text-xs font-semibold text-[var(--accent-navyblue)] uppercase tracking-wider">
+                <th className="px-4 py-3 text-left text-xs font-semibold text-[var(--accent-navyblue)] uppercase tracking-wider sticky-col-left" style={{ left: '3rem' }}>
                   Load #
                 </th>
                 <th className="px-4 py-3 text-left text-xs font-semibold text-[var(--accent-navyblue)] uppercase tracking-wider">
@@ -1586,7 +1586,7 @@ const OrderList = () => {
                 <th className="px-4 py-3 text-left text-xs font-semibold text-[var(--accent-navyblue)] uppercase tracking-wider">
                   Documents
                 </th>
-                <th className="px-4 py-3 text-left text-xs font-semibold text-[var(--accent-navyblue)] uppercase tracking-wider">
+                <th className="px-4 py-3 text-left text-xs font-semibold text-[var(--accent-navyblue)] uppercase tracking-wider sticky-col-right">
                   Actions
                 </th>
               </tr>
@@ -1595,15 +1595,19 @@ const OrderList = () => {
               {loading ? (
                 <tr>
                   <td colSpan={29} className="px-6 py-12 text-center text-secondary">
-                    <div className="animate-spin rounded-full h-8 w-8 border-b-2 mx-auto" style={{ borderBottomColor: PRIMARY_COLOR }}></div>
-                    <p className="mt-2">Loading orders...</p>
+                    <div className="table-state flex-col">
+                      <div className="animate-spin rounded-full h-8 w-8 border-b-2 mx-auto" style={{ borderBottomColor: PRIMARY_COLOR }}></div>
+                      <p className="mt-2">Loading trips...</p>
+                    </div>
                   </td>
                 </tr>
               ) : paginatedOrders.length === 0 ? (
                 <tr>
                   <td colSpan={29} className="px-6 py-12 text-center text-secondary">
-                    <p className="text-lg font-medium">No orders found</p>
-                    <p className="text-sm">Create a new order to get started</p>
+                    <div className="table-state flex-col">
+                      <p className="text-lg font-medium">No orders found</p>
+                      <p className="text-sm">Create a new order to get started</p>
+                    </div>
                   </td>
                 </tr>
               ) : (
@@ -1687,7 +1691,7 @@ const OrderList = () => {
                   return (
                     <tr
                       key={order.id}
-                      className={`hover:bg-[rgba(255,255,255,0.03)] cursor-pointer transition-colors ${selectedOrderIds.has(order.id) ? 'bg-blue-50/20' : ''}`}
+                      className={`hover:bg-[rgba(255,255,255,0.03)] cursor-pointer transition-colors ${selectedOrderIds.has(order.id) ? 'bg-[rgba(0,209,255,0.06)]' : ''}`}
                       onClick={async () => {
                         // Open sidebar in edit mode
                         try {
@@ -1704,7 +1708,7 @@ const OrderList = () => {
                         }
                       }}
                     >
-                      <td className="px-4 py-4 whitespace-nowrap w-10" onClick={(e) => e.stopPropagation()}>
+                      <td className="px-4 py-4 whitespace-nowrap w-12 min-w-12 max-w-12 sticky-col-left" style={{ boxShadow: 'none' }} onClick={(e) => e.stopPropagation()}>
                         <input
                           type="checkbox"
                           className="w-4 h-4 rounded accent-blue-600"
@@ -1717,7 +1721,7 @@ const OrderList = () => {
                           }}
                         />
                       </td>
-                      <td className="px-4 py-4 whitespace-nowrap text-sm text-primary">
+                      <td className="px-4 py-4 whitespace-nowrap text-sm text-primary sticky-col-left" style={{ left: '3rem' }}>
                         {loadNumber}
                       </td>
                       <td className="px-4 py-4 whitespace-nowrap text-sm text-primary">
@@ -1885,13 +1889,13 @@ const OrderList = () => {
                           </span>
                         ) : (order as any).driverAcceptanceStatus === 'rejected' ? (
                           <span
-                            className="inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-semibold bg-red-100 text-red-700 cursor-help"
+                            className="inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-semibold bg-red-500/10 text-red-400 cursor-help"
                             title={(order as any).driverRejectionReason ? `Reason: ${(order as any).driverRejectionReason}` : 'Driver rejected this assignment'}
                           >
                             <FaTimes size={10} /> Rejected
                           </span>
                         ) : (order as any).driver ? (
-                          <span className="inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-semibold bg-yellow-100 text-yellow-700" title="Awaiting driver response">
+                          <span className="inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-semibold bg-amber-500/10 text-amber-400" title="Awaiting driver response">
                             <FaExclamationCircle size={10} /> Pending
                           </span>
                         ) : (
@@ -1941,7 +1945,7 @@ const OrderList = () => {
                           );
                         })()}
                       </td>
-                      <td className="px-4 py-3 whitespace-nowrap">
+                      <td className="px-4 py-3 whitespace-nowrap sticky-col-right" onClick={(e) => e.stopPropagation()}>
                         {/* The only Delete button lived in an Order Details popup that nothing opened */}
                         <button
                           onClick={(e) => {
