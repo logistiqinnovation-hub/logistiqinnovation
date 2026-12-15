@@ -5,6 +5,9 @@ import { getUserCompanyId } from "../../utils/companyFilter.js";
 import { getCombinedFilter } from "../../utils/trialDataFilter.js";
 import { CompanyDocument } from "../../models/companyDocumentModel.js";
 import { Attendance } from "../../models/hr/attendanceModel.js";
+import { UserSession } from "../../models/hr/userSessionModel.js";
+import { attendanceDateFor } from "../../utils/companyTime.js";
+import { employeeRoleFilter, ATTENDANCE_TRACKED_ROLES } from "../../utils/employeeScope.js";
 import Issue from "../../models/issueModel.js";
 import VehicleDocuments from "../../models/driver/vehicleDocumentsModel.js";
 
@@ -97,17 +100,16 @@ export const getHRDashboard = async (req, res) => {
       role: 'driver'
     });
 
-    // Total Employees (all users except admin/superadmin/driver/reporter)
+    // Total Employees: same definition as the Employees list and Attendance page
+    // (utils/employeeScope.js). It used to also count contacts and customers, and
+    // skip reporters, so HR Home showed more than the Employees list.
     const totalEmployees = await User.countDocuments({
       ...userFilter,
-      role: { $nin: ['admin', 'superadmin','driver','reporter'] }
+      role: employeeRoleFilter()
     });
 
     // Total Office Employees (non-driver employees)
-    const totalOfficeEmployees = await User.countDocuments({
-      ...userFilter,
-      role: { $nin: ['admin', 'superadmin','driver','reporter'] }
-    });
+    const totalOfficeEmployees = totalEmployees;
 
     // Active Drivers (drivers with status 'active')
     const activeDrivers = await User.countDocuments({
@@ -165,7 +167,7 @@ export const getHRDashboard = async (req, res) => {
     // New Employees This Month (office employees only, excluding drivers)
     const newEmployeesThisMonth = await User.countDocuments({
       ...userFilter,
-      role: { $nin: ['admin', 'superadmin', 'driver', 'reporter'] },
+      role: employeeRoleFilter(),
       createdAt: {
         $gte: startOfMonth,
         $lte: endOfMonth
@@ -288,27 +290,35 @@ export const getHRDashboard = async (req, res) => {
     }
 
     // Attendance - Present Today
-    const todayStart = new Date();
-    todayStart.setHours(0, 0, 0, 0);
-    const todayEnd = new Date();
-    todayEnd.setHours(23, 59, 59, 999);
-
+    // Same rule as the Attendance Tracking page: a present/late record for today's
+    // calendar day in the company time zone, or an open work session, counted once
+    // per person and only for attendance-tracked roles. Attendance dates are stored
+    // as UTC midnight of the local day; the old server-midnight range missed them
+    // from the evening on and ignored 'late' and logged-in people.
     let presentToday = 0;
-    const attendanceFilter = {
-      date: {
-        $gte: todayStart,
-        $lte: todayEnd
-      },
-      status: 'present'
-    };
-
-    if (isSuperadmin) {
-      presentToday = await Attendance.countDocuments(attendanceFilter);
-    } else if (hasValidCompany && companyId) {
-      attendanceFilter.company = companyId;
-      presentToday = await Attendance.countDocuments(attendanceFilter);
-    } else {
-      presentToday = 0;
+    if (isSuperadmin || (hasValidCompany && companyId)) {
+      const todayStart = attendanceDateFor(new Date());
+      const todayEnd = new Date(todayStart.getTime() + 24 * 3600 * 1000 - 1);
+      const scope = isSuperadmin ? {} : { company: companyId };
+      const [presentRecords, activeSessions] = await Promise.all([
+        Attendance.find({
+          ...scope,
+          date: { $gte: todayStart, $lte: todayEnd },
+          status: { $in: ['present', 'late'] }
+        }).select('employee').lean(),
+        UserSession.find({ ...scope, isActive: true }).select('user').lean()
+      ]);
+      const candidateIds = [
+        ...presentRecords.map((r) => r.employee),
+        ...activeSessions.map((s) => s.user)
+      ].filter(Boolean);
+      if (candidateIds.length) {
+        const trackedIds = await User.distinct('_id', {
+          _id: { $in: candidateIds },
+          role: { $in: ATTENDANCE_TRACKED_ROLES }
+        });
+        presentToday = trackedIds.length;
+      }
     }
 
     // Employee Portfolio - Completed (count active employees with essential fields)

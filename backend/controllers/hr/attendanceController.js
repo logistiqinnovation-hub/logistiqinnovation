@@ -4,6 +4,7 @@ import { getUserCompanyId } from "../../utils/companyFilter.js";
 import { UserSession } from "../../models/hr/userSessionModel.js";
 import { closeDayBoundarySession, shouldAutoTrackLogin } from "../../services/attendanceTrackingService.js";
 import { attendanceDateFor, localDayKey, localHHmm } from "../../utils/companyTime.js";
+import { ATTENDANCE_TRACKED_ROLES } from "../../utils/employeeScope.js";
 
 const toStartOfDay = (d) => new Date(new Date(d).setHours(0,0,0,0));
 
@@ -41,10 +42,7 @@ export const listAttendance = async (req, res) => {
       filter.date = { $gte: start, $lte: end };
     }
     
-    const trackedRoles = [
-      'hr', 'dispatcher', 'Fleet Maintenance Manager', 'safety officer', 'Compliance Manager',
-      'accountant', 'Maintenance Crew (Mechanics)', 'admin'
-    ];
+    const trackedRoles = ATTENDANCE_TRACKED_ROLES;
     
     // When one employee is asked for (payroll), return their records whatever their role:
     // a manually added day for e.g. a salesperson used to be dropped here, so payroll showed nothing.
