@@ -23,6 +23,7 @@ import { listDriver } from '../../../../axios/api/distapcher';
 
 import type { ReactNode } from "react";
 import { formatDate, formatStatus } from "../../../../utils/displayFormat";
+import { formatSpeed } from '../../../../utils/units';
 
 interface SortHeaderProps {
     field: string;
@@ -1044,7 +1045,7 @@ const DriverList = () => {
                                                             {vehicle?.speed !== undefined && (
                                                                 <div>
                                                                     <label className="text-sm font-medium text-secondary">Speed</label>
-                                                                    <p className="text-sm text-primary font-medium">{vehicle.speed} km/h</p>
+                                                                    <p className="text-sm text-primary font-medium">{formatSpeed(vehicle.speed)}</p>
                                                                 </div>
                                                             )}
                                                             {vehicle?.fuelLevel !== undefined && (
@@ -1289,7 +1290,7 @@ const DriverList = () => {
                                                         {vehicle?.speed !== undefined && (
                                                             <div>
                                                                 <p className="text-sm text-secondary mb-1">Speed</p>
-                                                                <p className="font-medium text-primary">{vehicle.speed} km/h</p>
+                                                                <p className="font-medium text-primary">{formatSpeed(vehicle.speed)}</p>
                                                             </div>
                                                         )}
                                                         {vehicle?.fuelLevel !== undefined && (

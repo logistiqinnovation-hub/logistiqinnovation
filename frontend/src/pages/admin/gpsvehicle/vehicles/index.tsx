@@ -27,6 +27,7 @@ import { listOrder } from '../../../../axios/api/distapcher';
 
 import type { ReactNode } from "react";
 import { formatStatus } from "../../../../utils/displayFormat";
+import { formatSpeed } from '../../../../utils/units';
 
 interface SortHeaderProps {
     field: string;
@@ -905,7 +906,7 @@ const VehicleList = () => {
                                                     <div className="flex items-center space-x-2">
                                                         <Gauge className={`w-4 h-4 ${getSpeedColor(vehicle.speed, vehicle.status)}`} />
                                                         <span className={`text-sm font-medium ${getSpeedColor(vehicle.speed, vehicle.status)}`}>
-                                                            {vehicle.speed} km/h
+                                                            {formatSpeed(vehicle.speed)}
                                                         </span>
                                                     </div>
                                                 </td>
@@ -1136,7 +1137,7 @@ const VehicleList = () => {
                                                     <div>
                                                         <label className="text-sm font-medium text-secondary">Speed</label>
                                                         <p className={`text-sm font-medium ${getSpeedColor(selectedVehicle.speed, selectedVehicle.status)}`}>
-                                                            {selectedVehicle.speed} km/h
+                                                            {formatSpeed(selectedVehicle.speed)}
                                                         </p>
                                                     </div>
                                                     <div>
@@ -1578,7 +1579,7 @@ const VehicleList = () => {
                                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                             <div>
                                                 <p className="text-sm text-secondary mb-1">Current Speed</p>
-                                                <p className="font-medium text-primary">{selectedVehicle.speed} km/h</p>
+                                                <p className="font-medium text-primary">{formatSpeed(selectedVehicle.speed)}</p>
                                             </div>
                                             <div>
                                                 <p className="text-sm text-secondary mb-1">Fuel Level</p>

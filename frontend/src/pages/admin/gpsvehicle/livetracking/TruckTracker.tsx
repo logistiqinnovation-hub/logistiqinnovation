@@ -5,6 +5,7 @@ import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import { getSocket } from "../../../../socket/socketClient";
 import { getVehiclesWithTracking } from '../../../../axios/api/distapcher';
+import { formatSpeed } from '../../../../utils/units';
 
 // Fix for default marker icons in Leaflet
 delete (L.Icon.Default.prototype as any)._getIconUrl;
@@ -375,7 +376,7 @@ const ProfessionalTruckTracker: React.FC = () => {
                                             <div className="flex items-center justify-between text-secondary mt-2 pt-2 border-t border-theme">
                                                 <span className="flex items-center gap-1">
                                                     <Gauge className="w-3 h-3" />
-                                                    {v.speed} km/h
+                                                    {formatSpeed(v.speed)}
                                                 </span>
                                                 <span className="flex items-center gap-1">
                                                     <Fuel className="w-3 h-3" />
@@ -412,6 +413,7 @@ const ProfessionalTruckTracker: React.FC = () => {
                     <TileLayer
                         attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
                         url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+                        className="dark-map-tiles"
                     />
                     <MapController center={mapCenter} zoom={mapZoom} />
 
@@ -455,7 +457,7 @@ const ProfessionalTruckTracker: React.FC = () => {
                                             </div>
                                             <div className="flex items-center justify-between">
                                                 <span className="text-secondary">Speed:</span>
-                                                <span className="font-medium">{vehicle.speed} km/h</span>
+                                                <span className="font-medium">{formatSpeed(vehicle.speed)}</span>
                                             </div>
                                             <div className="flex items-center justify-between">
                                                 <span className="text-secondary">Fuel:</span>
@@ -502,7 +504,7 @@ const ProfessionalTruckTracker: React.FC = () => {
                             </div>
                             <div className="flex items-center justify-between">
                                 <span className="text-secondary">Speed</span>
-                                <span className="font-medium">{selectedVehicle.speed} km/h</span>
+                                <span className="font-medium">{formatSpeed(selectedVehicle.speed)}</span>
                             </div>
                             <div className="flex items-center justify-between">
                                 <span className="text-secondary">Fuel</span>
