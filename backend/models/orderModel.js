@@ -431,6 +431,9 @@ const orderSchema = new mongoose.Schema(
     // Notes
     internalNotes: { type: String, default: '' },
     customerNotes: { type: String, default: '' },
+    // Who created / last changed the order (shown in the Audit Trail)
+    createdBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null },
+    updatedBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null },
     // Notes array (for Notes/Audit section)
     notes: [{
       id: { type: Number },

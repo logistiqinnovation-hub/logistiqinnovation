@@ -3917,14 +3917,22 @@ export const getAuditTrail = async (req, res) => {
       .populate('truck', 'plateNumber internalId unitNumber make model')
       .populate('trailer', 'plateNumber trailer unitNumber internalId')
       .populate('attachments.uploadedBy', 'name email')
+      .populate('createdBy', 'name email')
+      .populate('updatedBy', 'name email')
       .sort({ createdAt: -1 })
       .lean();
 
     const auditEntries = [];
 
     // Process each order to create audit entries
+    // Name of the user recorded on the order (createdBy/updatedBy are stamped from
+    // req.user since this change); older orders have none and stay 'System'.
+    const nameOf = (u) => (u && typeof u === 'object' ? (u.name || u.email) : null);
+
     for (const order of orders) {
       const orderName = `Order #${order.orderNumber || order._id}`;
+      const createdByName = nameOf(order.createdBy);
+      const updatedByName = nameOf(order.updatedBy);
       const customerName = order.customer?.name || 'Unknown Customer';
 
       // 1. Order Created entry
@@ -3932,7 +3940,7 @@ export const getAuditTrail = async (req, res) => {
         auditEntries.push({
           id: `${order._id}_created`,
           timestamp: order.createdAt,
-          user: 'System', // Can be enhanced to track creator from user session
+          user: createdByName || 'System',
           action: 'Created',
           entityType: 'Order',
           entityId: order.orderNumber || order._id.toString(),
@@ -3953,7 +3961,7 @@ export const getAuditTrail = async (req, res) => {
         const timeDiff = new Date(order.updatedAt).getTime() - new Date(order.createdAt).getTime();
         // If updated more than 1 minute after creation, it's a real update
         if (timeDiff > 60000) {
-          const updateUser = 'System'; // TODO: Track actual user who made the update
+          const updateUser = updatedByName || 'System';
           // Build changes list with meaningful updates
           const changes = [
             { field: 'Last Modified', oldValue: new Date(order.createdAt).toLocaleString(), newValue: new Date(order.updatedAt).toLocaleString() }
@@ -4059,7 +4067,7 @@ export const getAuditTrail = async (req, res) => {
           auditEntries.push({
             id: `${order._id}_assignment`,
             timestamp: assignmentDate,
-            user: 'System',
+            user: updatedByName || createdByName || 'System',
             action: 'Assigned',
             entityType: 'Order',
             entityId: order.orderNumber || order._id.toString(),
