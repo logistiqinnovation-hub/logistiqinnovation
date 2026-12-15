@@ -1168,12 +1168,22 @@ export const getAllOrders = async (req, res) => {
     }
 
     // Add status filter (supports single status or comma-separated multiple statuses)
+    // Matching is case-insensitive and accepts the UI's labels (e.g. COMPLETED,
+    // IN_PROGRESS, CONFIRMED) which used to match nothing.
     if (status) {
-      const statusArray = status.split(',').map(s => s.trim()).filter(s => s);
-      if (statusArray.length === 1) {
-        query.status = statusArray[0];
-      } else if (statusArray.length > 1) {
-        query.status = { $in: statusArray };
+      const STATUS_ALIASES = {
+        in_progress: ['in-delivery', 'in-progress'],
+        'in-progress': ['in-delivery', 'in-progress'],
+        confirmed: ['planned'],
+        cancelled: ['canceled', 'cancelled'],
+        canceled: ['canceled', 'cancelled'],
+      };
+      const escapeRegex = (v) => v.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      const statusArray = String(status).split(',').map(s => s.trim()).filter(s => s)
+        .flatMap(s => STATUS_ALIASES[s.toLowerCase()] || [s]);
+      const uniqueStatuses = [...new Set(statusArray.map(s => s.toLowerCase()))];
+      if (uniqueStatuses.length > 0) {
+        query.status = { $in: uniqueStatuses.map(s => new RegExp(`^${escapeRegex(s)}$`, 'i')) };
       }
     }
 

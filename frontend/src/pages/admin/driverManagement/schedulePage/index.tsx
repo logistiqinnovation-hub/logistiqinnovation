@@ -224,13 +224,20 @@ const UnifiedSchedulingPage = () => {
     return () => window.removeEventListener("storage", handleStorage);
   }, [fetchOrders]);
 
-  const scheduledOrders = orders.filter((order) => order.scheduledDate || order.pickupDate);
+  // Order statuses come back lowercase ('completed', 'in-delivery'); compare case-insensitively
+  const statusKey = (status?: string) => String(status || '').trim().toLowerCase().replace(/_/g, '-');
+  const isClosedOrder = (order: Order) => ['completed', 'delivered', 'canceled', 'cancelled'].includes(statusKey(order.status));
+  const completedCount = orders.filter((o) => ['completed', 'delivered'].includes(statusKey(o.status))).length;
+  const inProgressCount = orders.filter((o) => ['in-progress', 'in-delivery'].includes(statusKey(o.status))).length;
+  const scheduledOrders = orders.filter((order) => (order.scheduledDate || order.pickupDate) && !isClosedOrder(order));
 
   // Filter orders based on selected filters
   const filteredOrders = useMemo(() => {
     return orders.filter(order => {
       const driverMatch = driverFilter === 'all' || order.driverId === driverFilter || order.driver?._id === driverFilter;
-      const statusMatch = statusFilter === 'all' || order.status === statusFilter;
+      const statusMatch = statusFilter === 'all' || statusKey(order.status) === statusKey(statusFilter)
+        || (statusKey(statusFilter) === 'in-progress' && statusKey(order.status) === 'in-delivery')
+        || (statusKey(statusFilter) === 'confirmed' && statusKey(order.status) === 'planned');
       return driverMatch && statusMatch;
     });
   }, [orders, driverFilter, statusFilter]);
@@ -448,11 +455,11 @@ const UnifiedSchedulingPage = () => {
               <div className="text-xs text-accent">Scheduled Orders</div>
             </div>
             <div className="bg-gradient-to-br from-[var(--accent-green)]/10 to-[var(--accent-green)]/5 rounded-md p-3 border border-green-200">
-              <div className="text-xl font-bold text-[var(--accent-green)]">{orders.filter(o => o.status === 'COMPLETED').length}</div>
+              <div className="text-xl font-bold text-[var(--accent-green)]">{completedCount}</div>
               <div className="text-xs text-[var(--accent-green)]">Completed</div>
             </div>
             <div className="bg-gradient-to-br from-[var(--accent-purple)]/10 to-[var(--accent-purple)]/5 rounded-md p-3 border border-purple-200">
-              <div className="text-xl font-bold text-[var(--accent-purple)]">{orders.filter(o => o.status === 'IN_PROGRESS').length}</div>
+              <div className="text-xl font-bold text-[var(--accent-purple)]">{inProgressCount}</div>
               <div className="text-xs text-[var(--accent-purple)]">In Progress</div>
             </div>
           </div>
