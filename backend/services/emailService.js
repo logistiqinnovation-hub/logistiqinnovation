@@ -9,7 +9,11 @@ const createTransporter = () => {
   const smtpConfig = {
     host: process.env.SMTP_HOST,
     port: parseInt(process.env.SMTP_PORT || '587'),
-    secure: process.env.SMTP_SECURE === 'true', // true for 465, false for other ports
+    // true for 465, false for other ports. When SMTP_SECURE is not set, port 465 implies TLS
+    // (a 465 port with secure=false hangs/fails the handshake).
+    secure: process.env.SMTP_SECURE !== undefined && process.env.SMTP_SECURE !== ''
+      ? process.env.SMTP_SECURE === 'true'
+      : parseInt(process.env.SMTP_PORT || '587') === 465,
     auth: {
       user: process.env.SMTP_USER,
       pass: process.env.SMTP_PASS ? '***' : undefined, // Hide password in logs
@@ -42,10 +46,14 @@ const createTransporter = () => {
       user: smtpConfig.auth.user,
       pass: process.env.SMTP_PASS,
     },
-    debug: true, // Enable debug mode
-    logger: true // Enable logging
+    // SMTP protocol logging only when asked for (SMTP_DEBUG=true); it is very noisy
+    debug: process.env.SMTP_DEBUG === 'true',
+    logger: process.env.SMTP_DEBUG === 'true'
   });
 };
+
+/** Names of required SMTP env vars that are missing (for clear log messages). */
+const missingSmtpEnv = () => ['SMTP_HOST', 'SMTP_USER', 'SMTP_PASS'].filter((name) => !process.env[name]);
 
 /**
  * Send email notification to driver when assigned to a load
@@ -2401,8 +2409,10 @@ export const sendContactInquiryEmail = async ({ name: rawName, email: rawEmail, 
   const fleetSize = escapeHtml(rawFleet);
   const message = escapeHtml(rawMessage);
   try {
-    if (!process.env.SMTP_HOST || !process.env.SMTP_USER || !process.env.SMTP_PASS) {
-      return { success: false, message: 'SMTP configuration is incomplete.', error: 'SMTP_NOT_CONFIGURED' };
+    const missing = missingSmtpEnv();
+    if (missing.length) {
+      console.error(`❌ [EMAIL] Contact inquiry email not sent: missing env ${missing.join(', ')} (also used: SMTP_PORT, SMTP_SECURE, SMTP_FROM_EMAIL, CONTACT_INQUIRY_EMAIL)`);
+      return { success: false, message: `SMTP configuration is incomplete (missing ${missing.join(', ')}).`, error: 'SMTP_NOT_CONFIGURED' };
     }
 
     const transporter = createTransporter();
@@ -2455,7 +2465,7 @@ export const sendContactInquiryEmail = async ({ name: rawName, email: rawEmail, 
     `;
 
     const info = await transporter.sendMail({
-      from: `"Logistiq Website" <${process.env.SMTP_FROM_EMAIL || process.env.SMTP_USER}>`,
+      from: `"Logistiq Website" <${process.env.SMTP_FROM_EMAIL || process.env.SMTP_FROM || process.env.SMTP_USER}>`,
       to: process.env.CONTACT_INQUIRY_EMAIL || process.env.SMTP_USER,
       replyTo: rawEmail,
       subject: `Website Inquiry from ${rawName}${rawCompany ? ` — ${rawCompany}` : ''}${language === 'fr' ? ' [FR]' : ''}`,
@@ -2465,8 +2475,11 @@ export const sendContactInquiryEmail = async ({ name: rawName, email: rawEmail, 
     console.log('✅ [EMAIL] Contact inquiry email sent:', { from: email, messageId: info.messageId });
     return { success: true, messageId: info.messageId };
   } catch (error) {
-    console.error('❌ [EMAIL] Failed to send contact inquiry email:', error.message);
-    return { success: false, error: error.message };
+    console.error('❌ [EMAIL] Failed to send contact inquiry email:', {
+      message: error.message, code: error.code, command: error.command, responseCode: error.responseCode,
+      host: process.env.SMTP_HOST, port: process.env.SMTP_PORT || '587'
+    });
+    return { success: false, error: `${error.code ? error.code + ': ' : ''}${error.message}` };
   }
 };
 

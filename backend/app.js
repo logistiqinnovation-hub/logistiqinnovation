@@ -165,13 +165,18 @@ app.post("/api/v1/public/contact", async (req, res) => {
       ip: (req.headers["x-forwarded-for"] || req.socket?.remoteAddress || "").toString().split(",")[0].trim(),
     });
 
-    const result = await sendContactInquiryEmail({ name, email, company, fleetSize, message, language });
-    inquiry.emailSent = !!result.success;
-    if (!result.success) {
-      inquiry.emailError = (result.error || result.message || "unknown").toString().slice(0, 500);
-      console.error("❌ [CONTACT] Inquiry saved but notification email failed:", { id: inquiry._id.toString(), error: inquiry.emailError });
+    // Once the inquiry is stored, nothing about the email may fail the request
+    try {
+      const result = await sendContactInquiryEmail({ name, email, company, fleetSize, message, language });
+      inquiry.emailSent = !!result?.success;
+      if (!result?.success) {
+        inquiry.emailError = (result?.error || result?.message || "unknown").toString().slice(0, 500);
+        console.error("❌ [CONTACT] Inquiry saved but notification email failed:", { id: inquiry._id.toString(), error: inquiry.emailError });
+      }
+      await inquiry.save();
+    } catch (emailErr) {
+      console.error("❌ [CONTACT] Inquiry saved; email step failed:", { id: inquiry._id.toString(), error: emailErr?.message });
     }
-    await inquiry.save();
 
     res.json({ success: true, message: "Your message has been sent. We'll be in touch shortly." });
   } catch (error) {
