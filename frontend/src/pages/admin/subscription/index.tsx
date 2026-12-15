@@ -20,6 +20,7 @@ import {
   Truck,
 } from 'lucide-react';
 import { message, Modal, Button, Tag, Card, Spin, Tabs, Progress, Alert } from 'antd';
+import { formatDate } from '../../../utils/formatDate';
 import { getAllPlans, getMySubscription, getMySubscriptions, createCheckoutSession, cancelSubscription, getTrialStatus, verifyCheckoutSession, addExtraTrucksCheckout } from '../../../axios/api/subscription';
 
 interface Plan {
@@ -83,6 +84,24 @@ interface Subscription {
     remaining: number;
   };
 }
+
+type SubscriptionDisplayStatus = { key: 'overdue' | 'pending' | 'payment_failed' | 'active' | 'cancelled' | 'expired'; label: string; color: string };
+
+/** One status per subscription, with a fixed precedence:
+ *  cancelled/expired > overdue (past_due, or renewal date passed) > pending (status or payment) > active. */
+const getDisplayStatus = (sub: Pick<Subscription, 'status' | 'paymentStatus' | 'nextBillingDate' | 'planType'>): SubscriptionDisplayStatus => {
+  if (sub.status === 'cancelled') return { key: 'cancelled', label: 'Cancelled', color: 'default' };
+  if (sub.status === 'expired') return { key: 'expired', label: 'Expired', color: 'error' };
+  const renewalPassed =
+    sub.planType !== 'lifetime' &&
+    !!sub.nextBillingDate &&
+    !Number.isNaN(new Date(sub.nextBillingDate).getTime()) &&
+    new Date(sub.nextBillingDate).getTime() < Date.now();
+  if (sub.status === 'past_due' || renewalPassed) return { key: 'overdue', label: 'Renewal Overdue', color: 'error' };
+  if (sub.paymentStatus === 'failed') return { key: 'payment_failed', label: 'Payment Failed', color: 'error' };
+  if (sub.status === 'pending' || sub.paymentStatus === 'pending') return { key: 'pending', label: 'Pending', color: 'warning' };
+  return { key: 'active', label: 'Active', color: 'success' };
+};
 
 interface TrialStatus {
   hasActiveSubscription: boolean;
@@ -275,28 +294,16 @@ const SubscriptionPage = () => {
     }
   };
 
-  const getStatusColor = (status: string) => {
-    switch (status) {
-      case 'active':
-        return 'success';
-      case 'pending':
-        return 'warning';
-      case 'cancelled':
-        return 'default';
-      case 'expired':
-      case 'past_due':
-        return 'error';
-      default:
-        return 'default';
-    }
-  };
-
   const getStatusIcon = (status: string) => {
     switch (status) {
       case 'active':
         return <CheckCircle className="w-5 h-5 text-green-500" />;
       case 'pending':
         return <Clock className="w-5 h-5 text-yellow-500" />;
+      case 'overdue':
+      case 'past_due':
+      case 'payment_failed':
+        return <AlertCircle className="w-5 h-5 text-red-500" />;
       case 'cancelled':
       case 'expired':
         return <XCircle className="w-5 h-5 text-red-500" />;
@@ -548,14 +555,11 @@ const SubscriptionPage = () => {
                     <div>
                       <h2 className="text-2xl font-bold text-primary flex items-center gap-2">
                         Active Subscription
-                        {getStatusIcon(activeSubscription.status)}
+                        {getStatusIcon(getDisplayStatus(activeSubscription).key)}
                       </h2>
                       <div className="flex items-center gap-2 mt-1">
-                        <Tag color={getStatusColor(activeSubscription.status)}>
-                          {activeSubscription.status.toUpperCase()}
-                        </Tag>
-                        <Tag color={activeSubscription.paymentStatus === 'paid' ? 'success' : 'warning'}>
-                          {activeSubscription.paymentStatus.toUpperCase()}
+                        <Tag color={getDisplayStatus(activeSubscription).color}>
+                          {getDisplayStatus(activeSubscription).label.toUpperCase()}
                         </Tag>
                       </div>
                     </div>
@@ -602,15 +606,11 @@ const SubscriptionPage = () => {
                         <div className="flex items-center gap-2 mb-2">
                           <Calendar className="w-5 h-5 text-[#F59E0B]" />
                           <span className="text-primary text-sm font-medium">
-                            {new Date(activeSubscription.nextBillingDate).getTime() < Date.now() ? 'Renewal Overdue' : 'Next Billing'}
+                            {getDisplayStatus(activeSubscription).key === 'overdue' ? 'Renewal Was Due' : 'Next Billing'}
                           </span>
                         </div>
-                        <p className="text-primary text-xl font-bold">
-                          {new Date(activeSubscription.nextBillingDate).toLocaleDateString('en-US', {
-                            month: 'short',
-                            day: 'numeric',
-                            year: 'numeric'
-                          })}
+                        <p className={`text-xl font-bold ${getDisplayStatus(activeSubscription).key === 'overdue' ? 'text-[var(--accent-red)]' : 'text-primary'}`}>
+                          {formatDate(activeSubscription.nextBillingDate)}
                         </p>
                       </div>
                     )}
@@ -1097,16 +1097,13 @@ const SubscriptionPage = () => {
                       <div className="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-4">
                         <div className="flex-1">
                           <div className="flex items-center gap-3 mb-4">
-                            {getStatusIcon(sub.status)}
+                            {getStatusIcon(getDisplayStatus(sub).key)}
                             <h3 className="text-xl font-bold text-primary">
                               {typeof sub.plan === 'object'
                                 ? sub.plan?.planName
                                 : sub.planSnapshot?.planName || 'Plan'}
                             </h3>
-                            <Tag color={getStatusColor(sub.status)}>{sub.status.toUpperCase()}</Tag>
-                            <Tag color={sub.paymentStatus === 'paid' ? 'success' : 'warning'}>
-                              {sub.paymentStatus.toUpperCase()}
-                            </Tag>
+                            <Tag color={getDisplayStatus(sub).color}>{getDisplayStatus(sub).label.toUpperCase()}</Tag>
                           </div>
                           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                             <div className="bg-[rgba(17,131,224,0.06)] rounded-lg p-3 border border-[rgba(17,131,224,0.15)]">
