@@ -309,14 +309,14 @@ const InvoiceList = () => {
                 <th className="p-4 text-left font-semibold whitespace-nowrap text-[var(--accent-navyblue)]">Invoice Date</th>
                 <th className="p-4 text-left font-semibold whitespace-nowrap text-[var(--accent-navyblue)]">Due Date</th>
                 <th className="p-4 text-left font-semibold whitespace-nowrap text-[var(--accent-navyblue)]">Payment Date</th>
-                <th className="p-4 text-center font-semibold whitespace-nowrap text-[var(--accent-navyblue)]">Actions</th>
+                <th className="p-4 text-center font-semibold whitespace-nowrap text-[var(--accent-navyblue)] sticky-col-right">Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[rgba(255,255,255,0.06)]">
               {loading ? (
                 <tr>
                   <td className="p-8 text-center text-secondary" colSpan={10}>
-                    <div className="flex items-center justify-center">
+                    <div className="table-state">
                       <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-[#00D1FF]"></div>
                       <span className="ml-3">Loading invoices...</span>
                     </div>
@@ -372,7 +372,7 @@ const InvoiceList = () => {
                     <td className="p-4 text-secondary whitespace-nowrap">
                       {formatDate(inv.paymentDate)}
                     </td>
-                    <td className="p-4 text-center whitespace-nowrap">
+                    <td className="p-4 text-center whitespace-nowrap sticky-col-right">
                       <div className="inline-flex items-center gap-2">
                         <button
                           onClick={() => handleViewInvoice(inv._id)}
@@ -398,7 +398,7 @@ const InvoiceList = () => {
               ) : (
                 <tr>
                   <td className="p-8 text-center text-secondary" colSpan={10}>
-                    No invoices found
+                    <div className="table-state">No invoices found</div>
                   </td>
                 </tr>
               )}
@@ -530,11 +530,7 @@ const InvoiceList = () => {
                         <p className="text-sm text-secondary mb-1">Invoice Date</p>
                         <p className="font-medium text-primary">
                           {selectedInvoice.invoiceDate
-                            ? new Date(selectedInvoice.invoiceDate).toLocaleDateString('en-US', {
-                              year: 'numeric',
-                              month: 'long',
-                              day: 'numeric'
-                            })
+                            ? formatDate(selectedInvoice.invoiceDate)
                             : "—"}
                         </p>
                       </div>
@@ -542,11 +538,7 @@ const InvoiceList = () => {
                         <p className="text-sm text-secondary mb-1">Due Date</p>
                         <p className="font-medium text-primary">
                           {selectedInvoice.dueDate
-                            ? new Date(selectedInvoice.dueDate).toLocaleDateString('en-US', {
-                              year: 'numeric',
-                              month: 'long',
-                              day: 'numeric'
-                            })
+                            ? formatDate(selectedInvoice.dueDate)
                             : "—"}
                         </p>
                       </div>
@@ -554,11 +546,7 @@ const InvoiceList = () => {
                         <div className="md:col-span-2">
                           <p className="text-sm text-secondary mb-1">Payment Date</p>
                           <p className="font-medium text-primary">
-                            {new Date(selectedInvoice.paymentDate).toLocaleDateString('en-US', {
-                              year: 'numeric',
-                              month: 'long',
-                              day: 'numeric'
-                            })}
+                            {formatDate(selectedInvoice.paymentDate)}
                           </p>
                         </div>
                       )}

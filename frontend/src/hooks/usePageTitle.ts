@@ -52,6 +52,7 @@ const SEGMENT_TITLES: Record<string, string> = {
 
     // HR Management
     'employeelist': 'Employees',
+    'attendance': 'Attendance Tracking',
     'attendence': 'Attendance Tracking',
     'employee-profiles': 'Employee Portfolio',
     'driver-profiles': 'Driver Portfolio',

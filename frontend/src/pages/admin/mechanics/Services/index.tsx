@@ -31,9 +31,9 @@ const formatDate = (value?: string) => {
 const statusBadge = (status: string) => {
   const s = (status || "").toLowerCase();
   const styles: Record<string, string> = {
-    completed: "bg-green-100 text-green-800",
-    "in-progress": "bg-blue-100 text-blue-800",
-    pending: "bg-amber-100 text-amber-800",
+    completed: "bg-green-500/10 text-green-400",
+    "in-progress": "bg-blue-500/10 text-blue-400",
+    pending: "bg-amber-500/10 text-amber-400",
   };
   const style = styles[s] || "bg-card text-headings";
   return (
@@ -46,9 +46,9 @@ const statusBadge = (status: string) => {
 const priorityBadge = (priority: string) => {
   const p = (priority || "").toLowerCase();
   const styles: Record<string, string> = {
-    urgent: "bg-red-100 text-red-800",
-    high: "bg-orange-100 text-orange-800",
-    medium: "bg-yellow-100 text-yellow-800",
+    urgent: "bg-red-500/10 text-red-400",
+    high: "bg-orange-500/10 text-orange-400",
+    medium: "bg-yellow-500/10 text-yellow-400",
     low: "bg-card text-headings",
   };
   const style = styles[p] || "bg-card text-headings";
@@ -386,8 +386,8 @@ const Services: React.FC<ServicesProps> = ({ embedded = false }) => {
       {notification && (
         <div
           className={`mb-4 rounded-lg border px-4 py-3 ${notification.type === "success"
-            ? "border-green-200 bg-green-50 text-green-800"
-            : "border-red-200 bg-card text-red-800"
+            ? "border-green-500/30 bg-green-500/10 text-green-400"
+            : "border-red-500/30 bg-red-500/10 text-red-400"
             }`}
         >
           {notification.message}
@@ -395,7 +395,7 @@ const Services: React.FC<ServicesProps> = ({ embedded = false }) => {
       )}
 
       {error && (
-        <div className="mb-4 rounded-lg border border-red-200 bg-card px-4 py-3 text-red-800">
+        <div className="mb-4 rounded-lg border border-red-500/30 bg-red-500/10 px-4 py-3 text-red-400">
           {error}
         </div>
       )}
@@ -759,7 +759,7 @@ const Services: React.FC<ServicesProps> = ({ embedded = false }) => {
               </div>
             </div>
 
-            <div className="px-6 py-4 border-t border-theme bg-gray-50/30 flex-shrink-0">
+            <div className="px-6 py-4 border-t border-theme bg-[rgba(255,255,255,0.02)] flex-shrink-0">
               <div className="flex justify-end">
                 <button
                   type="button"
@@ -885,7 +885,7 @@ const Services: React.FC<ServicesProps> = ({ embedded = false }) => {
                           <button
                             type="button"
                             onClick={() => removePart(part.id)}
-                            className="p-1 text-[#A855F7] hover:bg-red-50 rounded"
+                            className="p-1 text-[#A855F7] hover:bg-red-500/10 rounded"
                           >
                             <Trash2 size={16} />
                           </button>

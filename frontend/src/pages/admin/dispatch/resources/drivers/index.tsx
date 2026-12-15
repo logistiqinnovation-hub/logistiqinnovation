@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState, useCallback, useRef } from 'react';
 import { useLocation, useSearchParams } from 'react-router-dom';
 import { Search, User, X, CheckCircle, AlertCircle, MapPin, Briefcase } from 'lucide-react';
 import { listDriver, listOrder } from '../../../../../axios/api/distapcher';
+import { formatDate } from "../../../../../utils/formatDate";
 
 
 interface Driver {
@@ -635,7 +636,7 @@ const DriversTable = () => {
                                                                     {activeOrder ? (
                                                                         <div className="text-xs text-secondary">
                                                                             Order #{activeOrder.customerOrderNo || activeOrder.orderNumber || '—'} <br />
-                                                                            {activeOrder.pickupDate ? new Date(activeOrder.pickupDate).toLocaleDateString() : 'Date TBC'}
+                                                                            {activeOrder.pickupDate ? formatDate(activeOrder.pickupDate) : 'Date TBC'}
                                                                         </div>
                                                                     ) : (
                                                                         <div className="text-xs text-secondary">
@@ -672,7 +673,7 @@ const DriversTable = () => {
                                                                         </p>
                                                                         <p className="text-xs text-secondary">
                                                                             {activeOrder?.pickupDate
-                                                                                ? new Date(activeOrder.pickupDate).toLocaleDateString()
+                                                                                ? formatDate(activeOrder.pickupDate)
                                                                                 : 'TBC'}
                                                                         </p>
                                                                         {activeOrder && (
@@ -738,17 +739,9 @@ const DriversTable = () => {
                                                 </td>
                                                 <td className="px-6 py-4 whitespace-nowrap text-sm text-secondary">
                                                     {driver.joinDate
-                                                        ? new Date(driver.joinDate).toLocaleDateString('en-US', {
-                                                            year: 'numeric',
-                                                            month: 'short',
-                                                            day: 'numeric'
-                                                        })
+                                                        ? formatDate(driver.joinDate)
                                                         : driver.createdAt
-                                                            ? new Date(driver.createdAt).toLocaleDateString('en-US', {
-                                                                year: 'numeric',
-                                                                month: 'short',
-                                                                day: 'numeric'
-                                                            })
+                                                            ? formatDate(driver.createdAt)
                                                             : 'N/A'
                                                     }
                                                 </td>
@@ -902,11 +895,7 @@ const DriversTable = () => {
                                                 <div>
                                                     <p className="text-sm text-secondary mb-1">Join Date</p>
                                                     <p className="font-medium text-primary">
-                                                        {new Date(selectedDriver.joinDate).toLocaleDateString('en-US', {
-                                                            year: 'numeric',
-                                                            month: 'long',
-                                                            day: 'numeric'
-                                                        })}
+                                                        {formatDate(selectedDriver.joinDate)}
                                                     </p>
                                                 </div>
                                             )}
@@ -944,11 +933,7 @@ const DriversTable = () => {
                                                         <div>
                                                             <p className="text-sm text-secondary mb-1">Pickup Date</p>
                                                             <p className="font-medium text-primary">
-                                                                {new Date(selectedDriver.activeOrder.pickupDate).toLocaleDateString('en-US', {
-                                                                    year: 'numeric',
-                                                                    month: 'long',
-                                                                    day: 'numeric'
-                                                                })}
+                                                                {formatDate(selectedDriver.activeOrder.pickupDate)}
                                                             </p>
                                                         </div>
                                                     )}
@@ -956,11 +941,7 @@ const DriversTable = () => {
                                                         <div>
                                                             <p className="text-sm text-secondary mb-1">Delivery Date</p>
                                                             <p className="font-medium text-primary">
-                                                                {new Date(selectedDriver.activeOrder.deliveryDate).toLocaleDateString('en-US', {
-                                                                    year: 'numeric',
-                                                                    month: 'long',
-                                                                    day: 'numeric'
-                                                                })}
+                                                                {formatDate(selectedDriver.activeOrder.deliveryDate)}
                                                             </p>
                                                         </div>
                                                     )}

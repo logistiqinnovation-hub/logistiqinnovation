@@ -12,6 +12,7 @@ import {
   MapPin,
 } from 'lucide-react';
 import { listOrder, updateOrder } from '../../../../axios/api/distapcher';
+import { formatDate, formatDateTime } from "../../../../utils/formatDate";
 
 // Type definitions
 interface Order {
@@ -450,15 +451,15 @@ const UnifiedSchedulingPage = () => {
 
           {/* Quick Info Cards */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-3 mt-3">
-            <div className="bg-gradient-to-br from-[var(--accent-blue)]/10 to-[var(--accent-blue)]/5 rounded-md p-3 border border-blue-200">
+            <div className="bg-gradient-to-br from-[var(--accent-blue)]/10 to-[var(--accent-blue)]/5 rounded-md p-3 border border-[var(--accent-blue)]/20">
               <div className="text-xl font-bold text-[var(--accent-blue)]">{scheduledOrders.length}</div>
               <div className="text-xs text-accent">Scheduled Orders</div>
             </div>
-            <div className="bg-gradient-to-br from-[var(--accent-green)]/10 to-[var(--accent-green)]/5 rounded-md p-3 border border-green-200">
+            <div className="bg-gradient-to-br from-[var(--accent-green)]/10 to-[var(--accent-green)]/5 rounded-md p-3 border border-[var(--accent-green)]/20">
               <div className="text-xl font-bold text-[var(--accent-green)]">{completedCount}</div>
               <div className="text-xs text-[var(--accent-green)]">Completed</div>
             </div>
-            <div className="bg-gradient-to-br from-[var(--accent-purple)]/10 to-[var(--accent-purple)]/5 rounded-md p-3 border border-purple-200">
+            <div className="bg-gradient-to-br from-[var(--accent-purple)]/10 to-[var(--accent-purple)]/5 rounded-md p-3 border border-[var(--accent-purple)]/20">
               <div className="text-xl font-bold text-[var(--accent-purple)]">{inProgressCount}</div>
               <div className="text-xs text-[var(--accent-purple)]">In Progress</div>
             </div>
@@ -518,7 +519,7 @@ const UnifiedSchedulingPage = () => {
 
       {emptyStateMessage && orders.length === 0 && (
         <div className="w-full mx-auto p-5">
-          <div className="bg-card border border-blue-100 text-[var(--accent-blue)] px-3.5 py-2.5 rounded-md flex items-center gap-2.5">
+          <div className="bg-card border border-[var(--accent-blue)]/20 text-[var(--accent-blue)] px-3.5 py-2.5 rounded-md flex items-center gap-2.5">
             <Calendar className="text-lg" />
             <span className="text-sm">{emptyStateMessage}</span>
           </div>
@@ -564,7 +565,7 @@ const UnifiedSchedulingPage = () => {
                         {order.scheduledDate && (
                           <div className="text-xs text-secondary mt-1">
                             {typeof order.scheduledDate === 'string'
-                              ? new Date(order.scheduledDate).toLocaleDateString("en-GB")
+                              ? formatDate(order.scheduledDate)
                               : order.scheduledDate.toLocaleDateString("en-GB")
                             }
                           </div>
@@ -643,7 +644,7 @@ const UnifiedSchedulingPage = () => {
               <>
                 <div className="grid grid-cols-7 bg-card border-b border-theme rounded-t-md">
                   {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map((day) => (
-                    <div key={day} className="p-2.5 text-center text-sm font-medium text-secondary border-r last:border-r-0">
+                    <div key={day} className="p-2.5 text-center text-sm font-medium text-secondary border-r border-theme last:border-r-0">
                       {day}
                     </div>
                   ))}
@@ -661,7 +662,7 @@ const UnifiedSchedulingPage = () => {
                         onClick={() => setCurrentDate(day.date)}
                         onDragOver={(e) => e.preventDefault()}
                         onDrop={() => handleDrop(day.date)}
-                        className={`min-h-[115px] p-1.5 border-r border-b last:border-r-0 cursor-pointer transition-colors
+                        className={`min-h-[115px] p-1.5 border-r border-b last:border-r-0 cursor-pointer transition-colors ${draggedOrder ? '' : 'border-theme'}
                           ${!day.isCurrentMonth ? 'bg-card' : 'bg-card'}
                           ${isToday ? 'bg-card' : ''}
                           ${hasOrder && !isToday ? 'bg-[var(--accent-green)]/10' : ''}
@@ -735,13 +736,13 @@ const UnifiedSchedulingPage = () => {
             {viewMode === 'week' && (
               <>
                 <div className="grid grid-cols-8 bg-card border-b border-theme rounded-t-md">
-                  <div className="p-2.5 border-r"></div>
+                  <div className="p-2.5 border-r border-theme"></div>
                   {weekDays.map((day) => {
                     const isToday = day.toDateString() === new Date().toDateString();
                     const dayOrders = getOrdersForDate(day);
 
                     return (
-                      <div key={day.toISOString()} className={`p-2.5 text-center border-r last:border-r-0 ${isToday ? 'bg-card' : ''}`}>
+                      <div key={day.toISOString()} className={`p-2.5 text-center border-r border-theme last:border-r-0 ${isToday ? 'bg-card' : ''}`}>
                         <div className="text-sm font-medium text-secondary">
                           {day.toLocaleDateString('en-US', { weekday: 'short' })}
                         </div>
@@ -829,12 +830,12 @@ const UnifiedSchedulingPage = () => {
                         <div className="grid grid-cols-1 md:grid-cols-3 gap-3 mb-3">
                           {order.pickupDate && (
                             <div className="text-sm text-secondary">
-                              <strong>Pickup:</strong> {new Date(order.pickupDate).toLocaleString()}
+                              <strong>Pickup:</strong> {formatDateTime(order.pickupDate)}
                             </div>
                           )}
                           {order.deliveryDate && (
                             <div className="text-sm text-secondary">
-                              <strong>Delivery:</strong> {new Date(order.deliveryDate).toLocaleString()}
+                              <strong>Delivery:</strong> {formatDateTime(order.deliveryDate)}
                             </div>
                           )}
                           {order.truck && (
@@ -1007,10 +1008,10 @@ const UnifiedSchedulingPage = () => {
                     <h3 className="font-medium text-primary">Order Details</h3>
                     <div className="text-sm text-secondary space-y-1">
                       {selectedOrder.pickupDate && (
-                        <div><strong>Pickup Date:</strong> {new Date(selectedOrder.pickupDate).toLocaleString()}</div>
+                        <div><strong>Pickup Date:</strong> {formatDateTime(selectedOrder.pickupDate)}</div>
                       )}
                       {selectedOrder.deliveryDate && (
-                        <div><strong>Delivery Date:</strong> {new Date(selectedOrder.deliveryDate).toLocaleString()}</div>
+                        <div><strong>Delivery Date:</strong> {formatDateTime(selectedOrder.deliveryDate)}</div>
                       )}
                       {(selectedOrder.customerOrderNo || selectedOrder.orderNumber) && (
                         <div><strong>Order Number:</strong> {selectedOrder.customerOrderNo || selectedOrder.orderNumber}</div>
@@ -1088,7 +1089,7 @@ const UnifiedSchedulingPage = () => {
                   </div>
                 )}
 
-                <div className="flex justify-end space-x-3 pt-4 border-t">
+                <div className="flex justify-end space-x-3 pt-4 border-t border-theme">
                   <button
                     onClick={() => setSelectedOrder(null)}
                     className="px-4 py-2 text-sm font-medium text-primary bg-card border border-theme rounded-md hover:bg-[rgba(255,255,255,0.05)]"

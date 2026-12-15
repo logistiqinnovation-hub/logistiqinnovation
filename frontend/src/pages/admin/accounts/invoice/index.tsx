@@ -10,6 +10,7 @@ import jsPDF from 'jspdf';
 import DocLogo from '../../../../assets/doclogo.png';
 import { FLEET_COLORS } from '../../fleetMaintenance/colorUtils';
 import type { Trip } from '../../../../axios/api/main.dashboard';
+import { formatDate as formatDisplayDate } from '../../../../utils/formatDate';
 
 interface CompanyInfo {
     _id?: string;
@@ -704,13 +705,7 @@ const InvoiceManagement: React.FC = () => {
         }).format(amount);
     };
 
-    const formatDate = (dateString: string): string => {
-        return new Date(dateString).toLocaleDateString('en-US', {
-            year: 'numeric',
-            month: 'short',
-            day: 'numeric'
-        });
-    };
+    const formatDate = (dateString?: string | null): string => formatDisplayDate(dateString);
 
     const getStatusColor = (status: string): string => {
         switch (status.toLowerCase()) {
@@ -905,7 +900,7 @@ const InvoiceManagement: React.FC = () => {
                 ) : filteredInvoices.length === 0 ? (
                     <div className="p-8 text-center text-secondary">No invoices found</div>
                 ) : (
-                    <table className="w-full">
+                    <table className="w-full table-nowrap-head">
                         <thead className="bg-card">
                             <tr>
                                 <th className="text-left py-3 px-6 font-medium text-headings">Invoice ID</th>
@@ -914,7 +909,7 @@ const InvoiceManagement: React.FC = () => {
                                 <th className="text-left py-3 px-6 font-medium text-headings">Amount</th>
                                 <th className="text-left py-3 px-6 font-medium text-headings">Due Date</th>
                                 <th className="text-left py-3 px-6 font-medium text-headings">Status</th>
-                                <th className="text-left py-3 px-6 font-medium text-headings">Actions</th>
+                                <th className="text-left py-3 px-6 font-medium text-headings sticky-col-right">Actions</th>
                             </tr>
                         </thead>
                         <tbody className="divide-y divide-theme divide-white/5">
@@ -1005,20 +1000,20 @@ const InvoiceManagement: React.FC = () => {
                                             )}
                                         </td>
                                         <td className="py-4 px-6">
-                                            <span className="font-medium text-secondary">{formatCurrency(Number(invoice.amount))}</span>
+                                            <span className="font-medium text-secondary whitespace-nowrap">{formatCurrency(Number(invoice.amount))}</span>
                                             {!(Number(invoice.amount) > 0) && (
                                                 <span className="block text-[10px] text-yellow-500" title="The order has no rate. Set the rate on the order (the invoice updates) or edit this invoice.">No rate on order</span>
                                             )}
                                         </td>
-                                        <td className="py-4 px-6 text-sm text-secondary">
+                                        <td className="py-4 px-6 text-sm text-secondary whitespace-nowrap">
                                             {formatDate(invoice.dueDate)}
                                         </td>
                                         <td className="py-4 px-6">
-                                            <span className={`px-2 py-1 text-xs font-medium rounded-full ${getStatusColor(invoice.status)}`}>
+                                            <span className={`px-2 py-1 text-xs font-medium rounded-full whitespace-nowrap ${getStatusColor(invoice.status)}`}>
                                                 {invoice.status.charAt(0).toUpperCase() + invoice.status.slice(1)}
                                             </span>
                                         </td>
-                                        <td className="py-4 px-6" onClick={(e) => e.stopPropagation()}>
+                                        <td className="py-4 px-6 sticky-col-right" onClick={(e) => e.stopPropagation()}>
                                             <div className="flex items-center gap-2">
                                                 <button
                                                     onClick={() => {

@@ -61,7 +61,7 @@ export const DriverSidebarLinks: DriverSidebarLink[] = [
     label: "Company Documents",
   },
   {
-    key: "/admin/Management/attendence",
+    key: "/admin/Management/attendance",
     icon: <MdAccessTime />,
     label: "Attendance Tracking",
   },

@@ -9,6 +9,7 @@ import { getAllAdmins, createAdmin, updateAdmin, deleteAdmin, getAllPlans, assig
 import { standardPlanPrice, formatCAD } from '../../../utils/planPricing';
 import type { PricingTruckPricing } from '../../../utils/planPricing';
 import { formatStatus } from "../../../utils/displayFormat";
+import { formatDate } from "../../../utils/formatDate";
 
 interface Admin {
     _id: string;
@@ -747,7 +748,7 @@ const ViewAllAccounts = () => {
                 {/* Accounts Table */}
                 <div className="bg-card rounded-xl shadow-sm border border-theme">
                     <div className="overflow-x-auto">
-                        <table className="min-w-full w-full">
+                        <table className="min-w-full w-full table-nowrap-head">
                             <thead className="bg-card border-b border-theme">
                                 <tr>
                                     <th
@@ -759,7 +760,7 @@ const ViewAllAccounts = () => {
                                             <ArrowUpDown className="w-3 h-3" aria-hidden="true" />
                                         </div>
                                     </th>
-                                    <th className="px-6 py-4 text-left text-xs font-medium text-secondary uppercase tracking-wider min-w-[250px]">
+                                    <th className="px-6 py-4 text-left text-xs font-medium text-secondary uppercase tracking-wider min-w-[220px]">
                                         Contact Info
                                     </th>
 
@@ -786,7 +787,7 @@ const ViewAllAccounts = () => {
                                             <ArrowUpDown className="w-3 h-3" aria-hidden="true" />
                                         </div>
                                     </th>
-                                    <th className="px-6 py-4 text-left text-xs font-medium text-secondary uppercase tracking-wider min-w-[120px]">
+                                    <th className="px-4 py-4 text-left text-xs font-medium text-secondary uppercase tracking-wider sticky-col-right">
                                         Actions
                                     </th>
                                 </tr>
@@ -795,8 +796,10 @@ const ViewAllAccounts = () => {
                                 {loading ? (
                                     <tr>
                                         <td colSpan={6} className="px-6 py-12 text-center">
-                                            <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-[var(--accent-navyblue)]"></div>
-                                            <p className="mt-2 text-secondary">Loading admins...</p>
+                                            <div className="table-state flex-col">
+                                                <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-[var(--accent-navyblue)]"></div>
+                                                <p className="mt-2 text-secondary">Loading admins...</p>
+                                            </div>
                                         </td>
                                     </tr>
                                 ) : filteredAdmins.length === 0 ? (
@@ -895,27 +898,20 @@ const ViewAllAccounts = () => {
                                                         className={admin.status === 'active' ? 'bg-green-500' : ''}
                                                         title={`Toggle ${admin.name}'s status`}
                                                     />
-                                                    <span className="text-xs px-2 py-0.5 rounded-full font-medium"
-                                                        style={{
-                                                            backgroundColor: admin.status === 'active' ? 'rgba(0,255,163,0.1)' : 'rgba(244,63,94,0.1)',
-                                                            color: admin.status === 'active' ? '#00FFA3' : 'var(--accent-red)',
-                                                        }}>
-                                                        {formatStatus(admin.status)}
-                                                    </span>
                                                 </div>
                                             </td>
 
                                             <td className="px-6 py-4 whitespace-nowrap min-w-[150px]">
                                                 <div className="space-y-1">
                                                     <div className="text-sm text-primary">
-                                                        {admin.joinDate ? new Date(admin.joinDate).toLocaleDateString() : 'N/A'}
+                                                        {admin.joinDate ? formatDate(admin.joinDate) : 'N/A'}
                                                     </div>
                                                     <div className="text-xs text-secondary">
-                                                        Created: {admin.createdAt ? new Date(admin.createdAt).toLocaleDateString() : 'N/A'}
+                                                        Created: {admin.createdAt ? formatDate(admin.createdAt) : 'N/A'}
                                                     </div>
                                                 </div>
                                             </td>
-                                            <td className="px-6 py-4 whitespace-nowrap min-w-[120px]">
+                                            <td className="px-4 py-4 whitespace-nowrap sticky-col-right">
                                                 <div className="flex items-center space-x-2">
                                                     <button
                                                         onClick={() => handleView(admin)}
@@ -1262,8 +1258,8 @@ const ViewAllAccounts = () => {
                                     { label: 'Email', value: selectedAdmin.email },
                                     { label: 'Phone', value: selectedAdmin.phone },
                                     { label: 'Internal ID', value: selectedAdmin.internalId },
-                                    { label: 'Join Date', value: selectedAdmin.joinDate ? new Date(selectedAdmin.joinDate).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : null },
-                                    { label: 'Created', value: selectedAdmin.createdAt ? new Date(selectedAdmin.createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : null },
+                                    { label: 'Join Date', value: selectedAdmin.joinDate ? formatDate(selectedAdmin.joinDate) : null },
+                                    { label: 'Created', value: selectedAdmin.createdAt ? formatDate(selectedAdmin.createdAt) : null },
                                 ].map(({ label, value }) => (
                                     <div key={label} className="rounded-lg p-3 border" style={{ backgroundColor: 'rgba(17,131,224,0.04)', borderColor: 'rgba(17,131,224,0.12)' }}>
                                         <p className="text-xs text-secondary mb-1">{label}</p>

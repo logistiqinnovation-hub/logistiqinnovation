@@ -543,3 +543,49 @@ input[type="date"]::-webkit-calendar-picker-indicator {
   color: var(--text-primary, #e6edf3) !important;
   border: 1px solid rgba(17, 131, 224, 0.3);
 }
+
+/* Wide tables: keep the Actions column (and optionally the first column) in view
+   while the rest of the table scrolls sideways. Use on both the <th> and the <td>. */
+.sticky-col-right,
+.sticky-col-left {
+  position: sticky;
+  z-index: 2;
+  background-color: var(--sticky-bg, var(--bg-card));
+}
+
+.sticky-col-right {
+  right: 0;
+  box-shadow: -8px 0 8px -8px rgba(0, 0, 0, 0.6);
+}
+
+.sticky-col-left {
+  left: 0;
+  box-shadow: 8px 0 8px -8px rgba(0, 0, 0, 0.6);
+}
+
+thead .sticky-col-right,
+thead .sticky-col-left,
+th.sticky-col-right,
+th.sticky-col-left {
+  z-index: 3;
+  background-image: linear-gradient(rgba(0, 209, 255, 0.08), rgba(0, 209, 255, 0.08));
+}
+
+/* Table headers never break mid-word or get cut */
+.table-nowrap-head th {
+  white-space: nowrap;
+}
+
+/* Loading / empty message inside a wide, sideways-scrolling table: keep it in view
+   on narrow screens instead of centring it in the middle of the full table width. */
+.table-state {
+  position: sticky;
+  left: 0;
+  width: 100%;
+  max-width: calc(100vw - 2rem);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  text-align: center;
+}

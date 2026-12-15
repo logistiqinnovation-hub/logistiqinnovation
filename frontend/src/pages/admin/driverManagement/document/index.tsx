@@ -489,7 +489,7 @@ const EmployeeDocumentsPage = () => {
                                                     </td>
                                                     <td className="px-6 py-4">
                                                         <span className={`text-sm ${!doc.expiryDate ? 'text-secondary' : 'text-secondary'}`}>
-                                                            {doc.expiryDate ? new Date(doc.expiryDate).toLocaleDateString() : '-'}
+                                                            {doc.expiryDate ? formatDate(doc.expiryDate) : '-'}
                                                         </span>
                                                     </td>
                                                     <td className="px-6 py-4">
@@ -763,11 +763,7 @@ const ViewDocumentModal = ({
                             <div className="bg-card p-4 rounded-lg">
                                 <p className="text-sm font-medium text-secondary mb-1">Issue Date</p>
                                 <p className="text-lg font-semibold text-primary">
-                                    {new Date(document.issueDate).toLocaleDateString('en-US', {
-                                        year: 'numeric',
-                                        month: 'long',
-                                        day: 'numeric'
-                                    })}
+                                    {formatDate(document.issueDate)}
                                 </p>
                             </div>
                         )}
@@ -776,11 +772,7 @@ const ViewDocumentModal = ({
                             <div className="bg-card p-4 rounded-lg">
                                 <p className="text-sm font-medium text-secondary mb-1">Expiry Date</p>
                                 <p className="text-lg font-semibold text-primary">
-                                    {new Date(document.expiryDate).toLocaleDateString('en-US', {
-                                        year: 'numeric',
-                                        month: 'long',
-                                        day: 'numeric'
-                                    })}
+                                    {formatDate(document.expiryDate)}
                                 </p>
                             </div>
                         )}
@@ -803,11 +795,7 @@ const ViewDocumentModal = ({
                             <div className="bg-card p-4 rounded-lg">
                                 <p className="text-sm font-medium text-secondary mb-1">Upload Date</p>
                                 <p className="text-lg font-semibold text-primary">
-                                    {new Date(document.createdAt).toLocaleDateString('en-US', {
-                                        year: 'numeric',
-                                        month: 'long',
-                                        day: 'numeric'
-                                    })}
+                                    {formatDate(document.createdAt)}
                                 </p>
                             </div>
                         )}

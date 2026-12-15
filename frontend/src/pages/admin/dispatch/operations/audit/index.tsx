@@ -14,6 +14,7 @@ import {
 } from "react-icons/fa";
 import { getAuditTrail } from "../../../../../axios/api/distapcher";
 import { Loader2 } from "lucide-react";
+import { formatDateTime } from "../../../../../utils/formatDate";
 
 // Turn a logged value into readable text: decode %20 etc. in file names, trim spaces
 const cleanValue = (v: unknown): string => {
@@ -189,13 +190,7 @@ const AuditTrail = () => {
     if (diffHours < 24) return `${diffHours} hour${diffHours > 1 ? "s" : ""} ago`;
     if (diffDays < 7) return `${diffDays} day${diffDays > 1 ? "s" : ""} ago`;
 
-    return date.toLocaleString("en-US", {
-      month: "short",
-      day: "numeric",
-      year: "numeric",
-      hour: "2-digit",
-      minute: "2-digit",
-    });
+    return formatDateTime(date);
   };
 
   return (
@@ -351,13 +346,7 @@ const AuditTrail = () => {
                         <div className="text-sm font-medium text-primary">{formatTimestamp(entry.timestamp)}</div>
                         {formatTimestamp(entry.timestamp).endsWith("ago") || formatTimestamp(entry.timestamp) === "Just now" ? (
                           <div className="text-xs text-secondary">
-                            {new Date(entry.timestamp).toLocaleString("en-US", {
-                              month: "short",
-                              day: "numeric",
-                              year: "numeric",
-                              hour: "2-digit",
-                              minute: "2-digit",
-                            })}
+                            {formatDateTime(entry.timestamp)}
                           </div>
                         ) : null}
                       </div>

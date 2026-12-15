@@ -6,6 +6,7 @@ import 'leaflet/dist/leaflet.css';
 import 'leaflet-routing-machine/dist/leaflet-routing-machine.css';
 import { getActiveOrdersWithTracking } from '../../../../axios/api/distapcher';
 import { getSocket } from '../../../../socket/socketClient';
+import { formatSpeed } from '../../../../utils/units';
 
 // Fix for default marker icons in Leaflet
 delete (L.Icon.Default.prototype as any)._getIconUrl;
@@ -845,6 +846,7 @@ const ProfessionalTripTracker: React.FC = () => {
           <TileLayer
             attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
             url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+                        className="dark-map-tiles"
           />
           <MapController center={mapCenter} zoom={mapZoom} />
 
@@ -903,7 +905,7 @@ const ProfessionalTripTracker: React.FC = () => {
                     <div className="space-y-1 text-xs">
                       <div className="flex items-center justify-between">
                         <span className="text-secondary">Speed:</span>
-                        <span className="font-medium">{selectedOrderGroup?.speed || 0} km/h</span>
+                        <span className="font-medium">{formatSpeed(selectedOrderGroup?.speed || 0)}</span>
                       </div>
                       <div className="flex items-center justify-between">
                         <span className="text-secondary">Status:</span>
@@ -1023,7 +1025,7 @@ const ProfessionalTripTracker: React.FC = () => {
                       <span className="text-xs font-medium">Live</span>
                     </div>
                     <p className="text-base font-bold text-primary">
-                      {selectedOrderGroup.speed} km/h
+                      {formatSpeed(selectedOrderGroup.speed)}
                     </p>
                   </div>
                 )}
