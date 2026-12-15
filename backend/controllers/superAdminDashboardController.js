@@ -110,15 +110,15 @@ export const getSuperAdminDashboard = async (req, res) => {
       .filter((sub) => statusById.get(sub._id.toString()) === 'Paid')
       .reduce((sum, sub) => sum + monthlyEquivalent(sub), 0); // monthly recurring (MRR)
 
-    // 4. Get Recent Customers (last 5 admins) - filtered by time range
-    const recentCustomers = await User.find({ 
-      role: 'admin',
-      joinDate: { $gte: startDate }
-    })
+    // 4. Get Recent Customers (latest 5 admins). This used to require joinDate
+    //    inside the selected range (default 30 days), so the list was empty
+    //    whenever no admin had signed up in that window, and admins without a
+    //    joinDate never showed. "Recent" now means the newest accounts.
+    const recentCustomers = await User.find({ role: 'admin' })
       .populate('company', 'companyName')
-      .sort({ joinDate: -1 })
+      .sort({ joinDate: -1, createdAt: -1, _id: -1 })
       .limit(5)
-      .select('name email internalId status joinDate company')
+      .select('name email internalId status joinDate createdAt company')
       .lean();
 
     // Get subscription info for recent customers
@@ -135,7 +135,7 @@ export const getSuperAdminDashboard = async (req, res) => {
           companyName: customer.company?.companyName || null,
           plan: subscription?.plan?.planName || 'No Plan',
           status: subscription ? statusOf(subscription, ctx, now).status.toLowerCase() : 'No Subscription',
-          joined: moment(customer.joinDate).format('YYYY-MM-DD'),
+          joined: moment(customer.joinDate || customer.createdAt || customer._id.getTimestamp()).format('YYYY-MM-DD'),
           revenue: subscription
             ? `$${(subscription.amount || 0).toLocaleString('en-CA', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}${CYCLE_SUFFIX[cycleOf(subscription)]}`
             : '$0',
