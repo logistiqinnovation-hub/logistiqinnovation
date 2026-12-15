@@ -1327,7 +1327,7 @@ export const getVehiclesWithTracking = async (req, res) => {
     // Only get vehicles with trackingKey if requireTrackingKey is true (default: false to show all vehicles)
     const requireTrackingKey = req.query.requireTrackingKey === 'true';
     if (requireTrackingKey) {
-      filters.trackingKey = { $exists: true, $ne: null, $ne: '' };
+      filters.trackingKey = { $exists: true, $nin: [null, ''] };
     }
 
     // Search filter

@@ -230,6 +230,6 @@ export const selectedVendor = async (req,res) =>{
     const vendor = await Vendor.findOne(query)
     return res.json({success:true,message:"selected vendor details",data:vendor})
   } catch (error) {
-    res.status(400).json({ success:false,message:"server error",error: err.message });
+    res.status(400).json({ success:false,message:"server error",error: error.message });
   }
 }

@@ -3005,7 +3005,7 @@ export const getComplianceInvoices = async (req, res) => {
       GeneralRepair.find(generalRepairFilter).lean(), // invoiceNumber is required, so all have it
       VehicleService.find({ 
         ...vehicleServiceFilter,
-        invoiceNumber: { $exists: true, $ne: null, $ne: '' } // Only services with invoice numbers
+        invoiceNumber: { $exists: true, $nin: [null, ''] } // Only services with invoice numbers
       })
       .populate({
         path: 'vehicleId',
@@ -3015,7 +3015,7 @@ export const getComplianceInvoices = async (req, res) => {
       .lean(),
       RegulatorySafety.find({ 
         ...regulatorySafetyFilter,
-        invoiceNo: { $exists: true, $ne: null, $ne: '' } // Only safety records with invoice numbers
+        invoiceNo: { $exists: true, $nin: [null, ''] } // Only safety records with invoice numbers
       }).lean()
     ]);
 

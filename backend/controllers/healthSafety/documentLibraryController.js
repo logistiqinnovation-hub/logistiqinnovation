@@ -291,7 +291,7 @@ export const updateDocument = async (req, res) => {
         parsedTags = Array.isArray(parsedTags) ? parsedTags.filter(tag => tag && tag.trim()) : [];
         updateData.tags = parsedTags;
       } catch (e) {
-        parsedTags = Array.isArray(updateData.tags) ? updateData.tags.filter(tag => tag && tag.trim()) : updateData.tags.split(',').map(t => t.trim()).filter(t => t);
+        const parsedTags = Array.isArray(updateData.tags) ? updateData.tags.filter(tag => tag && tag.trim()) : updateData.tags.split(',').map(t => t.trim()).filter(t => t);
         updateData.tags = parsedTags;
       }
     }
@@ -303,7 +303,7 @@ export const updateDocument = async (req, res) => {
         parsedRoles = Array.isArray(parsedRoles) ? parsedRoles.filter(role => role && role.trim()) : [];
         updateData.allowedRoles = parsedRoles;
       } catch (e) {
-        parsedRoles = Array.isArray(updateData.allowedRoles) ? updateData.allowedRoles.filter(role => role && role.trim()) : updateData.allowedRoles.split(',').map(r => r.trim()).filter(r => r);
+        const parsedRoles = Array.isArray(updateData.allowedRoles) ? updateData.allowedRoles.filter(role => role && role.trim()) : updateData.allowedRoles.split(',').map(r => r.trim()).filter(r => r);
         updateData.allowedRoles = parsedRoles;
       }
     }

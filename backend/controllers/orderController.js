@@ -20,6 +20,7 @@ import { sendLoadAssignmentEmail, sendLoadCancellationEmail } from "../services/
 import { sendPushToDriver } from "../services/pushNotificationService.js";
 import fs from 'fs';
 import { promises as fsPromises } from 'fs';
+import { callOpenAI } from "../services/openaiService.js";
 
 // Record who made a change so the Audit Trail can show it instead of "System".
 // Also fills the author on newly added notes that arrive without one.

@@ -788,9 +788,8 @@ export const getAllEmployees = async (req, res) => {
             // Include users that have a role field and it's not null/empty
             filter.role = { 
                 $exists: true, 
-                $ne: null, 
-                $nin: ['admin', 'superadmin', 'driver', 'contact', 'customer', 'reporter', 'Maintenance Crew (Mechanics)', 'operator', 'salesperson'],
-                $ne: ''
+                // null and '' were in two duplicate $ne keys, so only '' was applied
+                $nin: [null, '', 'admin', 'superadmin', 'driver', 'contact', 'customer', 'reporter', 'Maintenance Crew (Mechanics)', 'operator', 'salesperson']
             };
         } else if (hasRole === 'false') {
             // Users without roles (Non Signin Employees tab)

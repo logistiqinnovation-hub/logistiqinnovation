@@ -585,7 +585,7 @@ export const listVehicleServices = async (req, res) => {
       const mechanicIdStr = String(mechanic).trim();
       const servicesWithMechanic = await VehicleService.find({ 
         ...(companyId ? { company: companyId } : {}),
-        assignedMechanic: { $exists: true, $ne: null, $ne: "" }
+        assignedMechanic: { $exists: true, $nin: [null, ""] }
       }).select("assignedMechanic").lean();
       console.log(`📋 Sample assignedMechanic values:`, servicesWithMechanic.slice(0, 5).map(s => s.assignedMechanic));
       console.log(`🔍 Looking for mechanic ID: "${mechanicIdStr}"`);
@@ -909,7 +909,7 @@ export const getSamsaraUpcomingServices = async (req, res) => {
 
     // Build filter for vehicles with Samsara tracking
     const vehicleFilter = {
-      trackingKey: { $exists: true, $ne: null, $ne: '' }
+      trackingKey: { $exists: true, $nin: [null, ''] }
     };
     
     if (companyId) {

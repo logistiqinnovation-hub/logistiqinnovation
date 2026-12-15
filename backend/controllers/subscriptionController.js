@@ -799,7 +799,7 @@ export const extraTruckCheckoutSession = async(req,res)=>{
     json({
       success:false,
       message:"something went wrong",
-      error:message.error
+      error:error.message
     })
     
   }

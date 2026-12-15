@@ -111,7 +111,7 @@ export const getHOSEldData = async (req, res) => {
     // Get all Vehicles with trackingKey for Samsara integration
     const vehicleFilter = {
       ...baseFilter,
-      trackingKey: { $exists: true, $ne: null, $ne: '' }
+      trackingKey: { $exists: true, $nin: [null, ''] }
     };
 
     const vehicles = await Vehicle.find(vehicleFilter)

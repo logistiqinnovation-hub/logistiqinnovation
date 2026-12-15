@@ -326,8 +326,8 @@ export const getHRDashboard = async (req, res) => {
       ...userFilter,
       role: { $nin: ['admin', 'superadmin'] },
       status: 'active',
-      name: { $exists: true, $ne: null, $ne: '' },
-      email: { $exists: true, $ne: null, $ne: '' }
+      name: { $exists: true, $nin: [null, ''] },
+      email: { $exists: true, $nin: [null, ''] }
     };
     const completedPortfolios = await User.countDocuments(portfolioFilter);
 
