@@ -15,6 +15,7 @@ import {
   InteractionManager
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import Constants from 'expo-constants';
 import { useNavigation, NavigationProp, CommonActions } from '@react-navigation/native';
 import { profileService, FormattedDriverProfile } from '../../services/ProfileService';
 import { apiService } from '../../services/api/apiService';
@@ -58,7 +59,7 @@ const SettingsScreen = ({ route, navigation: navProp, onLogout }: SettingsScreen
     loadProfileData();
   }, []);
 
-  const loadProfileData = async (forceRefresh = false) => {
+  const loadProfileData = async (forceRefresh = false): Promise<boolean> => {
     try {
       setIsLoadingProfile(true);
       const profile = await profileService.getProfile(forceRefresh);
@@ -71,19 +72,21 @@ const SettingsScreen = ({ route, navigation: navProp, onLogout }: SettingsScreen
           console.log('[SettingsScreen] Formatted profile (non-serializable)', formattedProfile);
         }
         setDriverProfile(formattedProfile);
-      } else {
-        Alert.alert(
-          "Error",
-          "Failed to load profile data. Please check your connection and try again.",
-          [
-            { text: "Retry", onPress: () => loadProfileData(true) },
-            { text: "Cancel", style: "cancel" }
-          ]
-        );
+        return true;
       }
+      Alert.alert(
+        "Error",
+        "Failed to load profile data. Please check your connection and try again.",
+        [
+          { text: "Retry", onPress: () => loadProfileData(true) },
+          { text: "Cancel", style: "cancel" }
+        ]
+      );
+      return false;
     } catch (error) {
       console.error('Error loading profile:', error);
       Alert.alert("Error", "An unexpected error occurred while loading your profile.");
+      return false;
     } finally {
       setIsLoadingProfile(false);
       setIsRefreshing(false);
@@ -95,26 +98,24 @@ const SettingsScreen = ({ route, navigation: navProp, onLogout }: SettingsScreen
     loadProfileData(true);
   };
 
+  // Refreshes the driver's data from the server. App updates themselves come
+  // through the App Store / Google Play (the old version simulated a download).
   const handleCheckUpdates = async () => {
     setIsUpdating(true);
-    setUpdateStatus('Checking for updates...');
-
-    // Simulate update check process
-    setTimeout(() => {
-      setUpdateStatus('Downloading updates...');
-      setTimeout(() => {
-        setUpdateStatus('Installing updates...');
-        setTimeout(() => {
-          setIsUpdating(false);
-          setUpdateStatus('');
-          Alert.alert(
-            "Update Complete",
-            "App has been updated to version 5.7.2026.FG\n\nNew Features:\n• Improved performance\n• Bug fixes\n• Enhanced security",
-            [{ text: "OK", style: "default" }]
-          );
-        }, 2000);
-      }, 2000);
-    }, 2000);
+    setUpdateStatus('Refreshing your data...');
+    try {
+      const ok = await loadProfileData(true);
+      if (!ok) return; // loadProfileData already told the driver what went wrong
+      const version = Constants.expoConfig?.version || 'unknown';
+      Alert.alert(
+        "Data Refreshed",
+        `Your profile data has been refreshed.\n\nApp version ${version}. New app versions are installed from the App Store or Google Play.`,
+        [{ text: "OK", style: "default" }]
+      );
+    } finally {
+      setIsUpdating(false);
+      setUpdateStatus('');
+    }
   };
 
   const handleChangePassword = () => {

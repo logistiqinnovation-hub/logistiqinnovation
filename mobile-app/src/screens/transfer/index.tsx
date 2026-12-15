@@ -1,202 +1,26 @@
-import React, { useState } from "react";
-import { 
-  View, 
-  Text, 
-  TextInput, 
-  TouchableOpacity, 
-  StyleSheet, 
-  Modal,
-  FlatList,
-  Alert 
+import React from "react";
+import {
+  View,
+  Text,
+  StyleSheet,
 } from "react-native";
 
-interface Driver {
-  id: string;
-  name: string;
-  codeId: string;
-  type: 'Driver' | 'Officer';
-  status: 'available' | 'busy' | 'offline';
-}
-
+// The previous version listed made-up drivers ("Driver Smith"), a made-up truck
+// ("Cascadio", S.No 1253566, driver "Morgan") and showed "Transfer Successful"
+// with an invented transfer ID without contacting the server. The backend has no
+// driver-side vehicle transfer endpoint, so the screen now says so plainly.
 const TransferScreen = () => {
-  const [comment, setComment] = useState("");
-  const [showDriverModal, setShowDriverModal] = useState(false);
-  const [selectedDriver, setSelectedDriver] = useState<Driver | null>(null);
-
-  // Static driver data
-  const availableDrivers: Driver[] = [
-    { id: '1', name: 'Driver Smith', codeId: '516625', type: 'Driver', status: 'available' },
-    { id: '2', name: 'Officer Johnson', codeId: '418392', type: 'Officer', status: 'available' },
-    { id: '3', name: 'Driver Wilson', codeId: '725149', type: 'Driver', status: 'available' },
-    { id: '4', name: 'Driver Brown', codeId: '934827', type: 'Driver', status: 'busy' },
-    { id: '5', name: 'Officer Davis', codeId: '162738', type: 'Officer', status: 'available' },
-    { id: '6', name: 'Driver Garcia', codeId: '583947', type: 'Driver', status: 'offline' },
-  ];
-
-  const handleDriverSelect = (driver: Driver) => {
-    if (driver.status !== 'available') {
-      Alert.alert(
-        "Driver Unavailable", 
-        `${driver.name} is currently ${driver.status}. Please select an available driver.`
-      );
-      return;
-    }
-    setSelectedDriver(driver);
-    setShowDriverModal(false);
-  };
-
-  const handleTransfer = () => {
-    if (!selectedDriver) {
-      Alert.alert("Error", "Please select a driver to transfer to.");
-      return;
-    }
-
-    Alert.alert(
-      "Confirm Transfer",
-      `Transfer vehicle Cascadio (S.No: 1253566) from Morgan to ${selectedDriver.name}?`,
-      [
-        { text: "Cancel", style: "cancel" },
-        { 
-          text: "Transfer", 
-          style: "default",
-          onPress: () => {
-            Alert.alert(
-              "Transfer Successful", 
-              `Vehicle has been transferred to ${selectedDriver.name}\n\nTransfer ID: TRF${Date.now().toString().slice(-6)}`
-            );
-          }
-        }
-      ]
-    );
-  };
-
-  const getStatusColor = (status: string): string => {
-    switch (status) {
-      case 'available': return '#4CAF50';
-      case 'busy': return '#FF9800';
-      case 'offline': return '#9E9E9E';
-      default: return '#9E9E9E';
-    }
-  };
-
-  const renderDriverModal = () => (
-    <Modal
-      visible={showDriverModal}
-      animationType="slide"
-      transparent={true}
-    >
-      <View style={styles.modalOverlay}>
-        <View style={styles.modalContent}>
-          <View style={styles.modalHeader}>
-            <Text style={styles.modalTitle}>Select Driver/Officer</Text>
-            <TouchableOpacity 
-              style={styles.closeBtn}
-              onPress={() => setShowDriverModal(false)}
-            >
-              <Text style={styles.closeBtnText}>✕</Text>
-            </TouchableOpacity>
-          </View>
-          
-          <FlatList
-            data={availableDrivers}
-            keyExtractor={(item) => item.id}
-            renderItem={({ item }) => (
-              <TouchableOpacity
-                style={[
-                  styles.driverItem,
-                  item.status !== 'available' && styles.unavailableDriver
-                ]}
-                onPress={() => handleDriverSelect(item)}
-              >
-                <View style={styles.driverInfo}>
-                  <Text style={styles.driverName}>{item.name}</Text>
-                  <Text style={styles.driverDetails}>
-                    Code ID: {item.codeId} • {item.type}
-                  </Text>
-                </View>
-                <View style={[
-                  styles.statusBadge,
-                  { backgroundColor: getStatusColor(item.status) }
-                ]}>
-                  <Text style={styles.statusBadgeText}>
-                    {item.status.toUpperCase()}
-                  </Text>
-                </View>
-              </TouchableOpacity>
-            )}
-          />
-        </View>
-      </View>
-    </Modal>
-  );
-
   return (
     <View style={styles.container}>
-      {/* Header */}
       <Text style={styles.title}>Transfer Vehicle</Text>
-      <Text style={styles.subTitle}>
-        Cascadio : <Text style={styles.boldText}>S.No : 1253566</Text>
+      <View style={styles.whiteRow}>
+        <Text style={styles.rowValue}>
+          Vehicle transfer isn't available in the app yet.
+        </Text>
+      </View>
+      <Text style={styles.commentLabel}>
+        To hand a truck over to another driver, contact your dispatcher. They can reassign the truck from the office portal.
       </Text>
-
-      {/* Current Driver Row */}
-      <View style={styles.grayRow}>
-        <Text style={styles.rowLabel}>Driver Name</Text>
-        <Text style={styles.rowValue}>Morgan</Text>
-      </View>
-
-      {/* Transfer To Row */}
-      <View style={styles.transferRow}>
-        <Text style={styles.transferLabel}>Transfer to</Text>
-        <TouchableOpacity 
-          style={styles.transferButton}
-          onPress={() => setShowDriverModal(true)}
-        >
-          <Text style={styles.transferIcon}>✎</Text>
-        </TouchableOpacity>
-      </View>
-
-      {/* Selected Driver Info */}
-      <View style={styles.whiteRow}>
-        <Text style={styles.rowLabel}>Driver or officer</Text>
-        <Text style={styles.rowValue}>
-          {selectedDriver ? selectedDriver.name : 'Not Selected'}
-        </Text>
-      </View>
-
-      <View style={styles.whiteRow}>
-        <Text style={styles.rowLabel}>Code ID</Text>
-        <Text style={styles.rowValue}>
-          {selectedDriver ? selectedDriver.codeId : '--'}
-        </Text>
-      </View>
-
-      {/* Comment Section */}
-      <Text style={styles.commentLabel}>Add Comment</Text>
-      <TextInput
-        style={styles.commentBox}
-        multiline
-        numberOfLines={4}
-        value={comment}
-        onChangeText={setComment}
-        placeholder="Write your comment..."
-        placeholderTextColor="#999"
-        textAlignVertical="top"
-      />
-
-      {/* Transfer Button */}
-      <TouchableOpacity 
-        style={[
-          styles.transferBtn,
-          !selectedDriver && styles.disabledBtn
-        ]} 
-        onPress={handleTransfer}
-        disabled={!selectedDriver}
-      >
-        <Text style={styles.transferBtnText}>Transfer</Text>
-      </TouchableOpacity>
-
-      {/* Driver Selection Modal */}
-      {renderDriverModal()}
     </View>
   );
 };
