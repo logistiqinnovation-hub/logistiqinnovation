@@ -75,6 +75,8 @@ const InvoicesPage = () => {
   const [modal, modalContextHolder] = Modal.useModal();
   const [messageApi, messageContextHolder] = message.useMessage();
   const [invoices, setInvoices] = useState<Invoice[]>([]);
+  // Paid subscriptions that have no invoice (counted as revenue by the backend ledger)
+  const [subscriptionRevenueWithoutInvoice, setSubscriptionRevenueWithoutInvoice] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [showViewModal, setShowViewModal] = useState(false);
@@ -101,6 +103,7 @@ const InvoicesPage = () => {
 
       if (response?.success && response?.data) {
         setInvoices(response.data);
+        setSubscriptionRevenueWithoutInvoice(Number(response?.summary?.subscriptionRevenueWithoutInvoice) || 0);
       } else {
         setError(response?.message || 'Failed to load invoices');
       }
@@ -588,6 +591,11 @@ const InvoicesPage = () => {
     failed: liveInvoices.filter(i => i.paymentStatus === 'failed').length,
     totalAmount: liveInvoices.reduce((sum, i) => sum + (i.totalAmount || 0), 0),
     paidAmount: liveInvoices.filter(i => i.paymentStatus === 'paid').reduce((sum, i) => sum + (i.totalAmount || 0), 0),
+    // Same rule as the Revenue page (backend utils/revenueLedger.js): paid, non-cancelled
+    // invoices of customers that still exist + paid subscriptions without an invoice
+    revenue: liveInvoices
+      .filter(i => i.paymentStatus === 'paid' && i.admin)
+      .reduce((sum, i) => sum + (i.totalAmount || 0), 0) + subscriptionRevenueWithoutInvoice,
   };
 
   if (loading) {
@@ -688,10 +696,10 @@ const InvoicesPage = () => {
               <div>
                 <p className="text-sm text-secondary mb-1">Total Revenue</p>
                 <p className="text-2xl font-bold text-primary">
-                  {formatCurrency(stats.totalAmount)}
+                  {formatCurrency(stats.revenue)}
                 </p>
                 <p className="text-xs text-secondary mt-1">
-                  Paid: {formatCurrency(stats.paidAmount)}
+                  Billed: {formatCurrency(stats.totalAmount)}
                 </p>
               </div>
               <div className="bg-blue-100 p-3 rounded-lg">
