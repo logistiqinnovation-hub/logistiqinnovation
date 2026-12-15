@@ -860,7 +860,7 @@ const Billing = () => {
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-sm opacity-90 mb-1">Total Plans</p>
-                  <p className="text-2xl font-bold">{stats.totalPlans}</p>
+                  <p className="text-2xl font-bold">{loading ? '—' : stats.totalPlans}</p>
                 </div>
                 <CreditCard className="w-8 h-8 opacity-80" />
               </div>
@@ -869,7 +869,7 @@ const Billing = () => {
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-sm opacity-90 mb-1">Active Plans</p>
-                  <p className="text-2xl font-bold">{stats.activePlans}</p>
+                  <p className="text-2xl font-bold">{loading ? '—' : stats.activePlans}</p>
                 </div>
                 <CheckCircle className="w-8 h-8 opacity-80" />
               </div>
@@ -878,7 +878,7 @@ const Billing = () => {
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-sm opacity-90 mb-1">Default Plan</p>
-                  <p className="text-lg font-bold truncate">{stats.defaultPlan ? stats.defaultPlan.planName : 'None'}</p>
+                  <p className="text-lg font-bold truncate">{loading ? '—' : stats.defaultPlan ? stats.defaultPlan.planName : 'None'}</p>
                 </div>
                 <Star className="w-8 h-8 opacity-80 flex-shrink-0" />
               </div>
@@ -990,7 +990,7 @@ const Billing = () => {
             )}
           </div>
         ) : viewMode === 'grid' ? (
-          <div className="space-y-8">
+          <div className="grid grid-cols-1 2xl:grid-cols-2 gap-8 items-start">
             {filteredAndSortedPlans.map((plan) => {
               const tiers = plan.monthly?.truckPricing?.tiers ?? [];
               const tp = plan.monthly?.truckPricing;
@@ -1002,7 +1002,7 @@ const Billing = () => {
               return (
                 <div
                   key={plan._id}
-                  className="bg-card rounded-3xl shadow-xl overflow-hidden border-2 transition-all duration-300 hover:shadow-2xl"
+                  className="w-full max-w-5xl mx-auto bg-card rounded-3xl shadow-xl overflow-hidden border-2 transition-all duration-300 hover:shadow-2xl"
                   style={{ borderColor: plan.isDefault ? 'rgba(17,131,224,0.4)' : 'rgba(0,209,255,0.1)' }}
                 >
                   {/* ── Plan Header ── */}
