@@ -557,7 +557,8 @@ class ApiService {
 
                 lastError = {
                     success: false,
-                    error: detailedMessage || errorMessage,
+                    // Troubleshooting text names LAN IPs and firewalls: only for developers
+                    error: IS_DEV ? (detailedMessage || errorMessage) : errorMessage,
                     statusCode: 0,
                 };
 
@@ -578,7 +579,7 @@ class ApiService {
 
         return {
             success: false,
-            error: errorDetails,
+            error: IS_DEV ? errorDetails : 'Unable to connect to the server. Check your internet connection and try again.',
             statusCode: 0,
         };
     }
