@@ -9,10 +9,12 @@ import {
   SafeAreaView,
   StatusBar,
   Dimensions,
+  ActivityIndicator,
 } from 'react-native';
 
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { apiService } from '../../services/api/apiService';
 
 const { width: screenWidth } = Dimensions.get('window');
 
@@ -40,6 +42,10 @@ interface CombinedSearchResultsProps<T extends SearchableItem> {
   selectedItem: T | null;
   data: T[];
   showSkip?: boolean;
+  loading?: boolean;
+  error?: string | null;
+  emptyText: string;
+  onRetry?: () => void;
 }
 
 // Types
@@ -69,102 +75,64 @@ interface InspectionItem {
   isChecked: boolean;
 }
 
-// Data
-const dummyVehicles: VehicleItem[] = [
-  {
-    id: "1",
-    name: "Cascadia",
-    serialNo: "1253566",
-    status: "On Track with Active Load",
-    statusColor: "#F59E0B",
-    location: "Downtown Depot",
-    distance: "0.5 km",
-    hasTrailer: true,
-    trailerInfo: "GreatDane - 1265456"
-  },
-  {
-    id: "2",
-    name: "Cascadia",
-    serialNo: "12jkk555",
-    status: "Ready to Load",
-    statusColor: "#10B981",
-    location: "North Terminal",
-    distance: "2.1 km",
-    hasTrailer: false,
-    trailerInfo: undefined
-  },
-  {
-    id: "3",
-    name: "Cascadia",
-    serialNo: "141584",
-    status: "On In Service",
-    statusColor: "#EF4444",
-    location: "Service Bay",
-    distance: "5.3 km",
-    hasTrailer: true,
-    trailerInfo: "Utility - 1389454"
-  },
-];
+// Map API records (GET /driver/trip-options) to list items
+const statusColorFor = (status?: string): string => {
+  const s = (status || '').toLowerCase();
+  if (!s) return '#6B7280';
+  if (s.includes('out of service') || s.includes('maintenance') || s.includes('cancel')) return '#EF4444';
+  if (s.includes('in service') || s.includes('available') || s.includes('idle') || s.includes('planned') || s.includes('accepted')) return '#10B981';
+  return '#F59E0B';
+};
 
-const dummyTrailers: TrailerItem[] = [
-  {
-    id: "1",
-    name: "GreatDane",
-    serialNo: "1265456",
-    status: "Available",
-    statusColor: "#10B981",
-    location: "Downtown Depot",
-    distance: "0.5 km"
-  },
-  {
-    id: "2",
-    name: "GreatDane",
-    serialNo: "1394956",
-    status: "In Use",
-    statusColor: "#F59E0B",
-    location: "Loading Dock A",
-    distance: "1.8 km"
-  },
-  {
-    id: "3",
-    name: "Utility",
-    serialNo: "1389454",
-    status: "Maintenance",
-    statusColor: "#EF4444",
-    location: "Service Center",
-    distance: "4.2 km"
-  },
-];
+const unitLabel = (rec: any, fallback: string): string =>
+  rec?.unitNumber || rec?.internalId || [rec?.make, rec?.model].filter(Boolean).join(' ') || fallback;
 
-const dummyShipments: ShipmentItem[] = [
-  {
-    id: "1",
-    name: "Shipment",
-    serialNo: "SH001234",
-    status: "Ready to Ship",
-    statusColor: "#10B981",
-    location: "Warehouse A",
-    distance: "1.2 km"
-  },
-  {
-    id: "2",
-    name: "Shipment",
-    serialNo: "SH005678",
-    status: "Processing",
-    statusColor: "#F59E0B",
-    location: "Processing Center",
-    distance: "3.5 km"
-  },
-  {
-    id: "3",
-    name: "Shipment",
-    serialNo: "SH009012",
-    status: "On Hold",
-    statusColor: "#EF4444",
-    location: "Holding Area",
-    distance: "6.1 km"
-  },
-];
+const toVehicleItem = (v: any): VehicleItem => {
+  const status = v?.status || v?.operationStatus || '';
+  const trailer = v?.trailer && typeof v.trailer === 'object' ? v.trailer : null;
+  return {
+    id: String(v?._id ?? ''),
+    name: unitLabel(v, 'Truck'),
+    serialNo: v?.plateNumber || '—',
+    status,
+    statusColor: statusColorFor(status),
+    location: v?.currentLocation?.address || '',
+    distance: '',
+    hasTrailer: !!trailer,
+    trailerInfo: trailer ? `${unitLabel(trailer, 'Trailer')} - ${trailer.plateNumber || ''}`.trim() : undefined,
+  };
+};
+
+const toTrailerItem = (t: any): TrailerItem => {
+  const status = t?.status || t?.operationStatus || '';
+  return {
+    id: String(t?._id ?? ''),
+    name: unitLabel(t, 'Trailer'),
+    serialNo: t?.plateNumber || '—',
+    status,
+    statusColor: statusColorFor(status),
+    location: t?.currentLocation?.address || '',
+    distance: '',
+  };
+};
+
+const toShipmentItem = (o: any): ShipmentItem => {
+  const pickup = o?.pickupLocation?.place || '';
+  const delivery = o?.deliveryLocation?.place || '';
+  const route = pickup || delivery ? `${pickup || '?'} → ${delivery || '?'}` : '';
+  const status = [o?.status, o?.driverAcceptanceStatus === 'pending' ? 'awaiting your acceptance' : '']
+    .filter(Boolean)
+    .join(' · ');
+  return {
+    id: String(o?._id ?? ''),
+    name: 'Order',
+    serialNo: o?.orderNumber || '—',
+    status,
+    statusColor: statusColorFor(o?.status),
+    location: route,
+    distance: '',
+  };
+};
 
 const inspectionItems: InspectionItem[] = [
   { id: "1", name: "Brakes (Parking)", isChecked: false },
@@ -251,14 +219,16 @@ function CombinedSearchResults<T extends SearchableItem>({
   selectedItem,
   data,
   showSkip,
+  loading,
+  error,
+  emptyText,
+  onRetry,
 }: CombinedSearchResultsProps<T>) {
   const [filteredResults, setFilteredResults] = useState(data);
 
   useEffect(() => {
     if (searchQuery.trim() === "") {
-      const sorted = [...data].sort(
-        (a, b) => parseFloat(a.distance) - parseFloat(b.distance)
-      );
+      const sorted = [...data].sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
       setFilteredResults(sorted);
     } else {
       const filtered = data.filter(
@@ -297,8 +267,34 @@ function CombinedSearchResults<T extends SearchableItem>({
       {/* Compact Results List */}
       <View style={styles.compactResultsCard}>
         <Text style={styles.compactResultsTitle}>
-          {searchQuery ? `Results (${filteredResults.length})` : `Nearby Items`}
+          {searchQuery ? `Results (${filteredResults.length})` : `All (${data.length})`}
         </Text>
+
+        {loading && (
+          <View style={styles.listStateContainer}>
+            <ActivityIndicator size="small" color="#10B981" />
+            <Text style={styles.listStateText}>Loading...</Text>
+          </View>
+        )}
+
+        {!loading && !!error && (
+          <View style={styles.listStateContainer}>
+            <Text style={styles.listStateError}>{error}</Text>
+            {onRetry && (
+              <TouchableOpacity style={styles.listRetryButton} onPress={onRetry}>
+                <Text style={styles.listRetryText}>Try again</Text>
+              </TouchableOpacity>
+            )}
+          </View>
+        )}
+
+        {!loading && !error && filteredResults.length === 0 && (
+          <View style={styles.listStateContainer}>
+            <Text style={styles.listStateText}>
+              {searchQuery ? 'No matches for your search' : emptyText}
+            </Text>
+          </View>
+        )}
 
         <ScrollView
           style={styles.compactScrollContainer}
@@ -320,15 +316,19 @@ function CombinedSearchResults<T extends SearchableItem>({
                   </Text>
                   <View style={styles.compactItemRow}>
                     <Text style={[styles.compactItemStatus, { color: item.statusColor }]}>
-                      {item.status}
+                      {item.status || 'Status not set'}
                     </Text>
-                    <Text style={styles.compactDistanceText}>
-                      {item.distance}
-                    </Text>
+                    {!!item.distance && (
+                      <Text style={styles.compactDistanceText}>
+                        {item.distance}
+                      </Text>
+                    )}
                   </View>
-                  <Text style={styles.compactLocationText}>
-                    📍 {item.location}
-                  </Text>
+                  {!!item.location && (
+                    <Text style={styles.compactLocationText}>
+                      📍 {item.location}
+                    </Text>
+                  )}
                   {item.hasTrailer && (
                     <Text style={styles.compactTrailerInfo}>
                       🚛 {item.trailerInfo}
@@ -444,10 +444,6 @@ const InspectionScreen = ({
 
       {showForm && (
         <ScrollView style={styles.resultsCard} showsVerticalScrollIndicator={false}>
-          <TouchableOpacity style={styles.expandPreviewsButton}>
-            <Text style={styles.expandPreviewsText}>Expand Previous Inspection</Text>
-          </TouchableOpacity>
-
           <View style={styles.newInspectionHeader}>
             <Text style={styles.newInspectionText}>New inspection</Text>
           </View>
@@ -574,13 +570,16 @@ const SuccessScreen = ({
             <Text style={styles.successCheckmark}>✓</Text>
           </View>
           <Text style={styles.successTitle}>
-            Inspection Saved Successfully
+            Checklist Completed
           </Text>
           {selectedVehicle && (
             <Text style={styles.successSubtitle}>
               {selectedVehicle.name} : S.No : {selectedVehicle.serialNo}
             </Text>
           )}
+          <Text style={styles.listStateText}>
+            This checklist is not sent to your company yet. Record your inspection report (DVIR) on your ELD or paper form as usual.
+          </Text>
         </View>
         <TouchableOpacity
           onPress={() => {
@@ -623,6 +622,37 @@ const NewTripScreen = () => {
   const [remarks, setRemarks] = useState<string>("");
   const [inspectionType, setInspectionType] = useState<string>("");
   const [showInspectionForm, setShowInspectionForm] = useState<boolean>(false);
+
+  // Real trucks, trailers and assigned orders from the backend
+  const [vehicles, setVehicles] = useState<VehicleItem[]>([]);
+  const [trailers, setTrailers] = useState<TrailerItem[]>([]);
+  const [shipments, setShipments] = useState<ShipmentItem[]>([]);
+  const [optionsLoading, setOptionsLoading] = useState<boolean>(true);
+  const [optionsError, setOptionsError] = useState<string | null>(null);
+
+  const loadTripOptions = async () => {
+    setOptionsLoading(true);
+    setOptionsError(null);
+    try {
+      const response = await apiService.getTripOptions();
+      const payload = response?.data?.data;
+      if (!response.success || !payload) {
+        setOptionsError('Could not load trucks, trailers and orders. Check your connection and try again.');
+        return;
+      }
+      setVehicles((Array.isArray(payload.trucks) ? payload.trucks : []).map(toVehicleItem));
+      setTrailers((Array.isArray(payload.trailers) ? payload.trailers : []).map(toTrailerItem));
+      setShipments((Array.isArray(payload.orders) ? payload.orders : []).map(toShipmentItem));
+    } catch (error) {
+      setOptionsError('Could not load trucks, trailers and orders. Check your connection and try again.');
+    } finally {
+      setOptionsLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    loadTripOptions();
+  }, []);
 
   // Generic handler for item selection
   const handleItemSelect = <T extends SearchableItem>(item: T) => {
@@ -752,8 +782,12 @@ const NewTripScreen = () => {
             onNext={handleNext}
             onBack={handleBack}
             selectedItem={selectedItems.vehicle}
-            data={dummyVehicles}
+            data={vehicles}
             showSkip={false}
+            loading={optionsLoading}
+            error={optionsError}
+            emptyText="No trucks found"
+            onRetry={loadTripOptions}
           />
         )}
 
@@ -768,8 +802,12 @@ const NewTripScreen = () => {
             onBack={handleBack}
             onSkip={handleSkipTrailer}
             selectedItem={selectedItems.trailer}
-            data={dummyTrailers}
+            data={trailers}
             showSkip={true}
+            loading={optionsLoading}
+            error={optionsError}
+            emptyText="No trailers found"
+            onRetry={loadTripOptions}
           />
         )}
 
@@ -783,8 +821,12 @@ const NewTripScreen = () => {
             onNext={handleNext}
             onBack={handleBack}
             selectedItem={selectedItems.shipment}
-            data={dummyShipments}
+            data={shipments}
             showSkip={false}
+            loading={optionsLoading}
+            error={optionsError}
+            emptyText="No open orders assigned to you"
+            onRetry={loadTripOptions}
           />
         )}
       </View>
@@ -802,6 +844,34 @@ const NewTripScreen = () => {
 
 // Styles
 const styles = StyleSheet.create({
+  listStateContainer: {
+    alignItems: 'center',
+    paddingVertical: 24,
+    paddingHorizontal: 12,
+  },
+  listStateText: {
+    marginTop: 8,
+    fontSize: 14,
+    color: '#6B7280',
+    textAlign: 'center',
+  },
+  listStateError: {
+    fontSize: 14,
+    color: '#EF4444',
+    textAlign: 'center',
+  },
+  listRetryButton: {
+    marginTop: 12,
+    backgroundColor: '#10B981',
+    paddingHorizontal: 18,
+    paddingVertical: 8,
+    borderRadius: 20,
+  },
+  listRetryText: {
+    color: '#FFFFFF',
+    fontSize: 14,
+    fontWeight: '600',
+  },
   container: {
     flex: 1,
     backgroundColor: '#F8FAFC',

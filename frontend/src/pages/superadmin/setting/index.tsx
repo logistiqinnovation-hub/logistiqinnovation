@@ -19,6 +19,7 @@ import { getSuperAdminSettings, updateSuperAdminSettings } from '../../../axios/
 const SystemSettings = () => {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [changingPassword, setChangingPassword] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [confirmPassword, setConfirmPassword] = useState('');
   const [showCurrentPassword, setShowCurrentPassword] = useState(false);
@@ -70,7 +71,9 @@ const SystemSettings = () => {
     }
   };
 
-  const handleSave = async () => {
+  // Profile and password are saved separately: "Save profile" never sends password
+  // fields, and "Change password" sends only the password fields (same endpoint).
+  const handleSaveProfile = async () => {
     try {
       // Validate required fields
       if (!settings.name || !settings.email) {
@@ -85,23 +88,6 @@ const SystemSettings = () => {
         return;
       }
 
-      // If new password is provided, current password is required
-      if (settings.newPassword && !settings.password) {
-        message.error('Current password is required to change password');
-        return;
-      }
-
-      // Validate new password length
-      if (settings.newPassword && settings.newPassword.length < 8) {
-        message.error('New password must be at least 8 characters');
-        return;
-      }
-
-      if (settings.newPassword && settings.newPassword !== confirmPassword) {
-        message.error('New password and confirm password do not match');
-        return;
-      }
-
       // Validate default trial days
       if (settings.defaultTrialDays !== '' && (isNaN(Number(settings.defaultTrialDays)) || Number(settings.defaultTrialDays) < 1)) {
         message.error('Default trial length must be a positive number of days');
@@ -109,7 +95,7 @@ const SystemSettings = () => {
       }
 
       setSaving(true);
-      
+
       const updateData: any = {
         name: settings.name,
         email: settings.email,
@@ -122,33 +108,63 @@ const SystemSettings = () => {
         defaultTrialDays: settings.defaultTrialDays === '' ? null : Number(settings.defaultTrialDays),
       };
 
-      // Only include password fields if new password is provided
-      if (settings.newPassword) {
-        updateData.password = settings.password;
-        updateData.newPassword = settings.newPassword;
-      }
-
       const response = await updateSuperAdminSettings(updateData);
-      
+
       if (response?.success) {
-        message.success(response.message || 'Settings updated successfully');
-        // Clear password fields after successful save
-        setSettings(prev => ({
-          ...prev,
-          password: '',
-          newPassword: ''
-        }));
-        setConfirmPassword('');
-        // Refetch to get latest data
+        message.success(response.message || 'Profile updated successfully');
+        // Refetch to get latest data, keeping anything typed in the password fields
+        const pending = { password: settings.password, newPassword: settings.newPassword };
         await fetchSettings();
+        setSettings(prev => ({ ...prev, ...pending }));
       } else {
-        message.error(response?.message || 'Failed to update settings');
+        message.error(response?.message || 'Failed to update profile');
       }
     } catch (error: any) {
       console.error('Error updating settings:', error);
-      message.error(error?.message || 'Failed to update settings');
+      message.error(error?.message || 'Failed to update profile');
     } finally {
       setSaving(false);
+    }
+  };
+
+  const handleChangePassword = async () => {
+    try {
+      if (!settings.password) {
+        message.error('Current password is required to change password');
+        return;
+      }
+      if (!settings.newPassword) {
+        message.error('Enter a new password');
+        return;
+      }
+      if (settings.newPassword.length < 8) {
+        message.error('New password must be at least 8 characters');
+        return;
+      }
+      if (settings.newPassword !== confirmPassword) {
+        message.error('New password and confirm password do not match');
+        return;
+      }
+
+      setChangingPassword(true);
+
+      const response = await updateSuperAdminSettings({
+        password: settings.password,
+        newPassword: settings.newPassword,
+      });
+
+      if (response?.success) {
+        message.success('Password changed successfully');
+        setSettings(prev => ({ ...prev, password: '', newPassword: '' }));
+        setConfirmPassword('');
+      } else {
+        message.error(response?.message || 'Failed to change password');
+      }
+    } catch (error: any) {
+      console.error('Error changing password:', error);
+      message.error(error?.message || 'Failed to change password');
+    } finally {
+      setChangingPassword(false);
     }
   };
 
@@ -183,12 +199,12 @@ const SystemSettings = () => {
             <p className="text-secondary mt-1">Manage your super admin profile and preferences</p>
           </div>
           <button
-            onClick={handleSave}
+            onClick={handleSaveProfile}
             disabled={saving}
             className="flex items-center px-4 py-2 bg-[var(--accent-blue)] text-white rounded-lg hover:opacity-90 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
           >
             <Save className="w-4 h-4 mr-2" />
-            {saving ? 'Saving...' : 'Save All Changes'}
+            {saving ? 'Saving...' : 'Save profile'}
           </button>
         </div>
       </div>
@@ -434,7 +450,7 @@ const SystemSettings = () => {
                 </button>
               </div>
               <p className="text-xs text-secondary mt-1">
-                Leave blank to keep current password
+                Saved only when you press Change password
               </p>
             </div>
 
@@ -452,6 +468,18 @@ const SystemSettings = () => {
                 />
               </div>
             )}
+
+            <div className="flex justify-end pt-2">
+              <button
+                type="button"
+                onClick={handleChangePassword}
+                disabled={changingPassword || !settings.password || !settings.newPassword}
+                className="flex items-center px-4 py-2 rounded-lg border border-[#F59E0B]/40 text-[#F59E0B] hover:bg-[#F59E0B]/10 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                <Lock className="w-4 h-4 mr-2" />
+                {changingPassword ? 'Changing...' : 'Change password'}
+              </button>
+            </div>
           </div>
         </div>
       </div>

@@ -856,11 +856,11 @@ const Index = () => {
                       <div className={`absolute inset-0 blur-2xl opacity-10 ${feature.accentColor}`} />
                     </div>
 
-                    <div className="flex items-start justify-between mb-3 relative z-10">
-                      <div>
-                        <h3 className="text-sm text-white/70">{feature.title}</h3>
+                    <div className="flex items-start justify-between gap-2 mb-3 relative z-10">
+                      <div className="min-w-0 flex-1">
+                        <h3 className="text-sm text-white/70 whitespace-nowrap truncate">{feature.title}</h3>
                         <div className="text-2xl font-bold text-white">{feature.value}</div>
-                        <p className="text-xs text-white/60">{feature.subtitle}</p>
+                        <p className="text-xs text-white/60 whitespace-nowrap truncate" title={feature.subtitle}>{feature.subtitle}</p>
                       </div>
 
                       <div className="relative">
@@ -907,7 +907,7 @@ const Index = () => {
                 {
                   title: "Truck Utilization",
                   value: `${truckUtilization}%`,
-                  subtitle: "Trucks with Active status",
+                  subtitle: "Trucks on an active trip or order",
                   icon: Truck,
                   color: "blue",
                   raw: truckUtilization,
@@ -990,11 +990,11 @@ const Index = () => {
                     </div>
 
                     {/* Content */}
-                    <div className="flex items-start justify-between mb-3 relative z-10">
-                      <div>
-                        <h3 className="text-sm text-white/70">{card.title}</h3>
+                    <div className="flex items-start justify-between gap-2 mb-3 relative z-10">
+                      <div className="min-w-0 flex-1">
+                        <h3 className="text-sm text-white/70 whitespace-nowrap truncate">{card.title}</h3>
                         <div className="text-2xl font-bold text-white">{card.value}</div>
-                        <p className="text-xs text-white/60">{card.subtitle}</p>
+                        <p className="text-xs text-white/60 whitespace-nowrap truncate" title={card.subtitle}>{card.subtitle}</p>
                       </div>
 
                       {/* Icon Glow */}
@@ -1114,7 +1114,7 @@ const Index = () => {
                 ref={bottomScrollRef}
                 className="overflow-x-auto table-container-hidden-scrollbar"
               >
-                <table className="w-full">
+                <table className="w-full table-nowrap-head">
                   <thead className="bg-card">
                     <tr>
                       <th className="px-6 py-3 text-left text-xs font-semibold text-primary uppercase tracking-wider">
@@ -1155,8 +1155,8 @@ const Index = () => {
                   <tbody className="bg-card">
                     {filteredOrders.length === 0 ? (
                       <tr>
-                        <td colSpan={10} className="px-6 py-8 text-center text-secondary">
-                          No Orders found
+                        <td colSpan={11} className="px-6 py-8 text-center text-secondary">
+                          <div className="table-state">No Orders found</div>
                         </td>
                       </tr>
                     ) : (

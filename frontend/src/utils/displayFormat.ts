@@ -24,13 +24,7 @@ export const formatStatus = (value?: string | number | null): string =>
     value === null || value === undefined || value === "" ? "" : toTitleCase(String(value).replace(/[_-]+/g, " "));
 
 /** Dates as "Nov 19, 2026" — unambiguous for both Canadian and US users. */
-export const formatDate = (value?: string | number | Date | null): string => {
-    if (!value) return "—";
-    const d = new Date(value);
-    if (Number.isNaN(d.getTime())) return "—";
-    return d.toLocaleDateString("en-CA", { day: "2-digit", month: "short", year: "numeric" })
-        .replace(/\./g, "");
-};
+export { formatDate, formatDateTime } from "./formatDate";
 
 /** "+16543123465" -> "+1 654-312-3465"; other formats returned trimmed. */
 export const formatPhone = (value?: string | null): string => {

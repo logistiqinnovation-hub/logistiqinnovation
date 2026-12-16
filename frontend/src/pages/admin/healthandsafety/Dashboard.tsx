@@ -176,15 +176,16 @@ const Dashboard: React.FC = () => {
     value: 0
   }));
 
-  const driverUtilizationData = gpsDashboardData?.driverUtilizationData || [
-    { day: "Mon", value: 0 },
-    { day: "Tue", value: 0 },
-    { day: "Wed", value: 0 },
-    { day: "Thu", value: 0 },
-    { day: "Fri", value: 0 },
-    { day: "Sat", value: 0 },
-    { day: "Sun", value: 0 },
-  ];
+  // Always show the full week (Mon–Sun), whatever days the API returns.
+  const WEEK_DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+  const driverUtilizationData = WEEK_DAYS.map((day) => {
+    const match = Array.isArray(gpsDashboardData?.driverUtilizationData)
+      ? gpsDashboardData.driverUtilizationData.find(
+          (item: any) => String(item?.day ?? "").slice(0, 3).toLowerCase() === day.toLowerCase()
+        )
+      : undefined;
+    return { day, value: Number(match?.value) || 0 };
+  });
 
   const speedingData = gpsDashboardData?.speedingData || [
     { month: "SEP", speeding: 0, events: 0 },
@@ -195,10 +196,24 @@ const Dashboard: React.FC = () => {
     { month: "FEB", speeding: 0, events: 0 },
   ];
 
-  const safetyScore = gpsDashboardData?.safetyScore || 0;
+  const rawSafetyScore = gpsDashboardData?.safetyScore;
+  // A 0% score with no GPS activity at all means "no data", not a failing score.
+  const hasSafetyScore =
+    rawSafetyScore !== null &&
+    rawSafetyScore !== undefined &&
+    Number.isFinite(Number(rawSafetyScore)) &&
+    (Number(rawSafetyScore) > 0 || hasWatchingData || hasUtilizationData || hasSpeedingData);
+  const safetyScore = hasSafetyScore ? Number(rawSafetyScore) : null;
+
+  const NoChartData = () => (
+    <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+      <span className="text-sm text-secondary bg-card/80 px-3 py-1 rounded-md">No data for this period</span>
+    </div>
+  );
 
   // Custom Circular Progress Component
-  const CircularProgress = ({ percentage }: { percentage: number }) => {
+  const CircularProgress = ({ percentage: value }: { percentage: number | null }) => {
+    const percentage = value ?? 0;
     const radius = 85;
     const strokeWidth = 12;
     const normalizedRadius = radius - strokeWidth * 2;
@@ -207,7 +222,7 @@ const Dashboard: React.FC = () => {
     const strokeDashoffset = circumference - (percentage / 100) * circumference;
 
     // Use lighter colors if no data
-    const hasData = percentage > 0;
+    const hasData = value !== null;
 
     return (
       <div className="relative flex items-center justify-center">
@@ -217,7 +232,7 @@ const Dashboard: React.FC = () => {
           className="transform -rotate-90"
         >
           <circle
-            stroke="#E5E7EB"
+            stroke="rgba(255,255,255,0.08)"
             fill="transparent"
             strokeWidth={strokeWidth}
             r={normalizedRadius}
@@ -225,7 +240,7 @@ const Dashboard: React.FC = () => {
             cy={radius}
           />
           <circle
-            stroke={hasData ? "url(#gradient)" : "#E0F2FE"}
+            stroke={hasData ? "url(#gradient)" : "transparent"}
             fill="transparent"
             strokeWidth={strokeWidth}
             strokeDasharray={strokeDasharray}
@@ -247,8 +262,9 @@ const Dashboard: React.FC = () => {
             Safety Score
           </span>
           <span className={`text-2xl font-bold ${hasData ? 'text-primary' : 'text-secondary'}`}>
-            {percentage}%
+            {hasData ? `${percentage}%` : "—"}
           </span>
+          {!hasData && <span className="text-xs text-secondary mt-1">No data for this period</span>}
         </div>
       </div>
     );
@@ -363,7 +379,8 @@ const Dashboard: React.FC = () => {
               {/* Watching Report */}
               <div className="bg-card p-4 rounded-lg shadow-sm">
                 <h3 className="text-sm font-bold text-headings mb-3">Watching Report</h3>
-                <div className="h-48">
+                <div className="h-48 relative">
+                  {!hasWatchingData && <NoChartData />}
                   <ResponsiveContainer width="100%" height="100%">
                     <BarChart
                       data={watchingReportData}
@@ -416,11 +433,13 @@ const Dashboard: React.FC = () => {
               {/* Driver Utilization */}
               <div className="bg-card p-4 rounded-lg shadow-sm">
                 <h3 className="text-sm font-bold text-primary mb-3">Driver Utilization</h3>
-                <div className="h-48">
+                <div className="h-48 relative">
+                  {!hasUtilizationData && <NoChartData />}
                   <ResponsiveContainer width="100%" height="100%">
-                    <LineChart data={driverUtilizationData}>
+                    <LineChart data={driverUtilizationData} margin={{ left: 12, right: 12 }}>
                       <XAxis
                         dataKey="day"
+                        interval={0}
                         axisLine={false}
                         tickLine={false}
                         tick={{ fill: '#9CA3AF', fontSize: 12 }}
@@ -437,10 +456,10 @@ const Dashboard: React.FC = () => {
                       <Line
                         type="monotone"
                         dataKey="value"
-                        stroke={hasUtilizationData ? "var(--accent-blue)" : "#BAE6FD"}
+                        stroke={hasUtilizationData ? "var(--accent-blue)" : "rgba(255,255,255,0.12)"}
                         strokeWidth={3}
-                        dot={{ fill: hasUtilizationData ? 'var(--accent-blue)' : '#BAE6FD', strokeWidth: 0, r: 4 }}
-                        activeDot={{ r: 6, fill: hasUtilizationData ? 'var(--accent-blue)' : '#BAE6FD' }}
+                        dot={{ fill: hasUtilizationData ? 'var(--accent-blue)' : 'rgba(255,255,255,0.12)', strokeWidth: 0, r: 4 }}
+                        activeDot={{ r: 6, fill: hasUtilizationData ? 'var(--accent-blue)' : 'rgba(255,255,255,0.12)' }}
                       />
                     </LineChart>
                   </ResponsiveContainer>
@@ -460,7 +479,8 @@ const Dashboard: React.FC = () => {
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 mb-6">
               <div className="bg-card p-4 rounded-lg shadow-sm">
                 <h3 className="text-sm font-bold text-headings mb-3">Speeding Violations</h3>
-                <div className="h-64">
+                <div className="h-64 relative">
+                  {!hasSpeedingData && <NoChartData />}
                   <ResponsiveContainer width="100%" height="100%">
                     <AreaChart data={speedingData}>
                       <XAxis
@@ -482,16 +502,16 @@ const Dashboard: React.FC = () => {
                         type="monotone"
                         dataKey="speeding"
                         stackId="1"
-                        stroke={hasSpeedingData ? "var(--accent-blue)" : "#E0F2FE"}
-                        fill={hasSpeedingData ? "url(#speedingGradient)" : "#F0F9FF"}
+                        stroke={hasSpeedingData ? "var(--accent-blue)" : "rgba(255,255,255,0.12)"}
+                        fill={hasSpeedingData ? "url(#speedingGradient)" : "rgba(255,255,255,0.04)"}
                         strokeWidth={2}
                       />
                       <Area
                         type="monotone"
                         dataKey="events"
                         stackId="2"
-                        stroke={hasSpeedingData ? "var(--accent-blue)" : "#BAE6FD"}
-                        fill={hasSpeedingData ? "url(#eventsGradient)" : "#E0F2FE"}
+                        stroke={hasSpeedingData ? "var(--accent-blue)" : "rgba(255,255,255,0.12)"}
+                        fill={hasSpeedingData ? "url(#eventsGradient)" : "rgba(255,255,255,0.12)"}
                         strokeWidth={2}
                       />
                       <defs>
@@ -511,7 +531,7 @@ const Dashboard: React.FC = () => {
                   <div className="flex items-center space-x-2">
                     <div
                       className="w-3 h-3 rounded-full"
-                      style={{ backgroundColor: hasSpeedingData ? 'var(--accent-blue)' : '#E0F2FE' }}
+                      style={{ backgroundColor: hasSpeedingData ? 'var(--accent-blue)' : 'rgba(255,255,255,0.12)' }}
                     ></div>
                     <span className={`text-sm ${hasSpeedingData ? 'text-secondary' : 'text-secondary'}`}>
                       Speeding %
@@ -520,7 +540,7 @@ const Dashboard: React.FC = () => {
                   <div className="flex items-center space-x-2">
                     <div
                       className="w-3 h-3 rounded-full"
-                      style={{ backgroundColor: hasSpeedingData ? 'var(--accent-blue)' : '#BAE6FD' }}
+                      style={{ backgroundColor: hasSpeedingData ? 'var(--accent-blue)' : 'rgba(255,255,255,0.12)' }}
                     ></div>
                     <span className={`text-sm ${hasSpeedingData ? 'text-secondary' : 'text-secondary'}`}>
                       Speeding Events

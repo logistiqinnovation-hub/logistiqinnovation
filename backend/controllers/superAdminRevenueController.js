@@ -193,11 +193,36 @@ export const getSuperAdminRevenue = async (req, res) => {
 
 export const getSuperAdminInvoices = async (req, res) => {
   try {
-    const invoices = await SuperAdminInvoice.find({}).sort({ createdAt: -1 }).populate('admin').populate('company').populate('subscriptionPlan');
+    const [invoices, ctx] = await Promise.all([
+      SuperAdminInvoice.find({}).sort({ createdAt: -1 }).populate('admin').populate('company').populate('subscriptionPlan'),
+      loadRevenueContext(),
+    ]);
+
+    // Revenue uses the single definition in utils/revenueLedger.js (same as the
+    // Revenue page and Dashboard): money actually received = paid, non-cancelled
+    // invoices of customers that still exist + paid subscriptions that have no
+    // invoice. Billed = every non-cancelled invoice, paid or not.
+    const payments = paymentsOf(ctx);
+    const totalRevenue = sumPayments(payments);
+    const subscriptionRevenueWithoutInvoice = ctx.subscriptions
+      .filter((sub) => sub.paymentStatus === "paid"
+        && !ctx.invoicesBySub.has(sub._id.toString())
+        && adminExists(ctx, sub.admin))
+      .reduce((sum, sub) => sum + (Number(sub.amount) || 0), 0);
+    const totalBilled = ctx.invoices
+      .filter((inv) => inv.invoiceStatus !== "cancelled")
+      .reduce((sum, inv) => sum + (Number(inv.totalAmount ?? inv.amount) || 0), 0);
+
     res.json({
       success: true,
       message: "Invoices fetched successfully",
-      data: invoices
+      data: invoices,
+      summary: {
+        totalRevenue: round2(totalRevenue),
+        paidInvoiceRevenue: round2(totalRevenue - subscriptionRevenueWithoutInvoice),
+        subscriptionRevenueWithoutInvoice: round2(subscriptionRevenueWithoutInvoice),
+        totalBilled: round2(totalBilled),
+      }
     });
   } catch (error) {
     console.error("Super Admin Invoices Error:", error);

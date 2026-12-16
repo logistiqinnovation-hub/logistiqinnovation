@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { Truck, Package, MapPin, CheckCircle, XCircle, Search } from "lucide-react";
 import { getUtilization } from "../../../../../axios/api/distapcher";
+import { formatSpeed } from '../../../../../utils/units';
 
 // "In Service" and "IN SERVICE" are the same status; only show the second line when it adds something.
 const normStatus = (v?: string) => (v || '').toLowerCase().replace(/[\s_-]/g, '');
@@ -348,7 +349,7 @@ const UtilizationPage = () => {
                               <span className="truncate max-w-xs">{truck.currentLocation || 'Unknown'}</span>
                             </div>
                             {truck.speed !== undefined && truck.speed > 0 && (
-                              <div className="text-xs text-secondary">Speed: {truck.speed} km/h</div>
+                              <div className="text-xs text-secondary">Speed: {formatSpeed(truck.speed)}</div>
                             )}
                           </td>
                           <td className="px-6 py-4 whitespace-nowrap">
@@ -431,7 +432,7 @@ const UtilizationPage = () => {
                               <span className="truncate max-w-xs">{trailer.currentLocation || 'Unknown'}</span>
                             </div>
                             {trailer.speed !== undefined && trailer.speed > 0 && (
-                              <div className="text-xs text-secondary">Speed: {trailer.speed} km/h</div>
+                              <div className="text-xs text-secondary">Speed: {formatSpeed(trailer.speed)}</div>
                             )}
                           </td>
                           <td className="px-6 py-4 whitespace-nowrap">

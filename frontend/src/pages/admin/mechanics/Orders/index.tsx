@@ -314,8 +314,8 @@ const Orders: React.FC<OrdersProps> = ({ defaultStatus, embedded = false }) => {
       {notification && (
         <div
           className={`mb-4 rounded-lg border px-4 py-3 ${notification.type === "success"
-            ? "border-green-200 bg-green-50 text-green-800"
-            : "border-red-200 bg-card text-red-800"
+            ? "border-green-500/30 bg-green-500/10 text-green-400"
+            : "border-red-500/30 bg-red-500/10 text-red-400"
             }`}
         >
           {notification.message}
@@ -323,7 +323,7 @@ const Orders: React.FC<OrdersProps> = ({ defaultStatus, embedded = false }) => {
       )}
 
       {error && (
-        <div className="mb-4 rounded-lg border border-red-200 bg-card px-4 py-3 text-red-800">
+        <div className="mb-4 rounded-lg border border-red-500/30 bg-red-500/10 px-4 py-3 text-red-400">
           {error}
         </div>
       )}
@@ -474,7 +474,7 @@ const Orders: React.FC<OrdersProps> = ({ defaultStatus, embedded = false }) => {
                         <button
                           type="button"
                           onClick={() => setExpandedId((id) => (id === order._id ? null : order._id))}
-                          className="p-1 rounded hover:bg-gray-200 text-secondary"
+                          className="p-1 rounded hover:bg-[rgba(255,255,255,0.06)] text-secondary"
                           title={expandedId === order._id ? "Collapse" : "Expand details"}
                         >
                           {expandedId === order._id ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
@@ -492,11 +492,11 @@ const Orders: React.FC<OrdersProps> = ({ defaultStatus, embedded = false }) => {
                       <td className="px-6 py-4 whitespace-nowrap">
                         <span
                           className={`inline-flex px-2 py-1 text-xs font-medium rounded-full ${order.status === "completed" || order.status === "Completed"
-                            ? "bg-green-100 text-green-800"
+                            ? "bg-green-500/10 text-green-400"
                             : order.status === "in-progress"
-                              ? "bg-blue-100 text-blue-800"
+                              ? "bg-blue-500/10 text-blue-400"
                               : order.status === "Assigned" || order.status === "Shared"
-                                ? "bg-amber-100 text-amber-800"
+                                ? "bg-amber-500/10 text-amber-400"
                                 : "bg-card text-secondary"
                             }`}
                         >
@@ -518,7 +518,7 @@ const Orders: React.FC<OrdersProps> = ({ defaultStatus, embedded = false }) => {
                             Update
                           </button>
                         ) : (order.status === "completed" || order.status === "Completed") ? (
-                          <span className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-md bg-green-100 text-green-800">
+                          <span className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-md bg-green-500/10 text-green-400">
                             <CheckCircle size={12} />
                             Updated
                           </span>
@@ -568,7 +568,7 @@ const Orders: React.FC<OrdersProps> = ({ defaultStatus, embedded = false }) => {
                                     </thead>
                                     <tbody>
                                       {order.completedParts.map((p, idx) => (
-                                        <tr key={idx} className="border-b border-gray-50 last:border-0">
+                                        <tr key={idx} className="border-b border-theme last:border-0">
                                           <td className="py-1.5 pr-4">{p.partName || "—"}</td>
                                           <td className="py-1.5 pr-4">{p.partNumber || "—"}</td>
                                           <td className="text-right py-1.5 pr-4">{p.quantity ?? "—"}</td>
@@ -798,7 +798,7 @@ const Orders: React.FC<OrdersProps> = ({ defaultStatus, embedded = false }) => {
                               <button
                                 type="button"
                                 onClick={() => removePart(part.id)}
-                                className="p-1.5 text-red-500 hover:bg-red-50 rounded-lg transition"
+                                className="p-1.5 text-red-500 hover:bg-red-500/10 rounded-lg transition"
                                 title="Remove part"
                               >
                                 <Trash2 size={14} />
@@ -918,11 +918,11 @@ const Orders: React.FC<OrdersProps> = ({ defaultStatus, embedded = false }) => {
               <div className="flex flex-wrap items-center gap-3">
                 <span
                   className={`inline-flex px-3 py-1.5 text-sm font-medium rounded-full ${detailsOrder.status === "completed" || detailsOrder.status === "Completed"
-                    ? "bg-green-100 text-green-800"
+                    ? "bg-green-500/10 text-green-400"
                     : detailsOrder.status === "in-progress"
-                      ? "bg-blue-100 text-blue-800"
+                      ? "bg-blue-500/10 text-blue-400"
                       : detailsOrder.status === "Assigned" || detailsOrder.status === "Shared"
-                        ? "bg-amber-100 text-amber-800"
+                        ? "bg-amber-500/10 text-amber-400"
                         : "bg-card text-headings"
                     }`}
                 >
@@ -993,7 +993,7 @@ const Orders: React.FC<OrdersProps> = ({ defaultStatus, embedded = false }) => {
                             <th className="px-4 py-2.5 text-right text-xs font-semibold text-headings">Cost</th>
                           </tr>
                         </thead>
-                        <tbody className="divide-y divide-gray-100">
+                        <tbody className="divide-y divide-white/5">
                           {detailsOrder.completedParts.map((p, idx) => (
                             <tr key={idx}>
                               <td className="px-4 py-2.5">{p.partName || "—"}</td>

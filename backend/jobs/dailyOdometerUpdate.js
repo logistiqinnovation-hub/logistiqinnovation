@@ -16,7 +16,7 @@ async function updateOdometersDaily() {
     
     // Update vehicles from Samsara
     const vehicles = await Vehicle.find({ 
-      trackingKey: { $exists: true, $ne: null, $ne: "" },
+      trackingKey: { $exists: true, $nin: [null, ""] },
       status: { $ne: "inactive" }
     }).lean();
 
@@ -58,8 +58,8 @@ async function updateOdometersDaily() {
 
     // Update trailers from Termoking (or use attached vehicle's odometer)
     const trailers = await Trailer.find({
-      status: { $ne: "inactive" },
-      status: { $ne: "Out of Service" }
+      // two duplicate `status` keys meant only the second one applied
+      status: { $nin: ["inactive", "Out of Service"] }
     })
     .populate('attachedVehicle', 'odometer internalId')
     .lean();

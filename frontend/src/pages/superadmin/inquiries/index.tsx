@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Mail, RefreshCw, Search, AlertTriangle } from 'lucide-react';
 import { getContactInquiries, updateContactInquiryStatus, type ContactInquiry } from '../../../axios/api/superadmin';
+import { formatDateTime } from "../../../utils/formatDate";
 
 // Leads from the public website contact form. Every submission is stored here,
 // even when the notification email could not be sent.
@@ -88,7 +89,7 @@ const Inquiries = () => {
           <p className="py-16 text-center text-secondary text-sm">No inquiries yet</p>
         ) : (
           <div className="overflow-x-auto">
-            <table className="min-w-full text-sm">
+            <table className="min-w-full text-sm table-nowrap-head">
               <thead className="border-b border-theme">
                 <tr className="text-left text-xs uppercase text-secondary">
                   <th className="px-4 py-3">Date</th>
@@ -98,25 +99,25 @@ const Inquiries = () => {
                   <th className="px-4 py-3">Fleet</th>
                   <th className="px-4 py-3">Message</th>
                   <th className="px-4 py-3">Lang</th>
-                  <th className="px-4 py-3">Status</th>
+                  <th className="px-4 py-3 sticky-col-right">Status</th>
                 </tr>
               </thead>
               <tbody>
                 {filtered.map((r) => (
                   <tr key={r._id} className="border-b border-theme align-top hover:bg-[rgba(255,255,255,0.03)]">
-                    <td className="px-4 py-3 text-secondary whitespace-nowrap">{new Date(r.createdAt).toLocaleString()}</td>
+                    <td className="px-4 py-3 text-secondary whitespace-nowrap">{formatDateTime(r.createdAt)}</td>
                     <td className="px-4 py-3 text-primary font-medium whitespace-nowrap">{r.name}</td>
                     <td className="px-4 py-3 whitespace-nowrap"><a href={`mailto:${r.email}`} className="text-[var(--accent-navyblue)] hover:underline">{r.email}</a></td>
                     <td className="px-4 py-3 text-secondary">{r.company || '—'}</td>
                     <td className="px-4 py-3 text-secondary">{r.fleetSize || '—'}</td>
-                    <td className="px-4 py-3 text-secondary max-w-md">
+                    <td className="px-4 py-3 text-secondary min-w-[220px] max-w-sm">
                       <button onClick={() => setOpenId(openId === r._id ? null : r._id)} className="text-left">
                         <span className={openId === r._id ? 'whitespace-pre-wrap' : 'line-clamp-2'}>{r.message}</span>
                       </button>
                       {r.emailSent === false && <div className="text-[11px] text-amber-400 mt-1">Email notification not sent</div>}
                     </td>
                     <td className="px-4 py-3 text-secondary uppercase">{r.language || 'en'}</td>
-                    <td className="px-4 py-3">
+                    <td className="px-4 py-3 sticky-col-right">
                       <select value={r.status} onChange={(e) => changeStatus(r._id, e.target.value as ContactInquiry['status'])}
                         className={`px-2 py-1 rounded-md border text-xs capitalize bg-transparent ${STATUS_STYLES[r.status]}`}>
                         <option value="new">New</option>

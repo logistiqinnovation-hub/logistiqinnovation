@@ -74,6 +74,11 @@ export const getDriverOnboardingStatus = async (req, res) => {
     const driverId = req.params.driverId || req.user._id;
     const companyId = getUserCompanyId(req.user);
 
+    // A driver may only read their own onboarding status
+    if (req.user?.role === 'driver' && String(req.user._id) !== String(driverId)) {
+      return res.status(403).json({ success: false, message: "Access denied" });
+    }
+
     console.log('🚗 Driver ID:', driverId);
     console.log('👤 Requester:', req.user?.email);
 

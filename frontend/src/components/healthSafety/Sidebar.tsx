@@ -24,7 +24,13 @@ const Sidebar: React.FC<SidebarProps> = ({ isCollapsed = false, onToggle }) => {
   const isSafetyOfficer = userRole === "safety officer";
   const { userInfo } = useSelector((state: RootState) => state.userAuth, shallowEqual);
 
-  const basePath = isSafetyOfficer ? "/healthandsafety" : "/admin/healthandsafety";
+  // Follow the URL the portal is actually mounted at (safety officers and portal
+  // switchers use /healthandsafety, admins /admin/healthandsafety).
+  const basePath = location.pathname.startsWith("/admin/healthandsafety")
+    ? "/admin/healthandsafety"
+    : location.pathname.startsWith("/healthandsafety") || isSafetyOfficer
+      ? "/healthandsafety"
+      : "/admin/healthandsafety";
 
   // Build transformed sidebar links with full paths
   const sidebarLinks = useMemo(() => {
@@ -37,7 +43,7 @@ const Sidebar: React.FC<SidebarProps> = ({ isCollapsed = false, onToggle }) => {
       return updated;
     };
     return HealthSafetySidebarLinks.map(mapLink);
-  }, [isSafetyOfficer]);
+  }, [basePath]);
 
   // Parent menu toggle
   const toggleMenu = useCallback((key: string) => {
@@ -49,7 +55,14 @@ const Sidebar: React.FC<SidebarProps> = ({ isCollapsed = false, onToggle }) => {
   // Active route logic
   const isActiveLink = (linkKey: string, isActive: boolean, pathname: string) => {
     if (linkKey === `${basePath}/health-safety-summary`) {
-      return pathname === basePath || pathname === linkKey;
+      // The summary is the portal's dashboard: it is served at the base path, /dashboard
+      // and /health-safety-summary (with or without a trailing slash).
+      const path = pathname.replace(/\/+$/, '');
+      return (
+        path === basePath ||
+        path === linkKey ||
+        path === `${basePath}/dashboard`
+      );
     }
     return isActive;
   };

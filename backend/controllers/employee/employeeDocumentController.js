@@ -1096,12 +1096,14 @@ export const getSignedEmployeeDocumentUrl = async (req, res) => {
     const isS3Url = fileUrl.includes('s3.amazonaws.com') || fileUrl.includes('.s3.');
     
     if (isS3Url) {
+      // Declared outside try so the catch block can log them (was a ReferenceError)
+      let bucketName = process.env.AWS_S3_BUCKET_NAME;
+      let key = '';
       try {
         // Extract bucket and key from S3 URL
         const cleanUrl = fileUrl.split('?')[0].split('#')[0];
         const urlObj = new URL(cleanUrl);
-        let bucketName = process.env.AWS_S3_BUCKET_NAME;
-        let key = decodeURIComponent(urlObj.pathname.substring(1));
+        key = decodeURIComponent(urlObj.pathname.substring(1));
 
         // Handle different S3 URL formats
         if (urlObj.hostname.includes('.s3.')) {

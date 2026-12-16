@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 import { Modal, Button, message } from 'antd';
 import { getSuperAdminRevenue } from '../../../axios/api/superadmin';
+import { formatDate } from '../../../utils/formatDate';
 import RowActionMenu from '../../../components/common/RowActionMenu';
 import { formatStatus } from "../../../utils/displayFormat";
 
@@ -388,7 +389,7 @@ const RevenueDashboard = () => {
                                         </td>
 
                                         <td className="px-6 py-4 whitespace-nowrap w-40">
-                                            <div className="text-sm text-primary">{revenue.paymentDate}</div>
+                                            <div className="text-sm text-primary">{formatDate(revenue.paymentDate)}</div>
                                         </td>
 
                                         <td className="px-6 py-4 whitespace-nowrap w-32">
@@ -587,7 +588,7 @@ const RevenueDashboard = () => {
                                 <div>
                                     <p className="text-xs text-slate-400 mb-1">Payment Date</p>
                                     <p className="text-sm font-medium text-slate-200">
-                                        {selectedRevenue.paymentDate}
+                                        {formatDate(selectedRevenue.paymentDate)}
                                     </p>
                                 </div>
 

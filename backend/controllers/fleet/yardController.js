@@ -503,8 +503,8 @@ export const geocodeAllYards = async (req, res) => {
     }
 
     // Also need address fields to geocode
-    query.address = { $exists: true, $ne: null, $ne: '' };
-    query.city = { $exists: true, $ne: null, $ne: '' };
+    query.address = { $exists: true, $nin: [null, ''] };
+    query.city = { $exists: true, $nin: [null, ''] };
 
     const yards = await Yard.find(query);
 

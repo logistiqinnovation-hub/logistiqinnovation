@@ -20,6 +20,27 @@ import { sendLoadAssignmentEmail, sendLoadCancellationEmail } from "../services/
 import { sendPushToDriver } from "../services/pushNotificationService.js";
 import fs from 'fs';
 import { promises as fsPromises } from 'fs';
+import { callOpenAI } from "../services/openaiService.js";
+
+// Record who made a change so the Audit Trail can show it instead of "System".
+// Also fills the author on newly added notes that arrive without one.
+const stampOrderUser = (order, req) => {
+  const userId = req?.user?._id;
+  if (!order || !userId) return;
+  if (order.isNew && !order.createdBy) order.createdBy = userId;
+  order.updatedBy = userId;
+  const userName = req.user.name || req.user.email;
+  if (userName && Array.isArray(order.notes)) {
+    // Only notes written just now; older notes without an author stay as they are
+    const recent = Date.now() - 10 * 60 * 1000;
+    order.notes.forEach((note) => {
+      if (!note || note.user) return;
+      const created = note.createdAt ? new Date(note.createdAt).getTime() : Date.now();
+      if (created >= recent) note.user = userName;
+    });
+  }
+};
+
 
 // Content type for opening an S3 attachment in the browser, from the key or the file name
 const ATTACHMENT_TYPES = {
@@ -842,6 +863,7 @@ export const createOrder = async (req, res) => {
     }
 
     const order = new Order(orderData);
+    stampOrderUser(order, req);
     await order.save();
     // Customs broker typed on the order -> Customs Broker list (Customer page + order-form picker)
     await syncOrderCustomsBroker(order, companyId);
@@ -1168,12 +1190,22 @@ export const getAllOrders = async (req, res) => {
     }
 
     // Add status filter (supports single status or comma-separated multiple statuses)
+    // Matching is case-insensitive and accepts the UI's labels (e.g. COMPLETED,
+    // IN_PROGRESS, CONFIRMED) which used to match nothing.
     if (status) {
-      const statusArray = status.split(',').map(s => s.trim()).filter(s => s);
-      if (statusArray.length === 1) {
-        query.status = statusArray[0];
-      } else if (statusArray.length > 1) {
-        query.status = { $in: statusArray };
+      const STATUS_ALIASES = {
+        in_progress: ['in-delivery', 'in-progress'],
+        'in-progress': ['in-delivery', 'in-progress'],
+        confirmed: ['planned'],
+        cancelled: ['canceled', 'cancelled'],
+        canceled: ['canceled', 'cancelled'],
+      };
+      const escapeRegex = (v) => v.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      const statusArray = String(status).split(',').map(s => s.trim()).filter(s => s)
+        .flatMap(s => STATUS_ALIASES[s.toLowerCase()] || [s]);
+      const uniqueStatuses = [...new Set(statusArray.map(s => s.toLowerCase()))];
+      if (uniqueStatuses.length > 0) {
+        query.status = { $in: uniqueStatuses.map(s => new RegExp(`^${escapeRegex(s)}$`, 'i')) };
       }
     }
 
@@ -2595,6 +2627,7 @@ export const updateOrder = async (req, res) => {
     });
 
     try {
+      stampOrderUser(order, req);
       await order.save();
       console.log('📋 [ORDER UPDATE] Order saved successfully');
       await syncOrderCustomsBroker(order, getUserCompanyId(req.user));
@@ -3504,6 +3537,7 @@ export const createBulkOrders = async (req, res) => {
         }
 
         const order = new Order(orderObj);
+        stampOrderUser(order, req);
         await order.save();
         await syncOrderCustomsBroker(order, companyId);
 
@@ -4296,6 +4330,7 @@ export const completeOrder = async (req, res) => {
     
     order.documentVerification.verificationStatus = 'pending';
     
+    stampOrderUser(order, req);
     await order.save();
 
     console.log('✅ Order marked as pending_review:', orderId);
@@ -4436,6 +4471,7 @@ export const uploadOrderDocument = async (req, res) => {
     }
 
     // Save and verify
+    stampOrderUser(order, req);
     await order.save();
 
     // Re-fetch the order to verify what was actually saved
@@ -4569,6 +4605,7 @@ export const approveOrderDocuments = async (req, res) => {
       order.status = 'delivered';
     }
 
+    stampOrderUser(order, req);
     await order.save();
 
     await order.populate([
@@ -4626,6 +4663,7 @@ export const verifyAndCompleteOrder = async (req, res) => {
       order.documentVerification.verifiedBy = dispatcherId;
       order.documentVerification.verifiedAt = new Date();
       
+      stampOrderUser(order, req);
       await order.save();
       await ensureOrderInvoice(order);
 
@@ -4642,6 +4680,7 @@ export const verifyAndCompleteOrder = async (req, res) => {
       order.documentVerification.rejectionReason = rejectionReason || 'Documents rejected by dispatcher';
       order.status = 'in-delivery'; // Revert to in-delivery so driver can re-upload
       
+      stampOrderUser(order, req);
       await order.save();
 
       console.log('❌ Order rejected:', orderId);
@@ -4687,6 +4726,7 @@ export const acceptOrder = async (req, res) => {
 
     order.driverAcceptanceStatus = 'accepted';
     order.driverRespondedAt = new Date();
+    stampOrderUser(order, req);
     await order.save();
 
     // Notify dispatchers via socket
@@ -4731,6 +4771,7 @@ export const rejectOrder = async (req, res) => {
     order.driverAcceptanceStatus = 'rejected';
     order.driverRejectionReason = reason || '';
     order.driverRespondedAt = new Date();
+    stampOrderUser(order, req);
     await order.save();
 
     // Notify dispatchers via socket
@@ -4791,6 +4832,7 @@ export const uploadOrderDocumentByDispatch = async (req, res) => {
       order.documents.bol = fileUrl;
       order.markModified('documents');
     }
+    stampOrderUser(order, req);
     await order.save();
 
     const saved = order.attachments[order.attachments.length - 1];
@@ -4846,6 +4888,7 @@ export const updateOrderStatusOnly = async (req, res) => {
     const previousStatus = order.status;
     order.status = nextStatus;
     if (nextStatus === 'completed' && !order.actualEndDate) order.actualEndDate = new Date();
+    stampOrderUser(order, req);
     await order.save();
 
     // The status dropdown used to go through updateOrder, which creates the invoice. Keep doing

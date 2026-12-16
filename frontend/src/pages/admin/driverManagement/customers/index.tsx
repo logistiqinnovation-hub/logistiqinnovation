@@ -657,7 +657,7 @@ const CustomersPage = ({ lockedCategory }: { lockedCategory?: string } = {}) => 
               </button>
               <ImportButton
                 templateFileName="customers_template.csv"
-                label="Import Customers"
+                label={`Import ${nounPlural}`}
                 templateColumns={[
                   { header: 'name', example: 'Acme Logistics', required: true },
                   { header: 'email', example: 'billing@acme.com' },

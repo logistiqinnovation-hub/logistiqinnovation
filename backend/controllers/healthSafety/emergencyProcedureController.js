@@ -158,7 +158,7 @@ export const updateEmergencyProcedure = async (req, res) => {
         parsedSteps = Array.isArray(parsedSteps) ? parsedSteps.filter(step => step && step.trim()) : [];
         updateData.quickReferenceSteps = parsedSteps;
       } catch (e) {
-        parsedSteps = Array.isArray(updateData.quickReferenceSteps) 
+        const parsedSteps = Array.isArray(updateData.quickReferenceSteps) 
           ? updateData.quickReferenceSteps.filter(step => step && step.trim())
           : updateData.quickReferenceSteps.split(',').map(s => s.trim()).filter(s => s);
         updateData.quickReferenceSteps = parsedSteps;

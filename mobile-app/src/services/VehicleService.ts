@@ -69,15 +69,13 @@ class VehicleService {
                 }
             }
 
-            // If nothing found, use the hardcoded test ID as fallback
-            const testDriverId = '68b93728af1dd26ef9176dad';
-            console.log('No driver ID found in storage, using test ID:', testDriverId);
-            return testDriverId;
+            // Never fall back to another driver's ID: the caller treats null as "not signed in"
+            console.log('No driver ID found in storage');
+            return null;
 
         } catch (error) {
             console.error('Failed to get driver ID:', error);
-            // Return test ID as fallback
-            return '68b93728af1dd26ef9176dad';
+            return null;
         }
     }
 
@@ -117,7 +115,7 @@ class VehicleService {
 
     /**
      * Get vehicles for a driver with optional filtering
-     * API: driver/vehicle?driverId=68b93728af1dd26ef9176dad&filter=nearby
+     * API: driver/vehicle?driverId=<driverId>&filter=nearby
      */
     async getVehicles(filter: VehicleFilter = 'nearby', limit: number = 50): Promise<Vehicle[]> {
         try {
@@ -170,7 +168,7 @@ class VehicleService {
 
     /**
      * Get selected vehicle details by ID
-     * API: driver/selected-vehicle?vehicleId=68b97dd8af1dd26ef9176dc6
+     * API: driver/selected-vehicle?vehicleId=<vehicleId>
      */
     async getSelectedVehicle(vehicleId: string): Promise<{ success: boolean; data?: Vehicle; message?: string }> {
         try {

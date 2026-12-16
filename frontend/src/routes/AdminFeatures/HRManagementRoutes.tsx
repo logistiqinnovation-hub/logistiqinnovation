@@ -1,4 +1,4 @@
-import { Routes, Route } from "react-router-dom";
+import { Routes, Route, Navigate, useLocation } from "react-router-dom";
 import { Suspense, lazy } from "react";
 import Layout from "../../components/driverManegement/Layout";
 import Loading from "../../components/common/Loading";
@@ -9,7 +9,13 @@ const Driver = lazy(() => import("../../pages/admin/driverManagement/driverslist
 const EmployeeList = lazy(() => import("../../pages/admin/driverManagement/employees/index"))
 const Customers = lazy(() => import("../../pages/admin/driverManagement/customers/index"))
 const Documents = lazy(() => import("../../pages/admin/driverManagement/document/index"))
-const Attendence = lazy(() => import("../../pages/admin/driverManagement/Attendance/index"))
+const Attendance = lazy(() => import("../../pages/admin/driverManagement/Attendance/index"))
+
+// Old misspelled URL (/attendence) still works for bookmarks: send it to /attendance.
+const AttendenceRedirect = () => {
+  const { pathname, search, hash } = useLocation();
+  return <Navigate to={`${pathname.replace(/attendence/i, "attendance")}${search}${hash}`} replace />;
+};
 const Issues = lazy(() => import("../../pages/admin/dispatch/resources/issues/index"))
 const CompanyDocuments = lazy(() => import("../../pages/admin/dashboard/documents/index"))
 const VehicleDocuments = lazy(() => import("../../pages/admin/fleetMaintenance/vehicleDocument/VehicleDocuments"))
@@ -44,7 +50,8 @@ function DriverManagementRoutes() {
                     <Route path="/documents" element={<Documents />} />
                     <Route path="/company-documents" element={<CompanyDocuments />} />
                     <Route path="/vehicle-documents" element={<VehicleDocuments />} />
-                    <Route path="/attendence" element={<Attendence />} />
+                    <Route path="/attendance" element={<Attendance />} />
+                    <Route path="/attendence" element={<AttendenceRedirect />} />
                     <Route path="/issues" element={<Issues />} />
                     <Route path="/employee-profiles" element={<UserProfilesPortfolio />} />
                     <Route path="/driver-profiles" element={<DriverProfiles />} />

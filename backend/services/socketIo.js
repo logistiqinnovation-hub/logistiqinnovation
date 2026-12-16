@@ -1206,7 +1206,7 @@ export const initSocket = (server) => {
           }
         }
 
-        console.log(`✅ Messages marked as read for trip ${tripId} by ${socketUser.name || socketUser.email}`);
+        console.log(`✅ Messages marked as read for trip ${tripIdOrOrderId} by ${socketUser.name || socketUser.email}`);
       } catch (error) {
         console.error(`❌ Error marking messages as read for ${socket.id}:`, error.message);
       }
@@ -1855,8 +1855,8 @@ export const initSocket = (server) => {
       // Get all vehicles with tracking capability (trackingKey or internalId)
       const vehicles = await Vehicle.find({
         $or: [
-          { trackingKey: { $exists: true, $ne: null, $ne: '' } },
-          { internalId: { $exists: true, $ne: null, $ne: '' } }
+          { trackingKey: { $exists: true, $nin: [null, ''] } },
+          { internalId: { $exists: true, $nin: [null, ''] } }
         ]
       })
         .select('_id unitNumber internalId plateNumber licensePlate make model status operationStatus currentLocation speed engineOn trackingKey driverBehaviour engineHealth yard')

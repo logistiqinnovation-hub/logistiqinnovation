@@ -6,28 +6,44 @@ import {
   StyleSheet,
   TouchableOpacity,
   ActivityIndicator,
-  Alert,
+  RefreshControl,
   Platform,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useNavigation } from '@react-navigation/native';
+import { apiService } from '../../services/api/apiService';
 
-type TestType = 'TDG' | 'VEHICLE' | 'HOS' | 'WINTER';
+type CertificateStatus = 'active' | 'expiring_soon' | 'expired';
 
 interface Certificate {
   id: string;
   certificateName: string;
-  verificationType: TestType;
+  certificateType: string;
+  issuingAuthority?: string;
+  certificateNumber?: string;
+  issuedDate?: string;
   expiryDate?: string;
-  status: 'active' | 'expired' | 'missing';
+  status: CertificateStatus;
 }
+
+const toCertificate = (raw: any): Certificate => ({
+  id: String(raw?._id ?? ''),
+  certificateName: raw?.certificateName || 'Certificate',
+  certificateType: raw?.certificateType || '',
+  issuingAuthority: raw?.issuingAuthority || undefined,
+  certificateNumber: raw?.certificateNumber || undefined,
+  issuedDate: raw?.issuedDate || undefined,
+  expiryDate: raw?.expiryDate || undefined,
+  status: raw?.status === 'expired' || raw?.status === 'expiring_soon' ? raw.status : 'active',
+});
 
 const CertificatesScreen = () => {
   const navigation = useNavigation();
   const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const [certificates, setCertificates] = useState<Certificate[]>([]);
-  const [allRequiredPresent, setAllRequiredPresent] = useState(false);
 
   useEffect(() => {
     fetchCertificates();
@@ -35,100 +51,60 @@ const CertificatesScreen = () => {
 
   const fetchCertificates = async () => {
     try {
-      setLoading(true);
-      // TODO: Replace with actual API call
-      
-      // Mock data
-      const mockCertificates: Certificate[] = [
-        {
-          id: '1',
-          certificateName: 'TDG Certificate',
-          verificationType: 'TDG',
-          expiryDate: '2025-12-31',
-          status: 'active',
-        },
-        {
-          id: '2',
-          certificateName: 'Vehicle Inspection Certificate',
-          verificationType: 'VEHICLE',
-          status: 'missing',
-        },
-        {
-          id: '3',
-          certificateName: 'HOS Compliance Certificate',
-          verificationType: 'HOS',
-          expiryDate: '2024-06-15',
-          status: 'expired',
-        },
-        {
-          id: '4',
-          certificateName: 'Winter Driving Certificate',
-          verificationType: 'WINTER',
-          expiryDate: '2025-03-31',
-          status: 'active',
-        },
-      ];
-
-      setCertificates(mockCertificates);
-      
-      // Check if all required certificates are present and valid
-      const requiredTypes: TestType[] = ['TDG', 'VEHICLE', 'HOS'];
-      const requiredCerts = requiredTypes.map(type => 
-        mockCertificates.find(c => c.verificationType === type)
-      );
-      const allPresent = requiredCerts.every(cert => cert && cert.status === 'active');
-      setAllRequiredPresent(allPresent);
-    } catch (error) {
-      console.error('Error fetching certificates:', error);
+      setError(null);
+      const response = await apiService.getMyTrainingCertificates();
+      const list = response?.data?.data;
+      if (!response.success || !Array.isArray(list)) {
+        setCertificates([]);
+        setError('Could not load your certificates. Check your connection and try again.');
+        return;
+      }
+      setCertificates(list.map(toCertificate));
+    } catch (err) {
+      console.error('Error fetching certificates:', err);
+      setCertificates([]);
+      setError('Could not load your certificates. Check your connection and try again.');
     } finally {
       setLoading(false);
+      setRefreshing(false);
     }
+  };
+
+  const onRefresh = () => {
+    setRefreshing(true);
+    fetchCertificates();
   };
 
   const handleContinue = () => {
-    if (!allRequiredPresent) {
-      Alert.alert(
-        'Certificates Incomplete',
-        'Required certificate missing. Upload and get HR approval to continue.',
-        [{ text: 'OK' }]
-      );
-      return;
-    }
-
     navigation.navigate('HRApprovalScreen' as never);
   };
 
-  const getTestTypeLabel = (type: TestType) => {
-    switch (type) {
-      case 'TDG':
-        return 'TDG';
-      case 'VEHICLE':
-        return 'Vehicle Inspection';
-      case 'HOS':
-        return 'HOS';
-      case 'WINTER':
-        return 'Winter Driving';
-    }
-  };
+  const expiredCount = certificates.filter(c => c.status === 'expired').length;
 
-  const getTestTypeColor = (type: TestType) => {
-    switch (type) {
-      case 'TDG':
-        return '#EF4444';
-      case 'VEHICLE':
-        return '#3B82F6';
-      case 'HOS':
-        return '#10B981';
-      case 'WINTER':
-        return '#8B5CF6';
+  const renderStatus = (status: CertificateStatus) => {
+    if (status === 'expired') {
+      return (
+        <View style={[styles.statusBadge, styles.statusBadgeExpired]}>
+          <Ionicons name="close-circle" size={16} color="#EF4444" />
+          <Text style={styles.statusTextExpired}>Expired</Text>
+        </View>
+      );
     }
+    if (status === 'expiring_soon') {
+      return (
+        <View style={[styles.statusBadge, styles.statusBadgeMissing]}>
+          <Ionicons name="alert-circle" size={16} color="#F59E0B" />
+          <Text style={styles.statusTextMissing}>Expiring soon</Text>
+        </View>
+      );
+    }
+    return (
+      <View style={[styles.statusBadge, styles.statusBadgeActive]}>
+        <Ionicons name="checkmark-circle" size={16} color="#10B981" />
+        <Text style={styles.statusTextActive}>Active</Text>
+      </View>
+    );
   };
-
-  const requiredTypes: TestType[] = ['TDG', 'VEHICLE', 'HOS'];
-  const hasMissingRequired = requiredTypes.some(type => {
-    const cert = certificates.find(c => c.verificationType === type);
-    return !cert || cert.status !== 'active';
-  });
 
   if (loading) {
     return (
@@ -152,168 +128,74 @@ const CertificatesScreen = () => {
         <View style={styles.placeholder} />
       </View>
 
-      <ScrollView 
-        style={styles.scrollView} 
+      <ScrollView
+        style={styles.scrollView}
         contentContainerStyle={styles.contentContainer}
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
         showsVerticalScrollIndicator={false}
       >
-        {/* Warning if certificates missing */}
-        {hasMissingRequired && (
+        {!!error && (
           <View style={styles.warningBanner}>
             <Ionicons name="alert-circle" size={24} color="#EF4444" />
             <View style={styles.warningContent}>
-              <Text style={styles.warningTitle}>Required Certificate Missing</Text>
-              <Text style={styles.warningText}>
-                Upload and get HR approval to continue. Trips are still locked.
-              </Text>
+              <Text style={styles.warningTitle}>Certificates not loaded</Text>
+              <Text style={styles.warningText}>{error}</Text>
+              <TouchableOpacity onPress={onRefresh}>
+                <Text style={styles.retryText}>Try again</Text>
+              </TouchableOpacity>
             </View>
           </View>
         )}
 
-        {/* Certificates List */}
-        {requiredTypes.map((type) => {
-          const cert = certificates.find(c => c.verificationType === type);
-          
-          return (
-            <View key={type} style={styles.certificateCard}>
-              <View style={styles.certificateHeader}>
-                <View
-                  style={[
-                    styles.verificationTypeBadge,
-                    { backgroundColor: getTestTypeColor(type) + '20' },
-                  ]}
-                >
-                  <Text
-                    style={[
-                      styles.verificationTypeText,
-                      { color: getTestTypeColor(type) },
-                    ]}
-                  >
-                    {getTestTypeLabel(type)}
-                  </Text>
-                </View>
-                {cert && (
-                  <View
-                    style={[
-                      styles.statusBadge,
-                      cert.status === 'active' && styles.statusBadgeActive,
-                      cert.status === 'expired' && styles.statusBadgeExpired,
-                      cert.status === 'missing' && styles.statusBadgeMissing,
-                    ]}
-                  >
-                    {cert.status === 'active' && (
-                      <>
-                        <Ionicons name="checkmark-circle" size={16} color="#10B981" />
-                        <Text style={styles.statusTextActive}>Active ✅</Text>
-                      </>
-                    )}
-                    {cert.status === 'expired' && (
-                      <>
-                        <Ionicons name="close-circle" size={16} color="#EF4444" />
-                        <Text style={styles.statusTextExpired}>Expired ❌</Text>
-                      </>
-                    )}
-                    {cert.status === 'missing' && (
-                      <>
-                        <Ionicons name="alert-circle" size={16} color="#F59E0B" />
-                        <Text style={styles.statusTextMissing}>Missing ⚠️</Text>
-                      </>
-                    )}
-                  </View>
-                )}
-                {!cert && (
-                  <View style={[styles.statusBadge, styles.statusBadgeMissing]}>
-                    <Ionicons name="alert-circle" size={16} color="#F59E0B" />
-                    <Text style={styles.statusTextMissing}>Missing ⚠️</Text>
-                  </View>
-                )}
-              </View>
-              
-              {cert ? (
-                <>
-                  <Text style={styles.certificateName}>{cert.certificateName}</Text>
-                  {cert.expiryDate && (
-                    <Text style={styles.expiryDate}>
-                      Expiry: {new Date(cert.expiryDate).toLocaleDateString()}
-                    </Text>
-                  )}
-                </>
-              ) : (
-                <Text style={styles.missingText}>
-                  No certificate uploaded for {getTestTypeLabel(type)}
-                </Text>
-              )}
+        {!error && expiredCount > 0 && (
+          <View style={styles.warningBanner}>
+            <Ionicons name="alert-circle" size={24} color="#EF4444" />
+            <View style={styles.warningContent}>
+              <Text style={styles.warningTitle}>
+                {expiredCount === 1 ? '1 certificate has expired' : `${expiredCount} certificates have expired`}
+              </Text>
+              <Text style={styles.warningText}>Contact HR to renew it.</Text>
             </View>
-          );
-        })}
+          </View>
+        )}
 
-        {/* Optional Certificates */}
-        <View style={styles.sectionHeader}>
-          <Text style={styles.sectionTitle}>Optional Certificates</Text>
-        </View>
-        
-        {certificates
-          .filter(c => !requiredTypes.includes(c.verificationType))
-          .map((cert) => (
-            <View key={cert.id} style={styles.certificateCard}>
-              <View style={styles.certificateHeader}>
-                <View
-                  style={[
-                    styles.verificationTypeBadge,
-                    { backgroundColor: getTestTypeColor(cert.verificationType) + '20' },
-                  ]}
-                >
-                  <Text
-                    style={[
-                      styles.verificationTypeText,
-                      { color: getTestTypeColor(cert.verificationType) },
-                    ]}
-                  >
-                    {getTestTypeLabel(cert.verificationType)}
-                  </Text>
-                </View>
-                <View
-                  style={[
-                    styles.statusBadge,
-                    cert.status === 'active' && styles.statusBadgeActive,
-                    cert.status === 'expired' && styles.statusBadgeExpired,
-                  ]}
-                >
-                  {cert.status === 'active' && (
-                    <>
-                      <Ionicons name="checkmark-circle" size={16} color="#10B981" />
-                      <Text style={styles.statusTextActive}>Active ✅</Text>
-                    </>
-                  )}
-                  {cert.status === 'expired' && (
-                    <>
-                      <Ionicons name="close-circle" size={16} color="#EF4444" />
-                      <Text style={styles.statusTextExpired}>Expired ❌</Text>
-                    </>
-                  )}
-                </View>
-              </View>
-              <Text style={styles.certificateName}>{cert.certificateName}</Text>
-              {cert.expiryDate && (
-                <Text style={styles.expiryDate}>
-                  Expiry: {new Date(cert.expiryDate).toLocaleDateString()}
+        {!error && certificates.length === 0 && (
+          <View style={styles.emptyState}>
+            <Ionicons name="document-outline" size={48} color="#9CA3AF" />
+            <Text style={styles.emptyTitle}>No certificates yet</Text>
+            <Text style={styles.emptyText}>Certificates that HR adds to your profile will show here.</Text>
+          </View>
+        )}
+
+        {certificates.map((cert) => (
+          <View key={cert.id} style={styles.certificateCard}>
+            <View style={styles.certificateHeader}>
+              <View style={[styles.verificationTypeBadge, { backgroundColor: '#0ea3d820' }]}>
+                <Text style={[styles.verificationTypeText, { color: '#0ea3d8' }]}>
+                  {cert.certificateType || 'Certificate'}
                 </Text>
-              )}
+              </View>
+              {renderStatus(cert.status)}
             </View>
-          ))}
+            <Text style={styles.certificateName}>{cert.certificateName}</Text>
+            {!!cert.issuingAuthority && (
+              <Text style={styles.expiryDate}>Issued by: {cert.issuingAuthority}</Text>
+            )}
+            {!!cert.certificateNumber && (
+              <Text style={styles.expiryDate}>No.: {cert.certificateNumber}</Text>
+            )}
+            {!!cert.issuedDate && (
+              <Text style={styles.expiryDate}>Issued: {new Date(cert.issuedDate).toLocaleDateString()}</Text>
+            )}
+            <Text style={styles.expiryDate}>
+              {cert.expiryDate ? `Expiry: ${new Date(cert.expiryDate).toLocaleDateString()}` : 'No expiry date'}
+            </Text>
+          </View>
+        ))}
 
         {/* Continue Button */}
-        <TouchableOpacity
-          style={[
-            styles.continueButton,
-            !allRequiredPresent && styles.continueButtonDisabled,
-          ]}
-          onPress={handleContinue}
-          disabled={!allRequiredPresent}
-        >
-          <Text style={styles.continueButtonText}>
-            {allRequiredPresent ? 'Continue to HR Approval →' : 'Trips Still Locked'}
-          </Text>
+        <TouchableOpacity style={styles.continueButton} onPress={handleContinue}>
+          <Text style={styles.continueButtonText}>Continue to HR Approval →</Text>
         </TouchableOpacity>
 
         <View style={styles.bottomSpacer} />
@@ -323,6 +205,29 @@ const CertificatesScreen = () => {
 };
 
 const styles = StyleSheet.create({
+  emptyState: {
+    alignItems: 'center',
+    paddingVertical: 32,
+    paddingHorizontal: 16,
+  },
+  emptyTitle: {
+    marginTop: 12,
+    fontSize: 16,
+    fontWeight: '700',
+    color: '#1F2937',
+  },
+  emptyText: {
+    marginTop: 6,
+    fontSize: 14,
+    color: '#6B7280',
+    textAlign: 'center',
+  },
+  retryText: {
+    marginTop: 8,
+    fontSize: 14,
+    fontWeight: '700',
+    color: '#0ea3d8',
+  },
   container: {
     flex: 1,
     backgroundColor: '#F3F4F6',

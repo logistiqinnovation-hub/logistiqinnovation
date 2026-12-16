@@ -85,11 +85,8 @@ const searchablePages: SearchablePage[] = [
   }
 ];
 
-const recentSearches: string[] = [
-  'Active loads',
-  'Load map',
-  'Completed loads'
-];
+// Filled as the driver opens pages from search (kept for this app session only)
+const recentSearches: string[] = [];
 
 const quickActions: QuickAction[] = [
   {

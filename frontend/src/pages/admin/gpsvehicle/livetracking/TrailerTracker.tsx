@@ -5,6 +5,7 @@ import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import { getSocket } from "../../../../socket/socketClient";
 import { listFleetUnits, type FleetUnitDto } from '../../../../axios/api/fleet.units';
+import { formatSpeed } from '../../../../utils/units';
 
 // Fix for default marker icons in Leaflet
 delete (L.Icon.Default.prototype as any)._getIconUrl;
@@ -373,7 +374,7 @@ const ProfessionalTrailerTracker: React.FC = () => {
                                             {t.speed !== undefined && (
                                                 <div className="flex items-center gap-1 text-secondary mt-2 pt-2 border-t border-theme">
                                                     <Gauge className="w-3 h-3" />
-                                                    <span>{t.speed} km/h</span>
+                                                    <span>{formatSpeed(t.speed)}</span>
                                                 </div>
                                             )}
                                         </div>
@@ -406,6 +407,7 @@ const ProfessionalTrailerTracker: React.FC = () => {
                     <TileLayer
                         attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
                         url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+                        className="dark-map-tiles"
                     />
                     <MapController center={mapCenter} zoom={mapZoom} />
 
@@ -454,7 +456,7 @@ const ProfessionalTrailerTracker: React.FC = () => {
                                             {trailer.speed !== undefined && (
                                                 <div className="flex items-center justify-between">
                                                     <span className="text-secondary">Speed:</span>
-                                                    <span className="font-medium">{trailer.speed} km/h</span>
+                                                    <span className="font-medium">{formatSpeed(trailer.speed)}</span>
                                                 </div>
                                             )}
                                             {trailer.attachedVehicle && (
@@ -503,7 +505,7 @@ const ProfessionalTrailerTracker: React.FC = () => {
                             {selectedTrailer.speed !== undefined && (
                                 <div className="flex items-center justify-between">
                                     <span className="text-secondary">Speed</span>
-                                    <span className="font-medium">{selectedTrailer.speed} km/h</span>
+                                    <span className="font-medium">{formatSpeed(selectedTrailer.speed)}</span>
                                 </div>
                             )}
                             {selectedTrailer.attachedVehicle && (

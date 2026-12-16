@@ -15,6 +15,8 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useNavigation } from '@react-navigation/native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { apiService } from '../../services/api/apiService';
 
 type TestType = 'TDG' | 'VEHICLE' | 'HOS' | 'WINTER';
 type OnboardingStatus = 'PENDING_TESTS' | 'IN_PROGRESS' | 'WAITING_FOR_HR_APPROVAL' | 'APPROVED' | 'REJECTED';
@@ -30,7 +32,7 @@ interface TestResult {
 
 interface Certificate {
   id: string;
-  verificationType: TestType;
+  certificateType: string;
   certificateName: string;
   valid: boolean;
   expiryDate?: string;
@@ -59,44 +61,58 @@ const OnboardingScreen = () => {
   const fetchOnboardingData = async () => {
     try {
       setLoading(true);
-      // TODO: Replace with actual API call
-      // const response = await apiService.getDriverOnboardingStatus();
-      
-      // Mock data for UI demonstration
-      const mockData: OnboardingData = {
-        status: 'IN_PROGRESS',
-        tests: [
-          {
-            id: '1',
-            testType: 'TDG',
-            score: 85,
-            passed: true,
-            attempts: 1,
-            completedAt: new Date().toISOString(),
-          },
-          {
-            id: '2',
-            testType: 'VEHICLE',
-            score: 0,
-            passed: false,
-            attempts: 0,
-            completedAt: '',
-          },
-        ],
-        certificates: [
-          {
-            id: '1',
-            verificationType: 'TDG',
-            certificateName: 'TDG Certificate',
-            valid: true,
-            expiryDate: '2025-12-31',
-          },
-        ],
-        handlesHazardousLoads: true,
-        winterTestRequired: false,
-      };
+      let userDataStr = await AsyncStorage.getItem('user_data');
+      if (!userDataStr) userDataStr = await AsyncStorage.getItem('@fleetgo_user_data');
+      if (!userDataStr) userDataStr = await AsyncStorage.getItem('userData');
+      const userData = userDataStr ? JSON.parse(userDataStr) : null;
+      const driverId = userData?._id || userData?.id;
+      if (!driverId) {
+        setOnboardingData(null);
+        return;
+      }
 
-      setOnboardingData(mockData);
+      const [statusResponse, certResponse] = await Promise.all([
+        apiService.getDriverOnboardingStatus(driverId),
+        apiService.getMyTrainingCertificates(),
+      ]);
+
+      const status = statusResponse?.data?.data;
+      if (!statusResponse.success || !status) {
+        setOnboardingData(null);
+        return;
+      }
+
+      const tests: TestResult[] = (Array.isArray(status.tests) ? status.tests : []).map((t: any) => ({
+        id: String(t?.testType ?? ''),
+        testType: t?.testType as TestType,
+        score: Number(t?.score) || 0,
+        passed: !!t?.passed,
+        attempts: Number(t?.attempts) || 0,
+        completedAt: t?.hrApprovedAt || '',
+      }));
+
+      const certList = certResponse.success && Array.isArray(certResponse?.data?.data) ? certResponse.data.data : [];
+      const certificates: Certificate[] = certList.map((c: any) => ({
+        id: String(c?._id ?? ''),
+        certificateType: c?.certificateType || 'Certificate',
+        certificateName: c?.certificateName || 'Certificate',
+        valid: c?.status !== 'expired',
+        expiryDate: c?.expiryDate || undefined,
+      }));
+
+      let overall: OnboardingStatus = 'IN_PROGRESS';
+      if (status.hrApprovalStatus === 'APPROVED') overall = 'APPROVED';
+      else if (status.hrApprovalStatus === 'REJECTED') overall = 'REJECTED';
+      else if (status.hrApprovalStatus === 'IN_REVIEW') overall = 'WAITING_FOR_HR_APPROVAL';
+      else if (Number(status.pendingTestsCount) > 0) overall = 'PENDING_TESTS';
+
+      setOnboardingData({
+        status: overall,
+        tests,
+        certificates,
+        handlesHazardousLoads: !!status.driverFlags?.handlesHazardousLoads,
+        winterTestRequired: !!status.driverFlags?.winterTestRequired,
+      });
     } catch (error) {
       console.error('Error fetching onboarding data:', error);
       Alert.alert('Error', 'Failed to load onboarding data');
@@ -169,22 +185,7 @@ const OnboardingScreen = () => {
 
   const handleStartTest = (testType: TestType) => {
     setSelectedTest(testType);
-    setShowTestModal(true);
-    // TODO: Navigate to actual test screen
-    Alert.alert(
-      'Start Test',
-      `You are about to start the ${getTestTypeLabel(testType)} test. Are you ready?`,
-      [
-        { text: 'Cancel', style: 'cancel' },
-        {
-          text: 'Start',
-          onPress: () => {
-            // Navigate to test screen
-            Alert.alert('Info', 'Test screen will be implemented here');
-          },
-        },
-      ]
-    );
+    (navigation as any).navigate('TakeTestScreen', { testType });
   };
 
   const requiredTests: TestType[] = ['TDG', 'VEHICLE', 'HOS', 'WINTER'];
@@ -379,7 +380,7 @@ const OnboardingScreen = () => {
           {onboardingData.certificates.length === 0 ? (
             <View style={styles.emptyState}>
               <Ionicons name="document-outline" size={48} color="#9CA3AF" />
-              <Text style={styles.emptyStateText}>No certificates uploaded</Text>
+              <Text style={styles.emptyStateText}>No certificates yet</Text>
               <Text style={styles.emptyStateSubtext}>
                 Certificates will be verified by HR after test completion
               </Text>
@@ -391,16 +392,16 @@ const OnboardingScreen = () => {
                   <View
                     style={[
                       styles.certificateTypeBadge,
-                      { backgroundColor: getTestTypeColor(cert.verificationType) + '20' },
+                      { backgroundColor: '#0ea3d820' },
                     ]}
                   >
                     <Text
                       style={[
                         styles.certificateTypeText,
-                        { color: getTestTypeColor(cert.verificationType) },
+                        { color: '#0ea3d8' },
                       ]}
                     >
-                      {getTestTypeLabel(cert.verificationType)}
+                      {cert.certificateType}
                     </Text>
                   </View>
                   <View

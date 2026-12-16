@@ -5,6 +5,7 @@ import { MapContainer, TileLayer, Marker, Popup, useMap } from 'react-leaflet';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import { ChevronLeft, ChevronRight, ExternalLink, X, Search, Fuel, Gauge, MapPin, User, Activity} from "lucide-react";
+import { formatSpeed, kmhToMph } from '../../../../utils/units';
 
 // Fix for default marker icons in Leaflet
 delete (L.Icon.Default.prototype as any)._getIconUrl;
@@ -293,7 +294,7 @@ const ProfessionalFleetTracker: React.FC = () => {
               <div class="metrics">
                 <div class="metric-card">
                   <div class="metric-label">Speed</div>
-                  <div class="metric-value">${vehicle.speed} <span style="font-size: 16px;">km/h</span></div>
+                  <div class="metric-value">${kmhToMph(vehicle.speed)} <span style="font-size: 16px;">mph</span></div>
                 </div>
                 <div class="metric-card">
                   <div class="metric-label">Fuel Level</div>
@@ -447,7 +448,7 @@ const ProfessionalFleetTracker: React.FC = () => {
                         <div className="flex items-center justify-between text-secondary mt-2 pt-2 border-t border-theme">
                           <span className="flex items-center gap-1">
                             <Gauge className="w-3 h-3" />
-                            {v.speed} km/h
+                            {formatSpeed(v.speed)}
                           </span>
                           <span className="flex items-center gap-1">
                             <Fuel className="w-3 h-3" />
@@ -493,6 +494,7 @@ const ProfessionalFleetTracker: React.FC = () => {
           <TileLayer
             attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
             url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+                        className="dark-map-tiles"
           />
           {location && (
             <MapController center={location} zoom={mapZoom} />
@@ -513,7 +515,7 @@ const ProfessionalFleetTracker: React.FC = () => {
                   <div className="flex gap-4 mt-2 text-xs">
                     <span className="flex items-center gap-1">
                       <Gauge className="w-3 h-3" />
-                      {selectedVehicle.speed} km/h
+                      {formatSpeed(selectedVehicle.speed)}
                     </span>
                     <span className="flex items-center gap-1">
                       <Fuel className="w-3 h-3" />
@@ -585,7 +587,7 @@ const ProfessionalFleetTracker: React.FC = () => {
                     <span className="text-xs font-medium">Speed</span>
                   </div>
                   <p className="text-xl font-bold text-primary">
-                    {selectedVehicle.speed} <span className="text-sm">km/h</span>
+                    {kmhToMph(selectedVehicle.speed)} <span className="text-sm">mph</span>
                   </p>
                 </div>
 

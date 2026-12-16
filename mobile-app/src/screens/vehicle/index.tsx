@@ -111,42 +111,6 @@ const VehicleFinderIntegrated = () => {
     }
   };
 
-  // Mock document status for demonstration
-  const getVehicleDocuments = (vehicleId: string): Record<string, DocumentInfo> => {
-    return {
-      registration: { status: 'completed', expiryDate: '2025-12-15' },
-      insurance: { status: 'pending', expiryDate: '2025-08-30' },
-      permit: { status: 'expired', expiryDate: '2025-07-20' },
-      fitness: { status: 'completed', expiryDate: '2026-03-10' },
-    };
-  };
-
-  const getDocumentStatusStyle = (status: string) => {
-    switch (status) {
-      case 'completed':
-        return [styles.docStatusText, styles.completedDoc];
-      case 'pending':
-        return [styles.docStatusText, styles.pendingDoc];
-      case 'expired':
-        return [styles.docStatusText, styles.expiredDoc];
-      default:
-        return [styles.docStatusText, styles.defaultDoc];
-    }
-  };
-
-  const getDocumentStatusText = (status: string) => {
-    switch (status) {
-      case 'completed':
-        return 'Completed';
-      case 'pending':
-        return 'Pending';
-      case 'expired':
-        return 'Expired';
-      default:
-        return 'Not Available';
-    }
-  };
-
   const handleVehiclePress = async (vehicle: Vehicle) => {
     try {
       setLoading(true);
@@ -372,7 +336,6 @@ const VehicleFinderIntegrated = () => {
   const renderVehicleDetails = () => {
     if (!selectedVehicle) return null;
 
-    const documents = getVehicleDocuments(selectedVehicle._id);
     const distance = calculateDistance(
       selectedVehicle.coordinates?.latitude || '0',
       selectedVehicle.coordinates?.longitude || '0'
@@ -459,31 +422,6 @@ const VehicleFinderIntegrated = () => {
           </>
         )}
 
-        {/* Mock Documents Status */}
-        <Text style={styles.listHeader}>Documents Status</Text>
-        <View style={styles.documentsList}>
-          {Object.entries(documents).map(([docType, docInfo]) => (
-            <View key={docType} style={styles.documentItem}>
-              <View style={styles.documentHeader}>
-                <Text style={styles.documentType}>
-                  {docType.charAt(0).toUpperCase() + docType.slice(1)}
-                </Text>
-                <Text style={getDocumentStatusStyle(docInfo.status)}>
-                  {getDocumentStatusText(docInfo.status)}
-                </Text>
-              </View>
-              <Text style={styles.expiryText}>
-                Expiry Date: {docInfo.expiryDate}
-              </Text>
-              {docInfo.status === 'expired' && (
-                <Text style={styles.warningText}>Document has expired</Text>
-              )}
-              {docInfo.status === 'pending' && (
-                <Text style={styles.pendingText}>Action required</Text>
-              )}
-            </View>
-          ))}
-        </View>
       </View>
     );
   };

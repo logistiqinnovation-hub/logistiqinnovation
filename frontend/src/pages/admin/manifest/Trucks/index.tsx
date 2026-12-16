@@ -4,6 +4,7 @@ import {
 } from "lucide-react";
 import { getAllVehicles } from "../../../../axios/api/vehicle";
 import ExcelJS from "exceljs";
+import { formatSpeed } from '../../../../utils/units';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -183,7 +184,7 @@ const SlidePanel = ({ truck: t, onClose }: { truck: TruckData; onClose: () => vo
               <DR label="Capacity" value={t.capacity} />
               <DR label="Odometer" value={t.odometer ? `${t.odometer.toLocaleString()} km` : ""} />
               <DR label="Fuel" value={t.fuelLevel !== undefined ? `${t.fuelLevel}%` : ""} />
-              <DR label="Speed" value={t.speed !== undefined ? `${t.speed} km/h` : ""} />
+              <DR label="Speed" value={t.speed !== undefined ? `${formatSpeed(t.speed)}` : ""} />
               <DR label="Location" value={t.currentLocation?.address} />
             </div>
           </div>

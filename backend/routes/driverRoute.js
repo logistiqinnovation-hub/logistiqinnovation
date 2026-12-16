@@ -18,6 +18,7 @@ import {
   getDriverELDDocumentSignedUrl,
   downloadDriverELDDocument
 } from '../controllers/driver/eldDocumentController.js'
+import { getMyHosLogs, getTripOptions, getMyTrainingCertificates } from '../controllers/driver/driverAppDataController.js'
 export const driverRoute = express.Router()
 
 driverRoute.post('/create', FileUpload.single('file'), registerDriver)
@@ -93,6 +94,11 @@ driverRoute.get("/eld-documents/:id/download", driverAuth, downloadDriverELDDocu
 
 // Mileage Sheet
 driverRoute.get("/mileage", driverAuth, getDriverMileage);
+
+// Read-only data for the driver app (own HOS logs, New Trip picker, own certificates)
+driverRoute.get("/hos-logs", driverAuth, getMyHosLogs);
+driverRoute.get("/trip-options", driverAuth, getTripOptions);
+driverRoute.get("/training-certificates", driverAuth, getMyTrainingCertificates);
 
 // Push Notifications
 driverRoute.post("/push-token", driverAuth, async (req, res) => {

@@ -1,140 +1,113 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import {
     View,
     Text,
     StyleSheet,
-    Switch,
     TouchableOpacity,
     ScrollView,
-    Dimensions,
+    ActivityIndicator,
+    RefreshControl,
 } from 'react-native';
+import { apiService } from '../../services/api/apiService';
+import {
+    DutyEntry,
+    DutyStatus,
+    HosSummary,
+    DayTotals,
+    HOS_RULES,
+    STALE_AFTER_MS,
+    normalizeEntries,
+    computeHos,
+    dailyTotals,
+    formatHours,
+} from '../../utils/hosCalculator';
 
-type ToggleKey = "offDuty" | "onDuty" | "serviceBreak" | "drive" | "personalBreak";
+const UNAVAILABLE_MESSAGE = 'Hours not available — check your ELD device';
 
-interface ToggleStates {
-    offDuty: boolean;
-    onDuty: boolean;
-    serviceBreak: boolean;
-    drive: boolean;
-    personalBreak: boolean;
-}
+const STATUS_LABELS: Record<DutyStatus, string> = {
+    OffDuty: 'OFF DUTY',
+    OnDuty: 'ON DUTY',
+    Driving: 'DRIVING',
+};
 
-interface DayReport {
-    day: string;
-    date: string;
-    onDutyTime: string;
-    driveTime: string;
-    milesCovered: number;
-    status: string;
-}
+const STATUS_COLORS: Record<DutyStatus, string> = {
+    OffDuty: '#ff5722',
+    OnDuty: '#4caf50',
+    Driving: '#2196f3',
+};
 
-interface ExemptionState {
-    adverse: boolean;
-    breakdown: boolean;
-    shortHaul: boolean;
-}
+const formatAge = (ms: number) => {
+    const min = Math.round(ms / 60000);
+    if (min < 1) return 'just now';
+    if (min < 60) return `${min} min ago`;
+    const h = Math.floor(min / 60);
+    return `${h} h ${min % 60} min ago`;
+};
 
 const HoursOfService = () => {
     const [activeTab, setActiveTab] = useState<'main' | 'recap' | 'exemption'>('main');
-    const [toggleStates, setToggleStates] = useState<ToggleStates>({
-        offDuty: true,
-        onDuty: false,
-        serviceBreak: false,
-        drive: false,
-        personalBreak: false,
-    });
-
     const [currentTime, setCurrentTime] = useState(new Date());
-    const [hoursLeftToday, setHoursLeftToday] = useState('8:45');
-    
-    // Add state for exemption applications
-    const [exemptionApplications, setExemptionApplications] = useState<ExemptionState>({
-        adverse: false,
-        breakdown: false,
-        shortHaul: true, // Already applied as per original design
-    });
+    const [entries, setEntries] = useState<DutyEntry[]>([]);
+    const [summary, setSummary] = useState<HosSummary | null>(null);
+    const [loading, setLoading] = useState(true);
+    const [refreshing, setRefreshing] = useState(false);
+    const [loadError, setLoadError] = useState<string | null>(null);
+    const [malfunction, setMalfunction] = useState<string | null>(null);
 
-    // Mock weekly data - separated weekdays and weekend
-    const weekdayReports: DayReport[] = [
-        { day: 'Monday', date: 'Aug 21', onDutyTime: '10:30', driveTime: '8:15', milesCovered: 425, status: 'Complete' },
-        { day: 'Tuesday', date: 'Aug 22', onDutyTime: '11:00', driveTime: '9:30', milesCovered: 520, status: 'Complete' },
-        { day: 'Wednesday', date: 'Aug 23', onDutyTime: '9:45', driveTime: '7:20', milesCovered: 380, status: 'Complete' },
-        { day: 'Thursday', date: 'Aug 24', onDutyTime: '10:15', driveTime: '8:45', milesCovered: 460, status: 'Complete' },
-        { day: 'Friday', date: 'Aug 25', onDutyTime: '8:30', driveTime: '6:15', milesCovered: 310, status: 'Complete' },
-    ];
+    const loadLogs = useCallback(async () => {
+        try {
+            setLoadError(null);
+            const response = await apiService.getHosLogs(HOS_RULES.cycleDays);
+            const payload = response?.data?.data;
+            if (!response.success || !payload || !Array.isArray(payload.logs)) {
+                setEntries([]);
+                setSummary(null);
+                setLoadError(response?.error || 'Could not load hours from the server.');
+                return;
+            }
+            const rawEntries = payload.logs.flatMap((log: any) => (Array.isArray(log?.entries) ? log.entries : []));
+            const normalized = normalizeEntries(rawEntries);
+            setEntries(normalized);
+            setSummary(computeHos(normalized, Date.now()));
+            const flagged = payload.logs.filter((log: any) => log?.eldMalfunction).pop();
+            setMalfunction(flagged ? (flagged.eldMalfunctionType || 'ELD malfunction recorded') : null);
+        } catch (error: any) {
+            setEntries([]);
+            setSummary(null);
+            setLoadError(error?.message || 'Could not load hours from the server.');
+        } finally {
+            setLoading(false);
+            setRefreshing(false);
+        }
+    }, []);
 
-    const weekendReports: DayReport[] = [
-        { day: 'Saturday', date: 'Aug 26', onDutyTime: '4:20', driveTime: '3:10', milesCovered: 180, status: 'Partial' },
-        { day: 'Sunday', date: 'Aug 27', onDutyTime: '0:00', driveTime: '0:00', milesCovered: 0, status: 'Off' },
-    ];
+    useEffect(() => {
+        loadLogs();
+    }, [loadLogs]);
 
+    // Clock and remaining time move every minute; recompute from the same logs.
     useEffect(() => {
         const timer = setInterval(() => {
             setCurrentTime(new Date());
-            // Calculate hours left in today (mock calculation)
-            const now = new Date();
-            const endOfDay = new Date();
-            endOfDay.setHours(24, 0, 0, 0);
-            const diff = endOfDay.getTime() - now.getTime();
-            const hoursLeft = Math.floor(diff / (1000 * 60 * 60));
-            const minutesLeft = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
-            setHoursLeftToday(`${hoursLeft}:${minutesLeft.toString().padStart(2, '0')}`);
-        }, 1000);
-
+            setSummary(entries.length ? computeHos(entries, Date.now()) : null);
+        }, 60000);
         return () => clearInterval(timer);
-    }, []);
+    }, [entries]);
 
-    const handleToggle = (key: ToggleKey) => {
-        const newStates: ToggleStates = {
-            offDuty: false,
-            onDuty: false,
-            serviceBreak: false,
-            drive: false,
-            personalBreak: false,
-        };
-        newStates[key] = !toggleStates[key];
-        setToggleStates(newStates);
+    // Refresh the logs from the server every 5 minutes while the screen is open.
+    useEffect(() => {
+        const poll = setInterval(loadLogs, 5 * 60000);
+        return () => clearInterval(poll);
+    }, [loadLogs]);
+
+    const onRefresh = () => {
+        setRefreshing(true);
+        loadLogs();
     };
-
-    // Add function to handle exemption applications
-    const handleExemptionApplication = (exemptionType: keyof ExemptionState) => {
-        setExemptionApplications(prev => ({
-            ...prev,
-            [exemptionType]: !prev[exemptionType]
-        }));
-    };
-
-    const getToggleColor = (key: ToggleKey) => {
-        switch (key) {
-            case 'offDuty': return '#ff5722';
-            case 'onDuty': return '#4caf50';
-            case 'serviceBreak': return '#00bcd4';
-            case 'drive': return '#2196f3';
-            case 'personalBreak': return '#ff9800';
-            default: return '#4caf50';
-        }
-    };
-
-    const renderToggleRow = (label: string, key: ToggleKey, isActive: boolean) => (
-        <View style={styles.toggleRow}>
-            <Text style={[styles.toggleLabel, { fontSize: 16 }]}>{label}</Text>
-            <Switch
-                value={isActive}
-                onValueChange={() => handleToggle(key)}
-                trackColor={{
-                    false: '#e0e0e0',
-                    true: getToggleColor(key)
-                }}
-                thumbColor={isActive ? '#fff' : '#f4f3f4'}
-                ios_backgroundColor="#e0e0e0"
-                style={styles.largeSwitch}
-            />
-        </View>
-    );
 
     const renderTabs = () => (
         <View style={styles.tabContainer}>
-            <TouchableOpacity 
+            <TouchableOpacity
                 style={[styles.tab, activeTab === 'main' && styles.activeTab]}
                 onPress={() => setActiveTab('main')}
             >
@@ -142,8 +115,8 @@ const HoursOfService = () => {
                     Hours of Service
                 </Text>
             </TouchableOpacity>
-            
-            <TouchableOpacity 
+
+            <TouchableOpacity
                 style={[styles.tab, activeTab === 'recap' && styles.activeTab]}
                 onPress={() => setActiveTab('recap')}
             >
@@ -151,8 +124,8 @@ const HoursOfService = () => {
                     Cycle Recap
                 </Text>
             </TouchableOpacity>
-            
-            <TouchableOpacity 
+
+            <TouchableOpacity
                 style={[styles.tab, activeTab === 'exemption' && styles.activeTab]}
                 onPress={() => setActiveTab('exemption')}
             >
@@ -163,187 +136,198 @@ const HoursOfService = () => {
         </View>
     );
 
-    const renderDayReportCard = (day: DayReport, index: number) => (
-        <View key={index} style={styles.dayReportCard}>
-            <View style={styles.dayHeader}>
-                <Text style={styles.dayName}>{day.day}</Text>
-                <Text style={styles.dayDate}>{day.date}</Text>
-                <View style={[styles.statusBadge, 
-                    day.status === 'Complete' ? styles.completeBadge : 
-                    day.status === 'Partial' ? styles.partialBadge : styles.offBadge
-                ]}>
-                    <Text style={styles.statusText}>{day.status}</Text>
-                </View>
-            </View>
-            <View style={styles.dayDetails}>
-                <View style={styles.detailRow}>
-                    <Text style={styles.detailLabel}>On-Duty Time:</Text>
-                    <Text style={styles.detailValue}>{day.onDutyTime}</Text>
-                </View>
-                <View style={styles.detailRow}>
-                    <Text style={styles.detailLabel}>Drive Time:</Text>
-                    <Text style={styles.detailValue}>{day.driveTime}</Text>
-                </View>
-                <View style={styles.detailRow}>
-                    <Text style={styles.detailLabel}>Miles Covered:</Text>
-                    <Text style={styles.detailValue}>{day.milesCovered} mi</Text>
-                </View>
-            </View>
+    const renderUnavailable = (detail?: string) => (
+        <View style={styles.unavailableCard}>
+            <Text style={styles.unavailableTitle}>{UNAVAILABLE_MESSAGE}</Text>
+            {!!detail && <Text style={styles.unavailableText}>{detail}</Text>}
+            <TouchableOpacity style={styles.retryButton} onPress={onRefresh}>
+                <Text style={styles.retryButtonText}>Try again</Text>
+            </TouchableOpacity>
         </View>
     );
 
-    const renderMainContent = () => (
-        <>
-            <View style={styles.toggleContainer}>
-                {renderToggleRow('OFF DUTY', 'offDuty', toggleStates.offDuty)}
-                {renderToggleRow('ON DUTY', 'onDuty', toggleStates.onDuty)}
-                {renderToggleRow('SERVICE BREAK', 'serviceBreak', toggleStates.serviceBreak)}
-                {renderToggleRow('DRIVE', 'drive', toggleStates.drive)}
-                {renderToggleRow('PERSONAL BREAK', 'personalBreak', toggleStates.personalBreak)}
-            </View>
-
-            <View style={styles.propertyCard}>
-                <Text style={styles.propertyText}>Property 70 Hours/8days (16-Hours Exemption)</Text>
-            </View>
-
-            <View style={styles.timeContainer}>
-                <Text style={styles.sectionTitle}>Hours of Service</Text>
-                <View style={styles.timeRow}>
-                    <Text style={styles.timeLabel}>SERVICE BREAK</Text>
-                    <Text style={styles.timeValue}>8:00</Text>
-                </View>
-                <View style={styles.timeRow}>
-                    <Text style={styles.timeLabel}>Driving Left</Text>
-                    <Text style={styles.timeValue}>11:00</Text>
-                </View>
-                <View style={styles.timeRow}>
-                    <Text style={styles.timeLabel}>Workday Left</Text>
-                    <Text style={styles.timeValue}>12:20</Text>
-                </View>
-                <View style={styles.timeRow}>
-                    <Text style={styles.timeLabel}>Cycle Left</Text>
-                    <Text style={styles.timeValue}>11:00</Text>
-                </View>
-                <View style={[styles.timeRow, styles.highlightRow]}>
-                    <Text style={styles.timeLabel}>Hours Left Today</Text>
-                    <Text style={styles.highlightTimeValue}>{hoursLeftToday}</Text>
-                </View>
-            </View>
-        </>
+    const renderTimeRow = (label: string, value: number | null, highlight = false) => (
+        <View style={[styles.timeRow, highlight && styles.highlightRow]}>
+            <Text style={styles.timeLabel}>{label}</Text>
+            <Text style={highlight ? styles.highlightTimeValue : styles.timeValue}>{formatHours(value)}</Text>
+        </View>
     );
 
-    const renderCycleRecap = () => (
-        <>
+    const renderMainContent = () => {
+        if (loadError) return renderUnavailable(loadError);
+        if (!summary) {
+            return renderUnavailable('No duty-status logs from your ELD in the last 24 hours.');
+        }
+        const stale = summary.dataAgeMs > STALE_AFTER_MS;
+        const anyUnknown = summary.availableNowH === null;
+
+        return (
+            <>
+                <View style={styles.toggleContainer}>
+                    <View style={styles.toggleRow}>
+                        <Text style={styles.toggleLabel}>Current duty status</Text>
+                        <View style={[styles.statusPill, { backgroundColor: STATUS_COLORS[summary.currentStatus] }]}>
+                            <Text style={styles.statusPillText}>{STATUS_LABELS[summary.currentStatus]}</Text>
+                        </View>
+                    </View>
+                    <Text style={styles.infoNote}>
+                        Last ELD update {formatAge(summary.dataAgeMs)} ({new Date(summary.asOf).toLocaleString()}).
+                        Change your duty status on your ELD device.
+                    </Text>
+                </View>
+
+                {stale && (
+                    <View style={styles.warningCard}>
+                        <Text style={styles.warningText}>
+                            ELD data is more than 2 hours old. These hours may be out of date — check your ELD device.
+                        </Text>
+                    </View>
+                )}
+
+                {!!malfunction && (
+                    <View style={styles.warningCard}>
+                        <Text style={styles.warningText}>ELD malfunction on record: {malfunction}. Use your paper logs.</Text>
+                    </View>
+                )}
+
+                <View style={styles.propertyCard}>
+                    <Text style={styles.propertyText}>
+                        US property-carrying: {HOS_RULES.drivingLimitH} h driving / {HOS_RULES.windowH} h window / {HOS_RULES.cycleH} h in {HOS_RULES.cycleDays} days
+                    </Text>
+                </View>
+
+                <View style={styles.timeContainer}>
+                    <Text style={styles.sectionTitle}>Hours of Service</Text>
+                    {renderTimeRow('Break Due In (30 min)', summary.breakDueInH)}
+                    {renderTimeRow('Driving Used (shift)', summary.drivingUsedH)}
+                    {renderTimeRow('Driving Left', summary.drivingLeftH)}
+                    {renderTimeRow('14-Hour Window Left', summary.windowLeftH)}
+                    {renderTimeRow(`Cycle Used (${HOS_RULES.cycleDays} days)`, summary.cycleUsedH)}
+                    {renderTimeRow('Cycle Left', summary.cycleLeftH)}
+                    {renderTimeRow('Available Driving Now', summary.availableNowH, true)}
+                </View>
+
+                {anyUnknown && (
+                    <View style={styles.unavailableCard}>
+                        <Text style={styles.unavailableTitle}>{UNAVAILABLE_MESSAGE}</Text>
+                        {summary.notes.map((note, i) => (
+                            <Text key={i} style={styles.unavailableText}>{note}</Text>
+                        ))}
+                    </View>
+                )}
+
+                <Text style={styles.disclaimer}>
+                    Calculated from the logs your ELD sent to the office. Your ELD device is the official record of duty status.
+                </Text>
+            </>
+        );
+    };
+
+    const renderDayReportCard = (day: DayTotals) => {
+        const date = new Date(day.dayStart);
+        return (
+            <View key={day.dayStart} style={styles.dayReportCard}>
+                <View style={styles.dayHeader}>
+                    <Text style={styles.dayName}>{date.toLocaleDateString(undefined, { weekday: 'long' })}</Text>
+                    <Text style={styles.dayDate}>{date.toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}</Text>
+                    <View style={[styles.statusBadge, day.hasData ? styles.completeBadge : styles.offBadge]}>
+                        <Text style={styles.statusText}>{day.hasData ? 'Logged' : 'No ELD data'}</Text>
+                    </View>
+                </View>
+                <View style={styles.dayDetails}>
+                    <View style={styles.detailRow}>
+                        <Text style={styles.detailLabel}>On-Duty Time:</Text>
+                        <Text style={styles.detailValue}>{day.hasData ? formatHours(day.onDutyH) : '—'}</Text>
+                    </View>
+                    <View style={styles.detailRow}>
+                        <Text style={styles.detailLabel}>Drive Time:</Text>
+                        <Text style={styles.detailValue}>{day.hasData ? formatHours(day.drivingH) : '—'}</Text>
+                    </View>
+                </View>
+            </View>
+        );
+    };
+
+    const renderCycleRecap = () => {
+        if (loadError) return renderUnavailable(loadError);
+        if (!entries.length) return renderUnavailable(`No duty-status logs from your ELD in the last ${HOS_RULES.cycleDays} days.`);
+
+        const days = dailyTotals(entries, HOS_RULES.cycleDays, currentTime.getTime());
+        const totalOnDuty = days.reduce((sum, d) => sum + d.onDutyH, 0);
+        const totalDrive = days.reduce((sum, d) => sum + d.drivingH, 0);
+        const first = new Date(days[0].dayStart);
+        const last = new Date(days[days.length - 1].dayStart);
+        const missingDays = days.some(d => !d.hasData);
+
+        return (
             <View style={styles.recapContainer}>
-                <Text style={styles.recapTitle}>Weekly Cycle Report</Text>
-                <Text style={styles.recapSubtitle}>Current Week: Aug 21 - Aug 27, 2025</Text>
-                
+                <Text style={styles.recapTitle}>{HOS_RULES.cycleDays}-Day Cycle Report</Text>
+                <Text style={styles.recapSubtitle}>
+                    {first.toLocaleDateString()} – {last.toLocaleDateString()}
+                </Text>
+
                 <View style={styles.summaryContainer}>
                     <View style={styles.summaryItem}>
-                        <Text style={styles.summaryLabel}>Total On-Duty</Text>
-                        <Text style={styles.summaryValue}>54:20</Text>
+                        <Text style={styles.summaryLabel}>Logged On-Duty</Text>
+                        <Text style={styles.summaryValue}>{formatHours(totalOnDuty)}</Text>
                     </View>
                     <View style={styles.summaryItem}>
-                        <Text style={styles.summaryLabel}>Total Drive Time</Text>
-                        <Text style={styles.summaryValue}>43:15</Text>
-                    </View>
-                    <View style={styles.summaryItem}>
-                        <Text style={styles.summaryLabel}>Total Miles</Text>
-                        <Text style={styles.summaryValue}>2,275</Text>
+                        <Text style={styles.summaryLabel}>Logged Drive Time</Text>
+                        <Text style={styles.summaryValue}>{formatHours(totalDrive)}</Text>
                     </View>
                 </View>
 
-                {/* All Reports - Simply displayed without scroll */}
+                {missingDays && (
+                    <Text style={styles.infoNote}>
+                        Some days have no ELD data, so totals may be incomplete. Check your ELD device.
+                    </Text>
+                )}
+
                 <Text style={styles.sectionHeader}>Daily Reports</Text>
-                {[...weekdayReports, ...weekendReports].map((day, index) => renderDayReportCard(day, index))}
+                {days.slice().reverse().map(renderDayReportCard)}
             </View>
-        </>
+        );
+    };
+
+    const renderExemption = (name: string, description: string) => (
+        <View style={styles.exemptionCard}>
+            <View style={styles.exemptionHeader}>
+                <Text style={styles.exemptionName}>{name}</Text>
+            </View>
+            <Text style={styles.exemptionDescription}>{description}</Text>
+        </View>
     );
 
     const renderExemptions = () => (
         <View style={styles.exemptionsContainer}>
-            <Text style={styles.exemptionsTitle}>Available Exemptions</Text>
-            <Text style={styles.exemptionsSubtitle}>Apply for additional driving time when needed</Text>
-
-            <View style={styles.exemptionCard}>
-                <View style={styles.exemptionHeader}>
-                    <Text style={styles.exemptionName}>Adverse Driving Conditions</Text>
-                    <Text style={styles.exemptionTime}>+2 Hours</Text>
-                </View>
-                <Text style={styles.exemptionDescription}>
-                    Use when encountering snow, sleet, fog, or other adverse weather conditions that weren't anticipated at dispatch.
-                </Text>
-                <View style={styles.exemptionActions}>
-                    <TouchableOpacity 
-                        style={[styles.applyButton, exemptionApplications.adverse && styles.appliedButton]}
-                        onPress={() => handleExemptionApplication('adverse')}
-                    >
-                        <Text style={[styles.applyButtonText, exemptionApplications.adverse && styles.appliedButtonText]}>
-                            {exemptionApplications.adverse ? 'Applied Today' : 'Apply for Today'}
-                        </Text>
-                    </TouchableOpacity>
-                    <Text style={styles.exemptionNote}>
-                        {exemptionApplications.adverse ? 'Active for this duty period' : 'Extends driving time by 2 hours'}
-                    </Text>
-                </View>
-            </View>
-
-            <View style={styles.exemptionCard}>
-                <View style={styles.exemptionHeader}>
-                    <Text style={styles.exemptionName}>Vehicle Breakdown Exception</Text>
-                    <Text style={styles.exemptionTime}>+2 Hours</Text>
-                </View>
-                <Text style={styles.exemptionDescription}>
-                    Apply when mechanical problems or vehicle breakdown prevents completion of trip within normal HOS limits.
-                </Text>
-                <View style={styles.exemptionActions}>
-                    <TouchableOpacity 
-                        style={[styles.applyButton, exemptionApplications.breakdown && styles.appliedButton]}
-                        onPress={() => handleExemptionApplication('breakdown')}
-                    >
-                        <Text style={[styles.applyButtonText, exemptionApplications.breakdown && styles.appliedButtonText]}>
-                            {exemptionApplications.breakdown ? 'Applied Today' : 'Apply for Today'}
-                        </Text>
-                    </TouchableOpacity>
-                    <Text style={styles.exemptionNote}>
-                        {exemptionApplications.breakdown ? 'Active for this duty period' : 'Must document breakdown details'}
-                    </Text>
-                </View>
-            </View>
-
-            <View style={styles.exemptionCard}>
-                <View style={styles.exemptionHeader}>
-                    <Text style={styles.exemptionName}>16-Hour Short-Haul Exception</Text>
-                    <Text style={styles.exemptionTime}>+2 Hours</Text>
-                </View>
-                <Text style={styles.exemptionDescription}>
-                    Available for drivers operating within 150 air-mile radius who return to work reporting location daily.
-                </Text>
-                <View style={styles.exemptionActions}>
-                    <TouchableOpacity style={[styles.applyButton, styles.appliedButton]}>
-                        <Text style={styles.appliedButtonText}>Currently Applied</Text>
-                    </TouchableOpacity>
-                    <Text style={styles.exemptionNote}>Active for this duty period</Text>
-                </View>
-            </View>
-
-            <View style={styles.exemptionHistory}>
-                <Text style={styles.historyTitle}>Recent Exemptions</Text>
-                <View style={styles.historyItem}>
-                    <Text style={styles.historyDate}>Aug 24, 2025</Text>
-                    <Text style={styles.historyType}>Adverse Weather - Snow</Text>
-                    <Text style={styles.historyDuration}>+2:00 hours</Text>
-                </View>
-                <View style={styles.historyItem}>
-                    <Text style={styles.historyDate}>Aug 18, 2025</Text>
-                    <Text style={styles.historyType}>Vehicle Breakdown</Text>
-                    <Text style={styles.historyDuration}>+1:30 hours</Text>
-                </View>
-            </View>
+            <Text style={styles.exemptionsTitle}>HOS Exemptions</Text>
+            <Text style={styles.exemptionsSubtitle}>
+                Exemptions are claimed and annotated on your ELD device, not in this app. The hours shown here do not include any exemption.
+            </Text>
+            {renderExemption(
+                'Adverse Driving Conditions',
+                'Up to 2 extra hours of driving (and window) when unexpected snow, sleet, fog or other conditions were not known at dispatch.'
+            )}
+            {renderExemption(
+                '150 Air-Mile Short-Haul',
+                'Drivers who stay within 150 air miles and return to their work reporting location within 14 hours may be exempt from ELD and the 30-minute break.'
+            )}
+            {renderExemption(
+                '16-Hour Short-Haul',
+                'Once every 7 days (or after a 34-hour restart), the 14-hour window can be extended to 16 hours if the driver returns to the work reporting location.'
+            )}
         </View>
     );
 
     const renderContent = () => {
+        if (loading) {
+            return (
+                <View style={styles.loadingContainer}>
+                    <ActivityIndicator size="large" color="#3498db" />
+                    <Text style={styles.loadingText}>Loading hours from your ELD logs...</Text>
+                </View>
+            );
+        }
         switch (activeTab) {
             case 'recap':
                 return renderCycleRecap();
@@ -355,15 +339,16 @@ const HoursOfService = () => {
     };
 
     return (
-        <ScrollView 
+        <ScrollView
             style={styles.container}
             showsVerticalScrollIndicator={false}
             contentContainerStyle={styles.contentContainer}
+            refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
         >
             <View style={styles.header}>
                 <Text style={styles.headerText}>Hours of Service Management</Text>
                 <Text style={styles.headerSubText}>
-                    {currentTime.toLocaleDateString()} • {currentTime.toLocaleTimeString()}
+                    {currentTime.toLocaleDateString()} • {currentTime.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                 </Text>
             </View>
 
@@ -374,6 +359,88 @@ const HoursOfService = () => {
 };
 
 const styles = StyleSheet.create({
+    loadingContainer: {
+        alignItems: 'center',
+        paddingVertical: 40,
+    },
+    loadingText: {
+        marginTop: 12,
+        fontSize: 14,
+        color: '#7f8c8d',
+    },
+    statusPill: {
+        paddingHorizontal: 12,
+        paddingVertical: 6,
+        borderRadius: 14,
+    },
+    statusPillText: {
+        color: 'white',
+        fontSize: 13,
+        fontWeight: '700',
+    },
+    infoNote: {
+        fontSize: 12,
+        color: '#7f8c8d',
+        paddingHorizontal: 20,
+        paddingTop: 10,
+        lineHeight: 17,
+    },
+    warningCard: {
+        backgroundColor: '#fff3cd',
+        borderRadius: 12,
+        padding: 14,
+        marginBottom: 16,
+        borderLeftWidth: 4,
+        borderLeftColor: '#f39c12',
+    },
+    warningText: {
+        fontSize: 13,
+        color: '#7a5b00',
+        fontWeight: '600',
+        lineHeight: 18,
+    },
+    unavailableCard: {
+        backgroundColor: 'white',
+        borderRadius: 12,
+        padding: 20,
+        marginBottom: 20,
+        alignItems: 'center',
+        borderWidth: 1,
+        borderColor: '#f5c6cb',
+    },
+    unavailableTitle: {
+        fontSize: 16,
+        fontWeight: '700',
+        color: '#c0392b',
+        textAlign: 'center',
+        marginBottom: 8,
+    },
+    unavailableText: {
+        fontSize: 13,
+        color: '#7f8c8d',
+        textAlign: 'center',
+        lineHeight: 18,
+        marginBottom: 4,
+    },
+    retryButton: {
+        marginTop: 12,
+        backgroundColor: '#3498db',
+        paddingHorizontal: 18,
+        paddingVertical: 8,
+        borderRadius: 20,
+    },
+    retryButtonText: {
+        color: 'white',
+        fontSize: 13,
+        fontWeight: '600',
+    },
+    disclaimer: {
+        fontSize: 11,
+        color: '#95a5a6',
+        textAlign: 'center',
+        marginBottom: 10,
+        lineHeight: 16,
+    },
     container: {
         flex: 1,
         backgroundColor: '#f8f9fa',

@@ -558,14 +558,14 @@ const Index = () => {
                 height: 8px;
               }
               .top-scrollbar-container::-webkit-scrollbar-track {
-                background: #f7fafc;
+                background: #111c24;
               }
               .top-scrollbar-container::-webkit-scrollbar-thumb {
-                background: #cbd5e0;
+                background: #224c75;
                 border-radius: 4px;
               }
               .top-scrollbar-container::-webkit-scrollbar-thumb:hover {
-                background: #a0aec0;
+                background: #2d6399;
               }
               .table-container-hidden-scrollbar {
                 scrollbar-width: none; /* Firefox */
@@ -592,7 +592,7 @@ const Index = () => {
               ref={bottomScrollRef}
               className="overflow-x-auto overflow-y-visible table-container-hidden-scrollbar"
             >
-              <table className="min-w-full text-sm" style={{ minWidth: '1200px' }}>
+              <table className="min-w-full text-sm table-nowrap-head" style={{ minWidth: '1200px' }}>
                 {/* Header */}
                 <thead className="bg-card">
                   <tr className="border-b border-theme">
@@ -607,8 +607,8 @@ const Index = () => {
                       <th className="px-6 py-3 text-left font-semibold text-[var(--accent-navyblue)]">Capacity</th>
                     )}
                     <th className="px-6 py-3 text-left font-semibold text-[var(--accent-navyblue)]">Dispatch Snapshot</th>
-                    <th className="px-6 py-3 text-left font-semibold text-[var(--accent-navyblue)]">Status</th>
                     <th className="px-6 py-3 text-left font-semibold text-[var(--accent-navyblue)]">Comment</th>
+                    <th className="px-6 py-3 text-left font-semibold text-[var(--accent-navyblue)] sticky-col-right">Status</th>
                   </tr>
                 </thead>
 
@@ -620,7 +620,7 @@ const Index = () => {
                         colSpan={fleetTab === "trailers" ? 11 : 10}
                         className="px-6 py-8 text-center text-secondary"
                       >
-                        Loading fleet units…
+                        <div className="table-state">Loading fleet units…</div>
                       </td>
                     </tr>
                   ) : fleetError ? (
@@ -777,16 +777,18 @@ const Index = () => {
                               );
                             })()}
                           </td>
-                          <td className="px-6 py-4">
+                          <td className="px-6 py-4 text-secondary max-w-[240px]">
+                            <span className="block truncate" title={unit.reason || undefined}>{unit.reason || "—"}</span>
+                          </td>
+                          <td className="px-6 py-4 sticky-col-right">
                             <span
-                              className={`inline-flex rounded-full px-3 py-1 text-xs font-semibold ${formatStatusBadge(
+                              className={`inline-flex rounded-full px-3 py-1 text-xs font-semibold whitespace-nowrap ${formatStatusBadge(
                                 unit.status
                               )}`}
                             >
                               {unit.status || "Unknown"}
                             </span>
                           </td>
-                          <td className="px-6 py-4 text-secondary">{unit.reason || "—"}</td>
                         </tr>
                       );
                     })
@@ -796,7 +798,7 @@ const Index = () => {
                         colSpan={fleetTab === "trailers" ? 11 : 10}
                         className="px-6 py-8 text-center text-secondary"
                       >
-                        No {fleetTab === "trucks" ? "truck" : "trailer"} units match your filters.
+                        <div className="table-state">No {fleetTab === "trucks" ? "truck" : "trailer"} units match your filters.</div>
                       </td>
                     </tr>
                   )}

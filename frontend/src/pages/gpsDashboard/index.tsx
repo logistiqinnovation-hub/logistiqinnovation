@@ -1,7 +1,6 @@
 import { Suspense } from 'react';
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
-import { ArrowLeft, Satellite, Truck, Package, Route as RouteIcon, Users } from 'lucide-react';
-import Loading from '../../components/common/Loading';
+import { ArrowLeft, Satellite, Truck, Package, Route as RouteIcon, Users, RefreshCw } from 'lucide-react';
 import { getDashboardRoute } from '../../utils/auth';
 
 // Shared, read-only GPS dashboard for every department (HR, Accounts, Fleet Maintenance,
@@ -18,6 +17,17 @@ const TABS = [
 // Absolute paths on purpose: this page is a pathless layout under a splat route, so a
 // relative link resolves against the current tab and piles up as /truck/truck/...
 const HEADER_HEIGHT = 64; // px — keep in sync with the header below
+
+// Shown inside the tracker area while a tab's code loads, so the header and tabs stay
+// on screen instead of the page going blank.
+const TrackerLoading = () => (
+  <div className="h-full w-full flex items-center justify-center bg-main" role="status" aria-live="polite">
+    <div className="text-center">
+      <RefreshCw className="w-8 h-8 animate-spin mx-auto mb-3" style={{ color: 'var(--accent-blue)' }} />
+      <p className="text-sm text-secondary">Loading live map...</p>
+    </div>
+  </div>
+);
 
 const GpsDashboard = () => {
   const navigate = useNavigate();
@@ -71,7 +81,7 @@ const GpsDashboard = () => {
           hub they must fill the remaining space instead, so h-screen is scoped to 100%. */}
       <style>{`.gps-dashboard-body .h-screen { height: 100% !important; }`}</style>
       <div className="gps-dashboard-body flex-1 min-h-0 overflow-hidden">
-        <Suspense fallback={<Loading />}>
+        <Suspense fallback={<TrackerLoading />}>
           <Outlet />
         </Suspense>
       </div>

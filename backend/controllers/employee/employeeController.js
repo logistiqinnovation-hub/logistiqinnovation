@@ -13,6 +13,7 @@ import { s3 } from "../../config/awsConfig.js";
 import { sendEmployeeInviteEmail } from "../../services/emailService.js";
 import { parseImportFile, mapRow } from "../../utils/importParser.js";
 import { DeductionAddition, Settlement } from "../../models/hr/settlementModel.js";
+import { employeeRoleFilter } from "../../utils/employeeScope.js";
 
 // ✅ CREATE EMPLOYEE
 export const createEmployee = async (req, res) => {
@@ -787,9 +788,8 @@ export const getAllEmployees = async (req, res) => {
             // Include users that have a role field and it's not null/empty
             filter.role = { 
                 $exists: true, 
-                $ne: null, 
-                $nin: ['admin', 'superadmin', 'driver', 'contact', 'customer', 'reporter', 'Maintenance Crew (Mechanics)', 'operator', 'salesperson'],
-                $ne: ''
+                // null and '' were in two duplicate $ne keys, so only '' was applied
+                $nin: [null, '', 'admin', 'superadmin', 'driver', 'contact', 'customer', 'reporter', 'Maintenance Crew (Mechanics)', 'operator', 'salesperson']
             };
         } else if (hasRole === 'false') {
             // Users without roles (Non Signin Employees tab)
@@ -817,7 +817,7 @@ export const getAllEmployees = async (req, res) => {
         } else {
             // When no role is specified, exclude admin, superadmin, driver, contact, and customer from employee listing
             // These roles have separate management tabs/endpoints
-            filter.role = { $nin: ['admin', 'superadmin', 'driver', 'contact', 'customer'] };
+            filter.role = employeeRoleFilter(); // shared with HR Home and Attendance (utils/employeeScope.js)
         }
         
         if (search) {
