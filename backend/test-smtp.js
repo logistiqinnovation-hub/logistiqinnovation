@@ -2,21 +2,25 @@
 // Test script to verify SMTP credentials are working
 import nodemailer from 'nodemailer';
 
-// Hardcoded SMTP credentials for testing
+import 'dotenv/config';
+
+// SMTP settings come from env vars only (never hard-code credentials)
 const SMTP_CONFIG = {
-  host: 'smtp.gmail.com', // Note: Changed from email address to actual SMTP server
-  // If you need to use the email as host, uncomment below and comment above:
-  // host: 'logistiqinnovation@gmail.com',
-  port: 587,
-  secure: false, // true for 465, false for other ports (587)
+  host: process.env.SMTP_HOST || 'smtp.gmail.com',
+  port: Number(process.env.SMTP_PORT || 587),
+  secure: String(process.env.SMTP_SECURE || '').toLowerCase() === 'true',
   auth: {
-    user: 'logistiqinnovation@gmail.com',
-    pass: 'fpbf jgwa qjnk ywqq'
+    user: process.env.SMTP_USER,
+    pass: process.env.SMTP_PASS
   }
 };
 
-const FROM_EMAIL = 'logistiqinnovation@gmail.com';
-const TO_EMAIL = 'logistiqinnovation@gmail.com'; // Send test email to yourself
+const FROM_EMAIL = process.env.SMTP_FROM_EMAIL || process.env.SMTP_FROM || process.env.SMTP_USER;
+const TO_EMAIL = process.env.SMTP_TEST_TO || process.env.SMTP_USER; // Send test email to yourself
+if (!SMTP_CONFIG.auth.user || !SMTP_CONFIG.auth.pass) {
+  console.error('Set SMTP_USER and SMTP_PASS in .env before running this test.');
+  process.exit(1);
+}
 
 console.log('🔍 Testing SMTP Configuration...');
 console.log('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');

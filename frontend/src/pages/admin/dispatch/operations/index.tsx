@@ -907,7 +907,7 @@ const Index = () => {
                 {
                   title: "Truck Utilization",
                   value: `${truckUtilization}%`,
-                  subtitle: "Trucks with Active status",
+                  subtitle: "Trucks on an active trip or order",
                   icon: Truck,
                   color: "blue",
                   raw: truckUtilization,

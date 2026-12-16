@@ -6,7 +6,7 @@
 
 Make sure your backend `.env` file has:
 ```
-GOOGLE_MAPS_API_KEY=AIzaSyCv8vuE1jOgt-F6Szqvfn1DPrQdbPn5aEI
+GOOGLE_MAPS_API_KEY=your-google-maps-api-key
 ```
 
 ### Step 2: Test the Endpoint Directly
@@ -31,7 +31,7 @@ Invoke-RestMethod -Uri "http://localhost:3000/api/v1/config" -Method Get
 {
   "success": true,
   "data": {
-    "googleMapsApiKey": "AIzaSyCv8vuE1jOgt-F6Szqvfn1DPrQdbPn5aEI"
+    "googleMapsApiKey": "your-google-maps-api-key"
   }
 }
 ```
