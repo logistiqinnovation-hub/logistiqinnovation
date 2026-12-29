@@ -27,10 +27,23 @@ export const upsertCompanySettings = async (req, res) => {
 
     if (logoUrl) data.logoUrl = logoUrl;
 
-    // ✅ Upsert company settings
+    // The code used to pick the company on its own, so typing another customer's code opened (and
+    // overwrote) that customer's company, and changing your own code created an empty new one.
+    const code = String(companyCode || '').trim();
+    if (!code) return res.status(400).json({ success: false, message: 'Company code is required' });
+    const ownCompanyId = getUserCompanyId(req.user);
+    const sameCode = await CompanySettings.findOne({ companyCode: code }).select('_id').lean();
+    if (sameCode && String(sameCode._id) !== String(ownCompanyId || '')) {
+      const inUse = ownCompanyId || await User.exists({ company: sameCode._id });
+      if (inUse) {
+        return res.status(409).json({ success: false, message: 'This company code is already in use. Please choose a different code.' });
+      }
+    }
+
+    // ✅ Update the user's own company, or create it the first time
     const settings = await CompanySettings.findOneAndUpdate(
-      { companyCode },
-      { $set: data },
+      ownCompanyId ? { _id: ownCompanyId } : { companyCode: code },
+      { $set: { ...data, companyCode: code } },
       { new: true, upsert: true }
     );
     
