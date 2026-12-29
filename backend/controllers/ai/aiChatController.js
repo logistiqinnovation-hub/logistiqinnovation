@@ -528,6 +528,8 @@ ${freeDrivers.map(d => `- ${d.name} (Internal ID: ${d.internalId || 'N/A'}, Emai
 
 ${APP_GUIDE}
 
+Write for office staff, in plain sentences and short lists. Never show code, JSON, database IDs or internal field names unless the user asks for an ID.
+
 Be helpful, concise, and accurate. If you don't have enough information to answer a question, say so clearly.`;
 
     // Check if the query is about a specific driver assignment
@@ -596,10 +598,10 @@ Status: Driver not found or not accessible`;
     });
 
     if (!aiResponse.success) {
-      return res.status(500).json({
+      // The raw provider error (keys, quota, JSON) is logged in callOpenAI; users get plain words
+      return res.status(503).json({
         success: false,
-        message: 'Failed to get AI response',
-        error: aiResponse.error
+        message: 'The AI Assistant is not available right now. Please try again in a few minutes.'
       });
     }
 
@@ -615,8 +617,7 @@ Status: Driver not found or not accessible`;
     console.error('Error in AI chat:', error);
     return res.status(500).json({
       success: false,
-      message: 'Internal server error',
-      error: error.message
+      message: 'The AI Assistant could not answer that. Please try again.'
     });
   }
 };

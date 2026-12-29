@@ -1,3 +1,4 @@
+import { useCompanyName } from "../../../../../hooks/useCompanyName";
 import React, { useState, useCallback } from "react";
 import { Plus, Trash2, Edit, X, ChevronDown, Search } from "lucide-react";
 import { FaCheckCircle, FaExclamationCircle, FaTimes } from "react-icons/fa";
@@ -687,6 +688,7 @@ const NewBulkOrderSidebar = ({ order, onClose, onSave }: any) => {
 };
 
 const BulkOrder = () => {
+  const companyName = useCompanyName();
     const [orders, setOrders] = useState<BulkOrderItem[]>([]);
     const [sidebarOpen, setSidebarOpen] = useState(false);
     const [editingOrder, setEditingOrder] = useState<BulkOrderItem | null>(null);
@@ -712,7 +714,7 @@ const BulkOrder = () => {
         if (editingOrder) {
             const updatedOrder: BulkOrderItem = {
                 id: editingOrder.id,
-                company: "Black River Logistics Ltd",
+                company: companyName,
                 customerName: orderData.selectedCustomer?.name || editingOrder.customerName,
                 customerId: orderData.customerId || orderData.selectedCustomer?._id || editingOrder.customerId,
                 customerData: orderData.selectedCustomer || editingOrder.customerData,
@@ -741,7 +743,7 @@ const BulkOrder = () => {
         } else {
             const newOrder: BulkOrderItem = {
                 id: Date.now().toString(),
-                company: "Black River Logistics Ltd",
+                company: companyName,
                 customerName: orderData.selectedCustomer?.name || "",
                 customerId: orderData.customerId || orderData.selectedCustomer?._id,
                 customerData: orderData.selectedCustomer,

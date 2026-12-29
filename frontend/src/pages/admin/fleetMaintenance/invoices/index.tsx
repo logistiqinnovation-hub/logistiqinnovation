@@ -1,4 +1,5 @@
 import { useState, useMemo, useEffect, useRef } from 'react';
+import { loadCompanyLogo } from '../../../../utils/companyLogo';
 import jsPDF from 'jspdf';
 import {
   FaFileInvoice,
@@ -1104,7 +1105,7 @@ const FleetInvoicesPage = () => {
       if (companyRes?.success && companyRes?.data) companyData = companyRes.data;
     } catch { /* use defaults */ }
 
-    const doc = new jsPDF('p', 'mm', 'a4');
+    const doc = new jsPDF({ unit: 'mm', format: 'a4', compress: true });
     const pageWidth = doc.internal.pageSize.getWidth();
     const pageHeight = doc.internal.pageSize.getHeight();
     const margin = 15;
@@ -1151,30 +1152,15 @@ const FleetInvoicesPage = () => {
     // dark blue on the blue bar and partly under the company name; uploaded logos were also
     // stretched to 24x14 mm. Now: own logo on a white tile, aspect ratio kept; otherwise name only.
     let logoEndX = margin;
-    if (companyData?.logoUrl) {
-      try {
-        const res = await fetch(companyData.logoUrl);
-        const blob = await res.blob();
-        const base64 = await new Promise<string>((resolve) => {
-          const reader = new FileReader();
-          reader.onloadend = () => resolve(reader.result as string);
-          reader.readAsDataURL(blob);
-        });
-        const dims = await new Promise<{ w: number; h: number }>((resolve) => {
-          const img = new Image();
-          img.onload = () => resolve({ w: img.width || 1, h: img.height || 1 });
-          img.onerror = () => resolve({ w: 24, h: 14 });
-          img.src = base64;
-        });
-        const boxW = 26, boxH = 26;
-        const scale = Math.min((boxW - 4) / dims.w, (boxH - 4) / dims.h);
-        const w = dims.w * scale, h = dims.h * scale;
-        doc.setFillColor(255, 255, 255);
-        doc.roundedRect(margin, 5, boxW, boxH, 2, 2, 'F');
-        const fmt = base64.startsWith('data:image/jpeg') || base64.startsWith('data:image/jpg') ? 'JPEG' : 'PNG';
-        doc.addImage(base64, fmt, margin + (boxW - w) / 2, 5 + (boxH - h) / 2, w, h);
-        logoEndX = margin + boxW + 5;
-      } catch { /* name only */ }
+    const logo = await loadCompanyLogo(companyData?.logoUrl);
+    if (logo) {
+      const boxW = 26, boxH = 26;
+      const scale = Math.min((boxW - 4) / logo.w, (boxH - 4) / logo.h);
+      const w = logo.w * scale, h = logo.h * scale;
+      doc.setFillColor(255, 255, 255);
+      doc.roundedRect(margin, 5, boxW, boxH, 2, 2, 'F');
+      doc.addImage(logo.data, logo.fmt, margin + (boxW - w) / 2, 5 + (boxH - h) / 2, w, h);
+      logoEndX = margin + boxW + 5;
     }
 
     // Company name + contact in header

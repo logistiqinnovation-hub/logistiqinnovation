@@ -39,13 +39,8 @@ export const sendAIChatMessage = async (
     return response.data;
   } catch (error: any) {
     console.error('Error sending AI chat message:', error);
-    return {
-      success: false,
-      data: {
-        message: error.response?.data?.message || 'Failed to get AI response',
-      },
-      error: error.response?.data?.error || error.message,
-    };
+    // Only our own message: `error` can hold the AI provider's raw error text
+    const message = error.response?.data?.message || 'The AI Assistant is not available right now. Please try again.';
+    return { success: false, data: { message }, message };
   }
 };
-

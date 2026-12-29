@@ -44,6 +44,7 @@ import {
 } from '../controllers/shiftController.js'
 import {
   getCompanySettings,
+  getCompanyLogo,
   upsertCompanySettings,
   updateApiCredentials,
   updateMaintenancePolicy
@@ -324,6 +325,12 @@ adminRoute.get(
   authMiddleware,
   authorizeRoles('admin', 'superadmin', 'hr', 'dispatcher', 'Fleet Maintenance Manager', 'Compliance Manager', 'accounts', 'accountant', 'driver', 'safety officer', 'Maintenance Crew (Mechanics)'),
   getCompanySettings
+)
+adminRoute.get(
+  '/company-logo',
+  authMiddleware,
+  authorizeRoles('admin', 'superadmin', 'hr', 'dispatcher', 'Fleet Maintenance Manager', 'Compliance Manager', 'accounts', 'accountant', 'safety officer', 'Maintenance Crew (Mechanics)'),
+  getCompanyLogo
 )
 
 // Update API Credentials (Separate endpoint)

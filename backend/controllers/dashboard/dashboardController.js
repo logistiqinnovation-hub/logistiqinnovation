@@ -441,13 +441,14 @@ export const getRecentAlerts = async (req, res) => {
     // Build company filter for employee documents
     const employeeDocFilter = {
       expiryDate: { $lte: thirtyDaysFromNow },
-      status: { $in: ["expiring-soon", "pending", "valid", "expired"] }
+      status: { $in: ["expiring-soon", "pending", "valid", "expired"] },
+      ignoreExpiration: { $ne: true }
     };
 
     // Build company filter for vehicle documents
     const vehicleDocFilter = {
       expiryDate: { $lte: thirtyDaysFromNow },
-      status: { $in: ["expiring-soon", "pending", "expired"] },
+      // No status filter: a "completed" document near its expiry date was left out until the nightly job ran
       ignoreExpiration: { $ne: true } // Exclude documents with ignoreExpiration: true
     };
 
@@ -481,11 +482,11 @@ export const getRecentAlerts = async (req, res) => {
         ...employeeDocFilter,
         employee: { $in: employeeIds }
       })
-        .populate("employee", "name email")
+        .populate("employee", "name email role")
         .select("documentType documentNumber expiryDate status employee");
     } else if (isSuperadmin) {
       driverDocs = await EmployeeDocument.find(employeeDocFilter)
-        .populate("employee", "name email")
+        .populate("employee", "name email role")
         .select("documentType documentNumber expiryDate status employee");
     }
 
@@ -504,13 +505,13 @@ export const getRecentAlerts = async (req, res) => {
         ]
       };
       vehicleDocs = await VehicleDocuments.find(finalFilter)
-        .populate("vehicleId", "licensePlate internalId unitType")
-        .populate("fleetUnitId", "licensePlate internalId unitType")
+        .populate("vehicleId", "licensePlate internalId unitNo unitType")
+        .populate("fleetUnitId", "licensePlate internalId unitNo unitType")
         .select("documentType documentNumber expiryDate status vehicleId fleetUnitId");
     } else if (isSuperadmin) {
       vehicleDocs = await VehicleDocuments.find(vehicleDocFilter)
-        .populate("vehicleId", "licensePlate internalId unitType")
-        .populate("fleetUnitId", "licensePlate internalId unitType")
+        .populate("vehicleId", "licensePlate internalId unitNo unitType")
+        .populate("fleetUnitId", "licensePlate internalId unitNo unitType")
         .select("documentType documentNumber expiryDate status vehicleId fleetUnitId");
     }
 
@@ -574,22 +575,31 @@ export const getRecentAlerts = async (req, res) => {
     }));
 
     // Normalize expiringDocs combining driver + vehicle docs for frontend consumption
+    // _id / ownerId / ownerRole let the dashboard open the exact document
     const expiringDocs = [
       ...driverDocs.map(doc => ({
+        _id: doc._id,
+        ownerId: doc.employee?._id || null,
+        ownerRole: doc.employee?.role || null,
         name: doc.employee?.name || "Unknown Driver",
         type: "driver",
         documentType: doc.documentType || "Document",
         expiryDate: doc.expiryDate,
         license: { expiryDate: doc.expiryDate }
       })),
-      ...vehicleDocs.map(doc => ({
-        name: doc.fleetUnitId?.licensePlate || doc.vehicleId?.licensePlate || "Unknown Vehicle",
-        type: "vehicle",
-        documentType: doc.documentType || "Document",
-        expiryDate: doc.expiryDate,
-        license: { expiryDate: doc.expiryDate }
-      }))
-    ];
+      ...vehicleDocs.map(doc => {
+        const unit = doc.fleetUnitId || doc.vehicleId;
+        return {
+          _id: doc._id,
+          ownerId: unit?._id || null,
+          name: unit?.unitNo || unit?.internalId || unit?.licensePlate || "Unknown Vehicle",
+          type: "vehicle",
+          documentType: doc.documentType || "Document",
+          expiryDate: doc.expiryDate,
+          license: { expiryDate: doc.expiryDate }
+        };
+      })
+    ].sort((x, y) => new Date(x.expiryDate) - new Date(y.expiryDate));
 
     res.json({
       success: true,

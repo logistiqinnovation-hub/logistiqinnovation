@@ -1,3 +1,4 @@
+import { useCompanyName } from "../../../../hooks/useCompanyName";
 import { useState, useEffect, useCallback, useRef } from "react";
 import { createPortal } from "react-dom";
 import { Truck, Users, Package, Loader2, Search, ChevronLeft, ChevronRight, Plus, Route, TrendingUp, Calendar, UserCheck, UserX, DollarSign } from "lucide-react";
@@ -139,6 +140,7 @@ interface FeatureCard {
 }
 
 const Index = () => {
+  const companyName = useCompanyName();
   const navigate = useNavigate();
   const userRole = getUserRole();
   const isDispatcher = userRole === 'dispatcher';
@@ -586,7 +588,6 @@ const Index = () => {
             : '',
           orderType: order.orderType || 'Regular',
           totalItems: order.noOfPackages || 0,
-          companyName: 'Black River Logistics Ltd',
           customerName: order.customer?.name || 'N/A',
           pickupDate: order.pickupDate
             ? new Date(order.pickupDate).toLocaleDateString('en-US')
@@ -716,7 +717,6 @@ const Index = () => {
       order.orderNo?.toLowerCase().includes(search) ||
       order.custOrderNo?.toLowerCase().includes(search) ||
       order.customerName?.toLowerCase().includes(search) ||
-      order.companyName?.toLowerCase().includes(search) ||
       order.tripNo?.toLowerCase().includes(search) ||
       order.driver?.toLowerCase().includes(search) ||
       order.truckNo?.toLowerCase().includes(search) ||
@@ -1239,7 +1239,7 @@ const Index = () => {
                             </div>
                           </td>
                           <td className="px-6 py-4 whitespace-nowrap text-sm text-primary">
-                            {order.companyName}
+                            {companyName}
                           </td>
                           <td className="px-6 py-4 whitespace-nowrap text-sm text-primary">
                             {order.customerName}

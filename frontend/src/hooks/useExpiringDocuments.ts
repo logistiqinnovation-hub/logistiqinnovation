@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { useSelector } from 'react-redux';
 import { useNavigate, useLocation } from 'react-router-dom';
 import type { RootState } from '../redux/store';
+import { hrBasePath } from '../utils/documentLinks';
 
 export const useExpiringDocuments = () => {
     const [showExpiringToast, setShowExpiringToast] = useState(false);
@@ -236,7 +237,8 @@ if (allDocs.length > 0) {
     const handleViewDocuments = () => {
         setShowExpiringToast(false);
         setShowExpiringPopup(false);
-        navigate('/Management/documents');
+        const base = hrBasePath();
+        if (base) navigate(`${base}/documents`);
     };
 
     return {

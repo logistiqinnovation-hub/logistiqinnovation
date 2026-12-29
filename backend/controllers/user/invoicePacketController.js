@@ -7,11 +7,11 @@
 // files is blocked by CORS).
 
 import { PDFDocument, StandardFonts, rgb } from "pdf-lib";
-import axios from "axios";
 import { Invoice } from "../../models/hr/invoiceModel.js";
 import Order from "../../models/orderModel.js";
 import Trip from "../../models/tripModel.js";
 import { getUserCompanyId } from "../../utils/companyFilter.js";
+import { readStoredFile } from "../../utils/storedFile.js";
 
 const POD_TYPES = ["pod", "proof_of_delivery"];
 const MANIFEST_TYPES = ["manifest", "border_manifest", "stamped_manifest", "printed_manifest"];
@@ -20,30 +20,15 @@ const BOL_TYPES = ["bol"];
 const baseUrl = (u) => String(u || "").split("?")[0];
 const extOf = (s) => String(s || "").split("?")[0].split(".").pop().toLowerCase();
 
-/** Reads a stored file (S3 URL or any http URL) into a Buffer. */
-const readStoredFile = async (fileUrl) => {
-  const clean = baseUrl(fileUrl);
-  if (/amazonaws\.com/.test(clean)) {
-    const { GetObjectCommand } = await import("@aws-sdk/client-s3");
-    const { s3 } = await import("../../config/awsConfig.js");
-    const url = new URL(clean);
-    let bucket = process.env.AWS_S3_BUCKET_NAME;
-    let key = decodeURIComponent(url.pathname.substring(1));
-    if (url.hostname.includes(".s3.") || url.hostname.endsWith(".s3.amazonaws.com")) {
-      bucket = url.hostname.split(".s3")[0];
-    } else if (url.hostname === "s3.amazonaws.com" || url.hostname.startsWith("s3.") || url.hostname.startsWith("s3-")) {
-      const parts = url.pathname.split("/").filter(Boolean);
-      bucket = parts[0];
-      key = parts.slice(1).map((p) => decodeURIComponent(p)).join("/");
-    }
-    const out = await s3.send(new GetObjectCommand({ Bucket: bucket, Key: key }));
-    const chunks = [];
-    for await (const chunk of out.Body) chunks.push(chunk);
-    return { buffer: Buffer.concat(chunks), contentType: out.ContentType || "" };
-  }
-  const res = await axios.get(clean, { responseType: "arraybuffer", timeout: 30000 });
-  return { buffer: Buffer.from(res.data), contentType: res.headers["content-type"] || "" };
-};
+// pdf-lib's built-in fonts only know Latin (WinAnsi) characters and throw on anything else.
+// iPhone / Mac file names contain a special narrow space ("5.42.10\u202fPM.png") and Punjabi names
+// are common, and one such name used to fail the whole packet.
+const pdfSafe = (text) => String(text ?? "")
+  .replace(/[\u00a0\u2000-\u200a\u202f\u205f\u3000]/g, " ")
+  .replace(/[\u2010-\u2015]/g, "-")
+  .replace(/[\u2018\u2019]/g, "'")
+  .replace(/[\u201c\u201d]/g, '"')
+  .replace(/[^\x20-\x7e\xa1-\xff]/g, "?");
 
 /** POD / manifest (and BOL) of the invoice's order and its trips, oldest first, no duplicates. */
 export const collectTripDocuments = async (order) => {
@@ -55,16 +40,23 @@ export const collectTripDocuments = async (order) => {
     seen.add(key);
     docs.push({ url, kind, name: name || key.split("/").pop(), uploadedAt: uploadedAt ? new Date(uploadedAt) : null });
   };
-  const kindOf = (type) => {
+  const kindOf = (type, name) => {
     const t = String(type || "").toLowerCase();
     if (POD_TYPES.includes(t)) return "POD";
     if (MANIFEST_TYPES.includes(t)) return "Manifest";
     if (BOL_TYPES.includes(t)) return "BOL";
+    // Uploaded as "Other" (or with no type) but named POD / manifest: the order screen already
+    // counts these as the POD / manifest, so the packet must include them too.
+    if (!t || t === "other") {
+      const n = String(name || "").toLowerCase();
+      if (/(^|[^a-z])pod([^a-z]|$)|proof[\s_-]*of[\s_-]*delivery/.test(n)) return "POD";
+      if (/manifest/.test(n)) return "Manifest";
+    }
     return null;
   };
 
   for (const a of order.attachments || []) {
-    const kind = kindOf(a.type);
+    const kind = kindOf(a.type, a.name);
     if (kind) add(a.url, kind, a.name, a.uploadedAt);
   }
   const d = order.documents || {};
@@ -77,7 +69,7 @@ export const collectTripDocuments = async (order) => {
   const trips = await Trip.find({ orders: order._id, status: { $ne: "cancelled" } }).select("documents").lean();
   for (const trip of trips) {
     for (const doc of trip.documents || []) {
-      const kind = kindOf(doc.type);
+      const kind = kindOf(doc.type, doc.fileName);
       if (kind) add(doc.fileUrl, kind, doc.fileName, doc.uploadedAt);
     }
   }
@@ -147,7 +139,7 @@ const assemblePacket = async (invoicePdf, order, invoiceId) => {
         const page = packet.addPage([612, 792]);
         const margin = 30;
         const top = 792 - margin;
-        page.drawText(`${doc.kind} - ${doc.name}`.slice(0, 90), { x: margin, y: top - 10, size: 10, font: bold, color: rgb(0.2, 0.2, 0.2) });
+        page.drawText(pdfSafe(`${doc.kind} - ${doc.name}`).slice(0, 90), { x: margin, y: top - 10, size: 10, font: bold, color: rgb(0.2, 0.2, 0.2) });
         const maxW = 612 - margin * 2;
         const maxH = 792 - margin * 2 - 24;
         const scale = Math.min(maxW / img.width, maxH / img.height, 1.5);
@@ -170,7 +162,7 @@ const assemblePacket = async (invoicePdf, order, invoiceId) => {
       page.drawText("Supporting documents - notes", { x: 40, y, size: 14, font: bold });
       for (const line of [...missing, ...skipped]) {
         y -= 22;
-        page.drawText(line.slice(0, 110), { x: 40, y, size: 10, font });
+        page.drawText(pdfSafe(line).slice(0, 110), { x: 40, y, size: 10, font });
       }
     }
 

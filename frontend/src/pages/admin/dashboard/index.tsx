@@ -14,6 +14,8 @@ import {
 import { MapContainer, TileLayer, Marker, Popup, useMap } from 'react-leaflet';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
+import { expiringDocumentLink } from '../../../utils/documentLinks';
+import { formatDate, formatStatus } from '../../../utils/displayFormat';
 import { getAdminDashboard, type Trip, type Truck, type DashboardStats, recentAlerts } from '../../../axios/api/main.dashboard';
 import { getActiveOrdersWithTracking } from '../../../axios/api/distapcher';
 import Card from '../../../components/admin/Card';
@@ -140,11 +142,11 @@ interface RecentTrips {
 interface RecentAlerts {
     _id: string;
     documentType: string;
-    name:string;
+    name: string;
+    type?: 'driver' | 'vehicle';
+    ownerId?: string | null;
+    ownerRole?: string | null;
     expiryDate: string;
-    lisence:{
-        expiryDate: string;
-    }
 }
 
 
@@ -156,6 +158,28 @@ interface RecentAlerts {
 
 
 
+
+const ExpiringDocRow = ({ doc }: { doc: RecentAlerts }) => {
+    const navigate = useNavigate();
+    const link = doc._id ? expiringDocumentLink(doc) : null;
+    const daysLeft = Math.ceil((new Date(doc.expiryDate).getTime() - Date.now()) / 86_400_000);
+    return (
+        <button
+            type="button"
+            disabled={!link}
+            onClick={() => link && navigate(link)}
+            className="w-full flex gap-3 mb-2 p-1.5 items-start text-left rounded-lg enabled:hover:bg-[rgba(0,209,255,0.08)] transition"
+        >
+            <span className="p-2 rounded-lg bg-red-500/20 text-red-400">⚠</span>
+            <span className="min-w-0">
+                <span className="block text-sm text-primary break-words">{doc.name} ({formatStatus(doc.documentType)})</span>
+                <span className={`block text-xs ${daysLeft < 0 ? 'text-red-400' : 'text-secondary'}`}>
+                    {daysLeft < 0 ? 'Expired' : 'Expires'} {formatDate(doc.expiryDate)}
+                </span>
+            </span>
+        </button>
+    );
+};
 
 const Index = () => {
     const navigate = useNavigate();
@@ -177,10 +201,7 @@ const Index = () => {
     const [showAllAlerts, setShowAllAlerts] = useState(false);
 
     const drivers = dashboardData?.recentTrips || [];
-  const displayedAlerts = Array.isArray(recentAlert)
-  ? (showAllAlerts ? recentAlert : recentAlert.slice(0, 5))
-  : [];
-    console.log('🚨 Displayed alerts:', displayedAlerts);
+    const expiringDocs = Array.isArray(recentAlert) ? recentAlert : [];
 
     useEffect(() => {
         fetchDashboardData();
@@ -833,49 +854,43 @@ const Index = () => {
   <div className="flex justify-between mb-4">
     <h2 className="text-sm font-semibold text-primary">Expiring Documents</h2>
 
-    <button
-      onClick={() => setShowAllAlerts(prev => !prev)}
-      className="text-xs !text-[var(--accent-navyblue)]"
-    >
-      {showAllAlerts ? "Show Less" : "View All"}
-    </button>
+    {expiringDocs.length > 0 && (
+      <button
+        onClick={() => setShowAllAlerts(true)}
+        className="text-xs whitespace-nowrap !text-[var(--accent-navyblue)] hover:underline"
+      >
+        View All ({expiringDocs.length})
+      </button>
+    )}
   </div>
 
-  {displayedAlerts.length > 0 ? (
-    displayedAlerts.map((doc) => {
-      const expiry = new Date(doc.expiryDate).toLocaleDateString();
-      const licenseExpiry = doc.lisence?.expiryDate
-        ? new Date(doc.lisence.expiryDate).toLocaleDateString()
-        : null;
+  {expiringDocs.length > 0
+    ? expiringDocs.slice(0, 5).map((doc, i) => <ExpiringDocRow key={doc._id || i} doc={doc} />)
+    : <p className="text-xs text-secondary">No expiring documents 🎉</p>}
 
-      return (
-        <div key={doc._id} className="flex gap-3 mb-4 items-start">
-
-          <div className="p-2 rounded-lg bg-red-500/20 text-red-400">
-            ⚠
-          </div>
-
+  {showAllAlerts && (
+    <div
+      className="fixed inset-0 z-[9999] bg-black/60 flex items-center justify-center p-4"
+      onClick={() => setShowAllAlerts(false)}
+    >
+      <div
+        role="dialog"
+        aria-label="Expiring documents"
+        className="bg-card border border-theme rounded-2xl w-full max-w-lg max-h-[80vh] flex flex-col"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="flex items-center justify-between px-5 py-4 border-b border-theme">
           <div>
-            <p className="text-sm text-primary">
-              {doc.name} ({doc.documentType})
-            </p>
-
-            <p className="text-xs text-secondary">
-              Doc Expiry: {expiry}
-            </p>
-
-            {licenseExpiry && (
-              <p className="text-xs text-secondary">
-                License Expiry: {licenseExpiry}
-              </p>
-            )}
+            <h2 className="text-base font-semibold text-primary">Expiring Documents ({expiringDocs.length})</h2>
+            <p className="text-xs text-secondary">Expired or expiring in the next 30 days. Click one to open it.</p>
           </div>
-
+          <button onClick={() => setShowAllAlerts(false)} aria-label="Close" className="text-secondary hover:text-primary text-xl px-2">×</button>
         </div>
-      );
-    })
-  ) : (
-    <p className="text-xs text-secondary">No expiring documents 🎉</p>
+        <div className="p-4 overflow-y-auto">
+          {expiringDocs.map((doc, i) => <ExpiringDocRow key={doc._id || i} doc={doc} />)}
+        </div>
+      </div>
+    </div>
   )}
 
 </div>

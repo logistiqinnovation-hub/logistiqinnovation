@@ -1,6 +1,8 @@
 // controllers/companySettingsController.ts
 import { CompanySettings } from "../../models/driver/companysettingsModel.js";
 import { User } from "../../models/driver/userModel.js";
+import { getUserCompanyId } from "../../utils/companyFilter.js";
+import { readOwnUpload, sniffImageType } from "../../utils/storedFile.js";
 // Create or Update Company Settings (Basic Info Only)
 export const upsertCompanySettings = async (req, res) => {
   try {
@@ -25,10 +27,23 @@ export const upsertCompanySettings = async (req, res) => {
 
     if (logoUrl) data.logoUrl = logoUrl;
 
-    // ✅ Upsert company settings
+    // The code used to pick the company on its own, so typing another customer's code opened (and
+    // overwrote) that customer's company, and changing your own code created an empty new one.
+    const code = String(companyCode || '').trim();
+    if (!code) return res.status(400).json({ success: false, message: 'Company code is required' });
+    const ownCompanyId = getUserCompanyId(req.user);
+    const sameCode = await CompanySettings.findOne({ companyCode: code }).select('_id').lean();
+    if (sameCode && String(sameCode._id) !== String(ownCompanyId || '')) {
+      const inUse = ownCompanyId || await User.exists({ company: sameCode._id });
+      if (inUse) {
+        return res.status(409).json({ success: false, message: 'This company code is already in use. Please choose a different code.' });
+      }
+    }
+
+    // ✅ Update the user's own company, or create it the first time
     const settings = await CompanySettings.findOneAndUpdate(
-      { companyCode },
-      { $set: data },
+      ownCompanyId ? { _id: ownCompanyId } : { companyCode: code },
+      { $set: { ...data, companyCode: code } },
       { new: true, upsert: true }
     );
     
@@ -219,6 +234,26 @@ export const getCompanySettings = async (req, res) => {
     res.json({ success: true, data: companyData });
   } catch (err) {
     res.status(500).json({ success: false, message: err.message });
+  }
+};
+
+// Company logo as a data URL, for the PDFs drawn in the browser (invoices, pay statements, ...).
+// The browser can show the logo from S3 in an <img>, but may not read its bytes into a PDF unless
+// the bucket allows it (CORS), so the logo was silently missing from every PDF.
+export const getCompanyLogo = async (req, res) => {
+  try {
+    const companyId = req.user?.role === 'superadmin' && req.query.companyId
+      ? String(req.query.companyId)
+      : getUserCompanyId(req.user);
+    const company = companyId ? await CompanySettings.findById(companyId).select('logoUrl').lean() : null;
+    if (!company?.logoUrl) return res.json({ success: true, data: { logo: null } });
+
+    const buffer = await readOwnUpload(company.logoUrl);
+    const type = sniffImageType(buffer);
+    res.json({ success: true, data: { logo: type ? `data:${type};base64,${buffer.toString('base64')}` : null } });
+  } catch (err) {
+    console.error('Company logo error:', err.message);
+    res.status(500).json({ success: false, message: 'Could not read the company logo' });
   }
 };
 

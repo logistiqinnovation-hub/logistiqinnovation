@@ -1,5 +1,6 @@
 import { useState, useEffect, useMemo, useCallback, useRef } from "react";
 import type { ReactNode, CSSProperties } from "react";
+import { useSearchParams } from "react-router-dom";
 import { FaCar, FaPlus, FaEdit, FaTrash, FaFileUpload, FaFileAlt, FaTimes, FaCheckCircle, FaExclamationCircle, FaInfoCircle, FaEye, FaDownload, FaTrailer } from "react-icons/fa";
 import {
   getVehicleDocument,
@@ -761,6 +762,17 @@ function VehicleDocument() {
     setViewingDoc(doc);
     setShowViewModal(true);
   };
+
+  // "Expiring documents" links here with ?docId=...: open that document once the list has loaded
+  const [searchParams, setSearchParams] = useSearchParams();
+  const linkedDocId = searchParams.get('docId');
+  useEffect(() => {
+    if (!linkedDocId || vehicleDocuments.length === 0) return;
+    const doc = vehicleDocuments.flatMap((v) => v.documents).find((d) => d._id === linkedDocId);
+    if (!doc) return; // the first load can hold units without their documents yet
+    handleViewDocument(doc);
+    setSearchParams({}, { replace: true });
+  }, [linkedDocId, vehicleDocuments, setSearchParams]);
 
   const confirmDelete = async () => {
     if (!deleteConfirmation.docId) return;

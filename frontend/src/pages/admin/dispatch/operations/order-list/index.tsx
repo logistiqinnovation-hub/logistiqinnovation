@@ -1,3 +1,4 @@
+import { useCompanyName } from "../../../../../hooks/useCompanyName";
 import { useState, useMemo, useEffect, useCallback, useRef } from "react";
 import { Edit, Plus, X, Package, DollarSign, Route, Truck, MessageCircle, File, Download, ChevronDown, Trash2 } from "lucide-react";
 import { FaCheckCircle, FaExclamationCircle, FaTimes, FaTruck } from "react-icons/fa";
@@ -230,7 +231,6 @@ interface Order {
   orderDate: string;
   orderType: string;
   totalItems: number;
-  companyName: string;
   customerName: string;
   pickupDate: string;
   pickupLocation: string;
@@ -282,6 +282,7 @@ interface Order {
 }
 
 const OrderList = () => {
+  const companyName = useCompanyName();
   // Dispatch marks Delivered, Accounts marks Completed (client request, Nov 2026). Backend enforces too.
   const myRole = getUserRole();
   const isOwnerRole = myRole === 'admin' || myRole === 'superadmin';
@@ -937,7 +938,6 @@ const OrderList = () => {
           orderDate: order.orderDate ? formatDateTime(order.orderDate) : '',
           orderType: order.orderType || 'Regular',
           totalItems: order.noOfPackages || 0,
-          companyName: "Black River Logistics Ltd", // You might want to fetch this from company settings
           customerName: order.customer?.name || 'N/A',
           pickupDate: order.pickupDate || '',
           pickupLocation: extractLocationString(order.pickupLocation) || '',
@@ -1242,7 +1242,7 @@ const OrderList = () => {
           { header: 'Trip #', value: (o: Order) => o.tripNo },
           { header: 'Order Date', value: (o: Order) => o.orderDate },
           { header: 'Status', value: (o: Order) => o.status },
-          { header: 'Customer', value: (o: Order) => o.customerName || o.companyName, width: 26 },
+          { header: 'Customer', value: (o: Order) => o.customerName, width: 26 },
           { header: 'Pickup Date', value: (o: Order) => (o.pickupDate ? formatDate(o.pickupDate) : '') },
           { header: 'Pickup Location', value: (o: Order) => o.pickupLocation, width: 32 },
           { header: 'Pickup Ref #', value: (o: Order) => o.pickupRefNo },
@@ -2421,10 +2421,10 @@ const OrderList = () => {
                         <p className="font-medium text-primary">{selectedOrder.totalItems}</p>
                       </div>
                     )}
-                    {selectedOrder.companyName && (
+                    {companyName && (
                       <div>
                         <p className="text-sm text-secondary mb-1">Company Name</p>
-                        <p className="font-medium text-primary">{selectedOrder.companyName}</p>
+                        <p className="font-medium text-primary">{companyName}</p>
                       </div>
                     )}
                     {selectedOrder.customerName && (
