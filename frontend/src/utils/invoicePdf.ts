@@ -1,5 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any -- invoice payloads are loosely typed JSON */
 import jsPDF from "jspdf";
+import { loadCompanyLogo } from "./companyLogo";
 import { formatDate, formatMoney, toTitleCase } from "./displayFormat";
 
 // Client-side invoice PDF for the admin Invoices list.
@@ -14,8 +15,8 @@ export const invoiceFileName = (inv: any): string => {
     return `${invoiceNumber(inv)}_${client}${date ? "_" + date : ""}.pdf`;
 };
 
-export const generateInvoicePdf = (inv: any): jsPDF => {
-    const doc = new jsPDF({ unit: "pt", format: "a4" });
+export const generateInvoicePdf = async (inv: any): Promise<jsPDF> => {
+    const doc = new jsPDF({ unit: "pt", format: "a4", compress: true });
     const W = doc.internal.pageSize.getWidth();
     const M = 48;
     const cur = inv.currency || "CAD";
@@ -25,6 +26,12 @@ export const generateInvoicePdf = (inv: any): jsPDF => {
     const companyName = company?.companyName || inv.clientCompany?.companyName || "";
 
     // Header
+    const logo = await loadCompanyLogo(company?.logoUrl, company?._id);
+    if (logo) {
+        const scale = Math.min(150 / logo.w, 56 / logo.h);
+        doc.addImage(logo.data, logo.fmt, M, y - 14, logo.w * scale, logo.h * scale);
+        y += logo.h * scale + 12;
+    }
     doc.setFont("helvetica", "bold").setFontSize(22).text("INVOICE", M, y + 10);
     doc.setFont("helvetica", "normal").setFontSize(10);
     if (companyName) {
@@ -155,5 +162,5 @@ export const downloadInvoice = async (inv: any): Promise<void> => {
             // CORS or missing file: fall back to a generated PDF
         }
     }
-    generateInvoicePdf(inv).save(name);
+    (await generateInvoicePdf(inv)).save(name);
 };

@@ -2,6 +2,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import { Bot, Send, X, Minimize2, Maximize2, Loader2 } from 'lucide-react';
 import { useLocation } from 'react-router-dom';
 import { sendAIChatMessage, type AIChatMessage } from '../../axios/api/aiChat';
+import AIMessageText from './AIMessageText';
 
 interface AIChatAssistantProps {
   className?: string;
@@ -77,7 +78,7 @@ const AIChatAssistant: React.FC<AIChatAssistantProps> = ({ className = '' }) => 
       } else {
         const errorMessage: AIChatMessage = {
           role: 'assistant',
-          content: response.error || 'Sorry, I encountered an error. Please try again.',
+          content: response.message || 'Sorry, I could not answer that. Please try again.',
           timestamp: new Date(),
         };
         setMessages((prev) => [...prev, errorMessage]);
@@ -267,9 +268,11 @@ const AIChatAssistant: React.FC<AIChatAssistantProps> = ({ className = '' }) => 
                             }
                       }
                     >
-                      <p className="text-sm leading-relaxed whitespace-pre-wrap">
-                        {message.content}
-                      </p>
+                      {message.role === 'assistant' ? (
+                        <AIMessageText text={message.content} />
+                      ) : (
+                        <p className="text-sm leading-relaxed whitespace-pre-wrap">{message.content}</p>
+                      )}
                       {message.timestamp && (
                         <p
                           className="text-xs mt-1"

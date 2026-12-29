@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { FileText, Search, Upload, Eye, Download, Trash2, CheckCircle, XCircle, AlertTriangle, Plus, Edit } from 'lucide-react';
 import { FaCheckCircle, FaExclamationCircle, FaInfoCircle, FaTimes } from 'react-icons/fa';
 import {
@@ -62,7 +63,9 @@ const Notification = ({ notification, onClose }: { notification: Notification; o
 
 const EmployeeDocumentsPage = () => {
     const [searchQuery, setSearchQuery] = useState('');
-    const [selectedEmployee, setSelectedEmployee] = useState<any>(null);
+    // "Expiring documents" links here with ?employeeId=...; the name is filled in once the list loads
+    const linkedEmployeeId = useSearchParams()[0].get('employeeId');
+    const [selectedEmployee, setSelectedEmployee] = useState<any>(linkedEmployeeId ? { _id: linkedEmployeeId, name: '' } : null);
     const [selectedRole, setSelectedRole] = useState<string>('');
     const [employeeDocuments, setEmployeeDocuments] = useState<EmployeeWithDocuments[]>([]);
     const [documentStats, setDocumentStats] = useState<DocumentStats | null>(null);
@@ -121,6 +124,10 @@ const EmployeeDocumentsPage = () => {
                 ? employeesResponse.data.filter((emp: any) => emp.role !== 'driver')
                 : [];
             setEmployees(filteredEmployees);
+            if (selectedEmployee && !selectedEmployee.name) {
+                const match = filteredEmployees.find((emp: any) => emp._id === selectedEmployee._id);
+                if (match) setSelectedEmployee(match);
+            }
             setTotalPages(documentsResponse?.pagination?.pages || 1);
         } catch (error) {
             console.error('Error fetching data:', error);
@@ -280,7 +287,7 @@ const EmployeeDocumentsPage = () => {
                 <div className="flex items-center justify-between mb-4">
                     <div>
                         <h2 className="text-2xl font-bold text-primary">Employee Documents</h2>
-                        {selectedEmployee && (
+                        {selectedEmployee?.name && (
                             <p className="text-secondary mt-1">Viewing documents for: <span className="font-semibold text-[#00D1FF]">{selectedEmployee.name}</span></p>
                         )}
                     </div>

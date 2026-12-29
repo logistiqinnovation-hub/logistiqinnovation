@@ -1,3 +1,4 @@
+import { loadCompanyLogo } from './companyLogo';
 import jsPDF from 'jspdf';
 import { getCompany } from '../axios/api/admin';
 
@@ -60,28 +61,6 @@ const matches = (list: string[] | undefined, option: string) =>
     return a === b || b.startsWith(a) || a.startsWith(b.split(' ')[0]);
   });
 
-async function loadLogo(url?: string): Promise<{ data: string; w: number; h: number; fmt: 'PNG' | 'JPEG' } | null> {
-  if (!url) return null;
-  try {
-    const res = await fetch(url);
-    const blob = await res.blob();
-    const data = await new Promise<string>((resolve) => {
-      const r = new FileReader();
-      r.onloadend = () => resolve(r.result as string);
-      r.readAsDataURL(blob);
-    });
-    const dims = await new Promise<{ w: number; h: number }>((resolve) => {
-      const img = new Image();
-      img.onload = () => resolve({ w: img.width || 1, h: img.height || 1 });
-      img.onerror = () => resolve({ w: 1, h: 1 });
-      img.src = data;
-    });
-    return { data, ...dims, fmt: data.startsWith('data:image/jp') ? 'JPEG' : 'PNG' };
-  } catch {
-    return null;
-  }
-}
-
 export async function buildHosDisciplinaryPdf(
   row: HosFormRow,
   extras: HosFormExtras,
@@ -94,7 +73,7 @@ export async function buildHosDisciplinaryPdf(
     if (res?.success && res?.data) company = res.data;
   } catch { /* no company details */ }
 
-  const doc = new jsPDF('p', 'mm', 'a4');
+  const doc = new jsPDF({ unit: 'mm', format: 'a4', compress: true });
   const W = doc.internal.pageSize.getWidth();
   const H = doc.internal.pageSize.getHeight();
   const M = 15;
@@ -203,7 +182,7 @@ export async function buildHosDisciplinaryPdf(
   doc.setFillColor(...BLUE);
   doc.rect(0, 0, W, 34, 'F');
   let textX = M;
-  const logo = await loadLogo(company?.logoUrl);
+  const logo = await loadCompanyLogo(company?.logoUrl);
   if (logo) {
     const box = 24;
     const s = Math.min((box - 4) / logo.w, (box - 4) / logo.h);

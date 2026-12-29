@@ -2,12 +2,13 @@ import { todayLocalISO } from '../../../../utils/fuelDate';
 import React, { useState, useEffect } from 'react';
 import {
     FileText, Plus, Eye, Edit, Filter, Calendar, DollarSign, Percent, TrendingUp,
-    Trash2, X, CheckCircle, AlertCircle, Building2, Download,
+    Trash2, X, CheckCircle, AlertCircle, Building2, Download, Printer,
     Paperclip, Mail,
 } from 'lucide-react';
 import { createInvoice, listInvoices, updateInvoice, deleteInvoice, listTrips, downloadInvoicePacket, emailInvoicePacket, getInvoiceSettings, updateInvoiceSettings } from "../../../../axios/api/account.invoices";
 import jsPDF from 'jspdf';
-import DocLogo from '../../../../assets/doclogo.png';
+import { loadCompanyLogo } from '../../../../utils/companyLogo';
+import { printPdfBlob } from '../../../../utils/printPdf';
 import { FLEET_COLORS } from '../../fleetMaintenance/colorUtils';
 import type { Trip } from '../../../../axios/api/main.dashboard';
 import { formatDate as formatDisplayDate } from '../../../../utils/formatDate';
@@ -302,7 +303,7 @@ const InvoiceManagement: React.FC = () => {
         };
         const order = (invoice.orderId || {}) as unknown as OrderDetails;
         const company = typeof invoice.company === 'object' ? invoice.company : null;
-        const doc = new jsPDF({ unit: 'mm', format: 'a4' });
+        const doc = new jsPDF({ unit: 'mm', format: 'a4', compress: true });
         const W = doc.internal.pageSize.getWidth();
         const H = doc.internal.pageSize.getHeight();
         const M = 12;
@@ -344,21 +345,13 @@ const InvoiceManagement: React.FC = () => {
         if (company?.contactEmail) { doc.text(company.contactEmail, M, hy); hy += 4.6; }
         if (company?.contactPhone) { doc.text(`PH : ${company.contactPhone}`, M, hy); hy += 4.6; }
 
-        const logoSrc = company?.logoUrl || DocLogo;
-        try {
-            const img = new Image();
-            img.crossOrigin = 'anonymous';
-            img.src = logoSrc;
-            await new Promise<void>((resolve) => { img.onload = () => resolve(); img.onerror = () => resolve(); });
-            if (img.width && img.height) {
-                const canvas = document.createElement('canvas');
-                canvas.width = img.width; canvas.height = img.height;
-                canvas.getContext('2d')?.drawImage(img, 0, 0);
-                const logoW = 55;
-                const logoH = Math.min(22, (img.height / img.width) * logoW);
-                doc.addImage(canvas.toDataURL('image/png'), 'PNG', W - M - logoW, y, logoW, logoH);
-            }
-        } catch { /* logo is optional */ }
+        // The company's own logo only; without one the company name (left) stands alone
+        const logo = await loadCompanyLogo(company?.logoUrl, (company as { _id?: string } | null)?._id);
+        if (logo) {
+            const scale = Math.min(55 / logo.w, 22 / logo.h);
+            const logoW = logo.w * scale;
+            doc.addImage(logo.data, logo.fmt, W - M - logoW, y, logoW, logo.h * scale);
+        }
         doc.setFont('helvetica', 'bold');
         doc.setFontSize(15);
         doc.text('Invoice', W - M, y + 33, { align: 'right' });
@@ -567,7 +560,7 @@ const InvoiceManagement: React.FC = () => {
 
     // Invoice + the trip's POD and border manifest in one PDF, for the customer / factor
     const [packetBusyId, setPacketBusyId] = useState<string | null>(null);
-    const handleDownloadPacket = async (invoice: Invoice) => {
+    const handlePacket = async (invoice: Invoice, mode: 'download' | 'print') => {
         setPacketBusyId(invoice._id);
         try {
             const { doc, fileBase } = await buildInvoicePdf(invoice);
@@ -576,16 +569,20 @@ const InvoiceManagement: React.FC = () => {
                 showNotification('error', res.message || 'Could not build the invoice packet');
                 return;
             }
-            const url = URL.createObjectURL(res.blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = `${fileBase}_with_POD_Manifest.pdf`;
-            document.body.appendChild(a);
-            a.click();
-            a.remove();
-            setTimeout(() => URL.revokeObjectURL(url), 10000);
-            if (res.missing) showNotification('error', `Packet downloaded, but: ${res.missing}`);
-            else showNotification('success', 'Invoice with POD & Manifest downloaded');
+            if (mode === 'print') {
+                printPdfBlob(res.blob);
+            } else {
+                const url = URL.createObjectURL(res.blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `${fileBase}_with_POD_Manifest.pdf`;
+                document.body.appendChild(a);
+                a.click();
+                a.remove();
+                setTimeout(() => URL.revokeObjectURL(url), 10000);
+            }
+            if (res.missing) showNotification('error', `${mode === 'print' ? 'Ready to print' : 'Packet downloaded'}, but: ${res.missing}`);
+            else if (mode === 'download') showNotification('success', 'Invoice with POD & Manifest downloaded');
         } catch (err) {
             console.error(err);
             showNotification('error', 'Could not build the invoice packet');
@@ -1038,13 +1035,24 @@ const InvoiceManagement: React.FC = () => {
                                                 <button
                                                     onClick={(e) => {
                                                         e.stopPropagation();
-                                                        handleDownloadPacket(invoice);
+                                                        handlePacket(invoice, 'download');
                                                     }}
                                                     disabled={packetBusyId === invoice._id}
                                                     className="p-2 text-primary hover:text-[#00D1FF] hover:bg-[rgba(0,209,255,0.08)] rounded-lg transition-all disabled:opacity-50"
                                                     title="Invoice + POD & Manifest (one PDF)"
                                                 >
                                                     <Paperclip className="h-4 w-4" />
+                                                </button>
+                                                <button
+                                                    onClick={(e) => {
+                                                        e.stopPropagation();
+                                                        handlePacket(invoice, 'print');
+                                                    }}
+                                                    disabled={packetBusyId === invoice._id}
+                                                    className="p-2 text-primary hover:text-[#00D1FF] hover:bg-[rgba(0,209,255,0.08)] rounded-lg transition-all disabled:opacity-50"
+                                                    title="Print invoice with POD & Manifest"
+                                                >
+                                                    <Printer className="h-4 w-4" />
                                                 </button>
                                                 <button
                                                     onClick={(e) => {
@@ -1118,7 +1126,7 @@ const InvoiceManagement: React.FC = () => {
                 <div className="p-6 border-b border-theme">
                     <div className="flex items-center justify-between">
                         <h2 className="text-xl font-semibold text-primary">Invoice Preview</h2>
-                        <div className="flex items-center gap-3">
+                        <div className="flex flex-wrap items-center justify-end gap-3">
                             <button
                                 onClick={() => handleDownloadPDF(selectedInvoice)}
                                 className="px-5 py-2.5 bg-[var(--accent-navyblue)] !text-white rounded-md hover:from-gray-800 hover:to-gray-900 transition-all flex items-center gap-2 shadow-md hover:shadow-lg transform hover:scale-105 duration-200 font-medium"
@@ -1127,13 +1135,22 @@ const InvoiceManagement: React.FC = () => {
                                 Download PDF
                             </button>
                             <button
-                                onClick={() => handleDownloadPacket(selectedInvoice)}
+                                onClick={() => handlePacket(selectedInvoice, 'download')}
                                 disabled={packetBusyId === selectedInvoice._id}
                                 className="px-5 py-2.5 border border-theme text-primary rounded-md hover:bg-[rgba(0,209,255,0.08)] transition-all flex items-center gap-2 font-medium disabled:opacity-50"
                                 title="The invoice followed by the driver's POD and border manifest, in one PDF"
                             >
                                 <Paperclip className="h-4 w-4" />
                                 {packetBusyId === selectedInvoice._id ? 'Preparing...' : 'Invoice + POD & Manifest'}
+                            </button>
+                            <button
+                                onClick={() => handlePacket(selectedInvoice, 'print')}
+                                disabled={packetBusyId === selectedInvoice._id}
+                                className="px-5 py-2.5 border border-theme text-primary rounded-md hover:bg-[rgba(0,209,255,0.08)] transition-all flex items-center gap-2 font-medium disabled:opacity-50"
+                                title="Print the invoice followed by the POD and border manifest"
+                            >
+                                <Printer className="h-4 w-4" />
+                                Print with POD & Manifest
                             </button>
                             <button
                                 onClick={() => handleEmailPacket(selectedInvoice)}

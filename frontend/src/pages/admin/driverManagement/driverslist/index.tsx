@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef, useMemo } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { Edit, Trash2, Plus, X, RefreshCw, User, Search, FileText, MapPin, DollarSign, Upload, Save, ChevronUp, ChevronDown, Calendar, Award, AlertTriangle, FileText as FileTextIcon, PlusCircle, Check, ClipboardCheck, Ticket, FlaskConical, Lock, Eye, EyeOff, FileDown } from 'lucide-react';
 import { COUNTRIES, sortByDialCodeMatch, type Country } from '../../../../utils/countries';
 import { exportFullRecords, formatExportDate } from '../../../../utils/fullRecordExport';
@@ -197,6 +198,17 @@ const DriverManagement = () => {
   const [editingDriver, setEditingDriver] = useState<Driver | null>(null);
   const [activeFormTab, setActiveFormTab] = useState<'basic' | 'personal' | 'travel' | 'documents' | 'certifications' | 'tickets' | 'violations' | 'notes' | 'deductions' | 'additions' | 'onboarding' | 'drugtest'>('basic');
   const tableScrollRef = useRef<HTMLDivElement>(null);
+
+  // "Expiring documents" links here with ?driverId=...: open that driver on the Documents tab
+  const [searchParams, setSearchParams] = useSearchParams();
+  const openOnDocumentsRef = useRef(false);
+  const linkedDriverId = searchParams.get('driverId');
+  useEffect(() => {
+    if (!linkedDriverId) return;
+    openOnDocumentsRef.current = true;
+    setEditingId(linkedDriverId);
+    setSearchParams({}, { replace: true });
+  }, [linkedDriverId, setSearchParams]);
 
   // Validation errors state
   const [validationErrors, setValidationErrors] = useState<Record<string, string>>({});
@@ -1607,7 +1619,8 @@ const DriverManagement = () => {
             });
             console.log('✅ Form data populated, opening modal');
             setShowNewDriverModal(true);
-            setActiveFormTab('basic');
+            setActiveFormTab(openOnDocumentsRef.current ? 'documents' : 'basic');
+            openOnDocumentsRef.current = false;
           }, 100);
         } else {
           console.error('❌ Failed to load driver - invalid driver data');

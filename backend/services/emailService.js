@@ -1,3 +1,4 @@
+import { signS3Url } from '../utils/s3SignedUrl.js';
 import nodemailer from 'nodemailer';
 import dotenv from 'dotenv';
 
@@ -1926,7 +1927,11 @@ export const sendGeneralRepairInvoiceEmail = async ({
       : '';
 
     // Company logo (from companyData.logoUrl) or placeholder
-    const companyLogoUrl = (companyData && companyData.logoUrl) ? companyData.logoUrl : '';
+    // The bucket is private, so the stored URL shows a broken image in the customer's mailbox.
+    // 7 days is the longest a signed link can live.
+    const companyLogoUrl = (companyData && companyData.logoUrl)
+      ? await signS3Url(companyData.logoUrl, 7 * 24 * 60 * 60)
+      : '';
     const companyLogoHTML = companyLogoUrl
       ? `<img src="${companyLogoUrl}" alt="Company Logo" style="max-height: 56px; max-width: 160px; object-fit: contain; display: block;" />`
       : `<div style="width: 56px; height: 56px; border-radius: 8px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: #fff; font-size: 20px; font-weight: bold; display: flex; align-items: center; justify-content: center;">${(companyData && companyData.companyName) ? companyData.companyName.charAt(0).toUpperCase() : 'C'}</div>`;

@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { expiringDocumentLink, hrBasePath } from '../../utils/documentLinks';
 import { AlertTriangle, X, Calendar, User, Clock, CheckCircle, ExternalLink } from 'lucide-react';
 import { getExpiringDocuments } from '../../axios/api/employeeDocument';
 
@@ -46,6 +47,7 @@ const ExpiringDocumentsPopup: React.FC<ExpiringDocumentsPopupProps> = ({
   autoCloseDelay = 0
 }) => {
   const navigate = useNavigate();
+  const hrBase = hrBasePath(); // accountants / fleet managers cannot open HR documents
   const [expiringDocuments, setExpiringDocuments] = useState<ExpiringDocumentWithEmployee[]>([]);
   const [loading, setLoading] = useState(false);
   const [hasShown, setHasShown] = useState(false);
@@ -220,7 +222,11 @@ const ExpiringDocumentsPopup: React.FC<ExpiringDocumentsPopupProps> = ({
                 return (
                   <div
                     key={doc._id}
-                    className={`p-3 rounded-lg border ${urgencyColor} hover:shadow-md transition-all duration-200 hover:scale-[1.02]`}
+                    onClick={() => {
+                      const link = expiringDocumentLink({ _id: doc._id, type: 'driver', ownerId: doc.employee?._id, ownerRole: (doc.employee as { role?: string } | undefined)?.role });
+                      if (link) { navigate(link); handleClose(); }
+                    }}
+                    className={`p-3 rounded-lg border ${urgencyColor} hover:shadow-md transition-all duration-200 hover:scale-[1.02] ${hrBase ? 'cursor-pointer' : ''}`}
                   >
                     <div className="flex items-start justify-between">
                       <div className="flex-1">
@@ -275,12 +281,12 @@ const ExpiringDocumentsPopup: React.FC<ExpiringDocumentsPopupProps> = ({
               <span className="text-xs text-secondary">Review documents urgently</span>
             </div>
 
-            <button
+            {hrBase && <button
               onClick={() => {
                 if (onViewDocuments) {
                   onViewDocuments();
                 }
-                navigate('/Management/documents');
+                if (!onViewDocuments && hrBase) navigate(`${hrBase}/documents`);
                 handleClose();
               }}
               style={{
@@ -290,7 +296,7 @@ const ExpiringDocumentsPopup: React.FC<ExpiringDocumentsPopupProps> = ({
             >
               <ExternalLink className="w-3 h-3 text-white stroke-white" />
               <span className="text-white">View All</span>
-            </button>
+            </button>}
           </div>
         </div>
       </div>

@@ -1,5 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any -- API payloads (paystubs, settlements, bills) are untyped JSON */
 import jsPDF from 'jspdf';
+import { loadCompanyLogo } from './companyLogo';
 
 // One pay statement layout for employee payroll, driver payroll, paystubs and owner-operator
 // settlements, matching the statements Black River Logistics already uses:
@@ -69,34 +70,10 @@ const mdy = (d?: string | Date) => {
     return `${mm}/${dd}/${yy}`;
 };
 
-const loadImage = async (url?: string): Promise<{ data: string; w: number; h: number } | null> => {
-    if (!url) return null;
-    try {
-        const res = await fetch(url, { mode: 'cors' });
-        if (!res.ok) return null;
-        const blob = await res.blob();
-        const data: string = await new Promise((resolve, reject) => {
-            const r = new FileReader();
-            r.onload = () => resolve(String(r.result));
-            r.onerror = reject;
-            r.readAsDataURL(blob);
-        });
-        const dims: { w: number; h: number } = await new Promise(resolve => {
-            const img = new Image();
-            img.onload = () => resolve({ w: img.width || 1, h: img.height || 1 });
-            img.onerror = () => resolve({ w: 1, h: 1 });
-            img.src = data;
-        });
-        return { data, ...dims };
-    } catch {
-        return null;
-    }
-};
-
 type Col = { title: string; width: number; align?: 'left' | 'right' };
 
 export const buildPayStatementPdf = async (data: PayStatementData): Promise<jsPDF> => {
-    const doc = new jsPDF('p', 'mm', 'a4');
+    const doc = new jsPDF({ unit: 'mm', format: 'a4', compress: true });
     const pageW = doc.internal.pageSize.getWidth();
     const pageH = doc.internal.pageSize.getHeight();
     const m = 12;
@@ -113,11 +90,11 @@ export const buildPayStatementPdf = async (data: PayStatementData): Promise<jsPD
     };
 
     // ---- Logo / company name
-    const logo = await loadImage(data.company.logoUrl);
+    const logo = await loadCompanyLogo(data.company.logoUrl);
     if (logo) {
-        const h = 16;
-        const w = Math.min(50, (logo.w / logo.h) * h);
-        try { doc.addImage(logo.data, logo.data.includes('image/png') ? 'PNG' : 'JPEG', m, y, w, h); } catch { /* ignore bad image */ }
+        const scale = Math.min(50 / logo.w, 16 / logo.h);
+        const h = logo.h * scale;
+        doc.addImage(logo.data, logo.fmt, m, y, logo.w * scale, h);
         y += h + 4;
     } else {
         doc.setFont('helvetica', 'bold');
